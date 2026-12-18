@@ -706,17 +706,17 @@ describe('enrichFromRegistry â€” minCompliantVersion falls back to latest (
     expect(first()?.pendingUpgrade).toBeUndefined();
   });
 
-  it('still reports mandatory when a different tier has a genuine in-window candidate that was ignored, even though the major tier itself has no fresh target', async () => {
-    // minor's only candidate (1.5.0) is within its own 45-day threshold, so
-    // minCompliantVersion is set normally (not via fallback) â€” there WAS an
-    // achievable, ignored upgrade. The major tier separately breaches with
-    // no fresh target of its own, but that doesn't excuse the ignored minor.
+  it('does not recommend an in-window candidate that would still be overdue once installed (#198)', async () => {
+    // minor's only candidate (1.5.0) is within its own 45-day threshold, but
+    // installing it leaves 2.0.0 sitting there as a 90-day-old major, past
+    // the 60-day threshold. It does not clear the breach, so it is no target;
+    // the major tier's own newest is named instead, flagged as not clearing.
     const pkg = createMockPackage('mixed-stale-lib', { version: '1.0.0' });
     mockFetch.mockResolvedValueOnce({
       name: 'mixed-stale-lib',
       time: {
         '1.0.0': daysAgo(900),
-        '1.5.0': daysAgo(40), // minor, within the 45-day threshold â€” compliant
+        '1.5.0': daysAgo(40), // minor, within the 45-day threshold
         '2.0.0': daysAgo(90), // major, breaches the 60-day threshold, also its own newest
       },
       'dist-tags': { latest: '2.0.0' },
@@ -724,8 +724,8 @@ describe('enrichFromRegistry â€” minCompliantVersion falls back to latest (
     });
     const { first } = await callEnrich([pkg], BASE_CONFIG);
     expect(first()?.overdueTier).toBe('major');
-    expect(first()?.target?.version).toBe('1.5.0');
-    expect(first()?.target?.releasedDaysAgo).toBe(40);
+    expect(first()?.target?.version).toBe('2.0.0');
+    expect(first()?.targetClearsBreach).toBe(false);
   });
 
   it('does not fall back when installed is already on latest â€” nothing newer exists, so it is already compliant', async () => {

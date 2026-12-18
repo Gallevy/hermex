@@ -1,3 +1,4 @@
+import semver from 'semver';
 import { resolveReleaseAgeRule } from '../config/overrides';
 import type {
   ResolvedReleaseAgeRuleConfig,
@@ -5,6 +6,7 @@ import type {
   ReleaseAgeThresholds,
 } from '../config/types';
 import type { PackageDistribution } from '../utils/aggregator';
+import { classifyBump } from '../npm-registry/semver-bump';
 import type { ReleaseAgeConnection } from '../npm-registry/enricher';
 import type {
   OverdueTier,
@@ -60,8 +62,9 @@ interface CopyVerdict {
   breaches: BreachedTier[];
   pendingUpgrade?: PendingUpgrade;
   /**
-   * The oldest release still inside its tier's threshold — the least
-   * disruptive upgrade that would actually satisfy the policy.
+   * The oldest release still inside its tier's threshold that would also
+   * leave the copy compliant once installed — the least disruptive upgrade
+   * that would actually satisfy the policy (#198).
    *
    * Absent when no such release exists. There is deliberately no fallback
    * to `latest`: the old shape "recommended" latest with an
@@ -135,23 +138,15 @@ function pendingFor(
   return pending;
 }
 
-/**
- * Applies thresholds to one installed copy.
- *
- * A tier is breached when its *oldest* available release has aged past the
- * threshold — how long something has been sitting there unclaimed — while
- * the version reported is the tier's *newest*, which is what you would
- * actually upgrade to (#24).
- */
-function assessCopy(
-  copy: ResolvedCopy,
-  thresholds: ReleaseAgeThresholds,
-): CopyVerdict {
-  const byBump = groupByBump(copy);
-  const breaches: BreachedTier[] = [];
-  let minimumUpgrade: CopyVerdict['minimumUpgrade'];
-  let minimumUpgradeDaysAgo = -1;
+type Candidate = { version: string; daysAgo: number };
+type ByBump = Map<SemverBump, Candidate[]>;
 
+/** Every tier whose oldest release has aged past its threshold. */
+function breachesOf(
+  byBump: ByBump,
+  thresholds: ReleaseAgeThresholds,
+): BreachedTier[] {
+  const breaches: BreachedTier[] = [];
   for (const [bump, versions] of byBump.entries()) {
     const threshold = thresholds[bump];
     if (threshold === false || threshold === undefined) continue;
@@ -167,20 +162,88 @@ function assessCopy(
         newestReleasedDaysAgo: newest.daysAgo,
       });
     }
-
-    // The oldest release still inside its window, across every tier — the
-    // most battle-tested thing you could adopt and still be compliant (#21).
-    for (const candidate of versions) {
-      if (candidate.daysAgo > threshold) continue;
-      if (candidate.daysAgo <= minimumUpgradeDaysAgo) continue;
-      minimumUpgradeDaysAgo = candidate.daysAgo;
-      minimumUpgrade = {
-        version: candidate.version,
-        semverBump: bump,
-        releasedDaysAgo: candidate.daysAgo,
-      };
-    }
   }
+  return breaches;
+}
+
+/**
+ * Whether adopting `candidate` would leave the copy compliant: the releases
+ * newer than it, re-classified against it rather than against the installed
+ * version, breach no tier.
+ *
+ * Being inside its window relative to the *installed* version is not
+ * enough. Moving 1.0.0 to 2.4.0 is a major bump, but once 2.4.0 is
+ * installed a 48-day-old 2.5.0 is a minor one, and may already be past the
+ * minor threshold (#198).
+ */
+function clearsBreach(
+  candidate: string,
+  copy: ResolvedCopy,
+  thresholds: ReleaseAgeThresholds,
+): boolean {
+  const byBump: ByBump = new Map();
+  for (const release of copy.newer) {
+    if (!semver.gt(release.version, candidate)) continue;
+    const bump = classifyBump(candidate, release.version);
+    if (!bump) continue;
+    const list = byBump.get(bump) ?? [];
+    list.push({ version: release.version, daysAgo: release.releasedDaysAgo });
+    byBump.set(bump, list);
+  }
+  return breachesOf(byBump, thresholds).length === 0;
+}
+
+/**
+ * The oldest release that is still inside its tier's window *and* would
+ * leave the copy compliant once adopted — the most battle-tested thing you
+ * could move to and pass the next run (#21, #198).
+ */
+function minimumUpgradeOf(
+  copy: ResolvedCopy,
+  thresholds: ReleaseAgeThresholds,
+): CopyVerdict['minimumUpgrade'] {
+  const inWindow = copy.newer.filter((release) => {
+    const threshold = thresholds[release.semverBump];
+    return (
+      threshold !== false &&
+      threshold !== undefined &&
+      release.releasedDaysAgo <= threshold
+    );
+  });
+
+  // Oldest first; on a same-day tie, the lower version is the smaller move.
+  const ordered = [...inWindow].sort(
+    (a, b) =>
+      b.releasedDaysAgo - a.releasedDaysAgo ||
+      semver.compare(a.version, b.version),
+  );
+
+  const found = ordered.find((release) =>
+    clearsBreach(release.version, copy, thresholds),
+  );
+  return found
+    ? {
+        version: found.version,
+        semverBump: found.semverBump,
+        releasedDaysAgo: found.releasedDaysAgo,
+      }
+    : undefined;
+}
+
+/**
+ * Applies thresholds to one installed copy.
+ *
+ * A tier is breached when its *oldest* available release has aged past the
+ * threshold — how long something has been sitting there unclaimed — while
+ * the version reported is the tier's *newest*, which is what you would
+ * actually upgrade to (#24).
+ */
+function assessCopy(
+  copy: ResolvedCopy,
+  thresholds: ReleaseAgeThresholds,
+): CopyVerdict {
+  const byBump = groupByBump(copy);
+  const breaches = breachesOf(byBump, thresholds);
 
   // Rank by the age of each tier's newest release, so the tier that has gone
   // longest without anyone taking even its freshest option leads.
@@ -189,7 +252,7 @@ function assessCopy(
   return {
     version: copy.version,
     breaches,
-    minimumUpgrade,
+    minimumUpgrade: minimumUpgradeOf(copy, thresholds),
     pendingUpgrade:
       breaches.length === 0 ? pendingFor(byBump, thresholds) : undefined,
   };
