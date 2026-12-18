@@ -682,9 +682,31 @@ rules: {
 },
 ```
 
+### Choosing the target: `oldest` or `latest-patch`
+
+By default the Minimum target is the **oldest** release that clears the breach — the most battle-tested
+version that passes the policy, and the smallest move. Within a single `major.minor` line, though, the
+later patches are only bug fixes on top of it, so some teams would rather be pointed at the newest one.
+Set `target: 'latest-patch'` on an entry to keep the same conservative line but name its newest patch:
+
+```ts
+rules: {
+  'no-outdated-packages': [
+    { severity: 'error', patterns: ['**'], thresholds: { patch: false, minor: 60, major: 60 }, target: 'latest-patch' },
+  ],
+},
+```
+
+With `4.3.7` installed and `4.4.0`–`4.4.12` published, `oldest` names `4.4.2` (the oldest `4.4.x` still inside
+the 60-day window) and `latest-patch` names `4.4.12`. Neither ever jumps to a newer minor or major line than
+needed, and both are guaranteed to clear the breach: the line's later patches are the only releases that
+drop out of view, and they can't make the target overdue. One caveat: the newest patch may have been
+published today, so a package manager cooldown such as pnpm's `minimumReleaseAge` can refuse to install it
+for a while ([#198](https://github.com/Gallevy/hermex/issues/198)).
+
 Rule-entry patterns are checked against the lockfile directly, not just packages hermex found imported as components — so a CSS-only or side-effect-only dependency (e.g. `import '@my-org/styles/button.css'`) still gets checked and can still fail `hermex comply`, even though it never shows up in component usage.
 
-Which entry governs a package decides *severity, thresholds and scope* — never *whether the package is checked*, once the rule is on for the repo at all. Every package in the packages table with an installed version gets its release age looked up, so a dependency imported purely as functions or hooks (`@my-org/toolkit`) shows a Minimum target like any other — advisory 🟡 under the baseline, mandatory 🔴 when a specific entry names it `error`. Before v3 that lookup was gated on JSX component usage, which had nothing to do with whether an installed version is stale and silently exempted every function-only dependency ([#171](https://github.com/Gallevy/hermex/issues/171)). The cost is one registry request per installed dependency rather than per rendered one.
+Which entry governs a package decides *severity, thresholds, scope and target* — never *whether the package is checked*, once the rule is on for the repo at all. Every package in the packages table with an installed version gets its release age looked up, so a dependency imported purely as functions or hooks (`@my-org/toolkit`) shows a Minimum target like any other — advisory 🟡 under the baseline, mandatory 🔴 when a specific entry names it `error`. Before v3 that lookup was gated on JSX component usage, which had nothing to do with whether an installed version is stale and silently exempted every function-only dependency ([#171](https://github.com/Gallevy/hermex/issues/171)). The cost is one registry request per installed dependency rather than per rendered one.
 
 Severity only decides mandatory vs. advisory for a package that's already being enforced under its governing entry's `scope` — it doesn't override `scope` itself. Under `scope: 'root'` (the default), a package matched by an `error` entry that's only ever pulled in transitively (never a direct dependency in your `package.json`) still can't fail `comply` — there's no root copy to hold accountable. It still shows up as advisory context (see below), it just doesn't block the build.
 

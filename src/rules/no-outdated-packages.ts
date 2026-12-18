@@ -11,6 +11,7 @@ import type { ReleaseAgeConnection } from '../npm-registry/enricher';
 import type {
   OverdueTier,
   PackageReleases,
+  ReleaseInfo,
   ResolvedCopy,
   SemverBump,
 } from '../npm-registry/types';
@@ -139,6 +140,7 @@ function pendingFor(
 }
 
 type Candidate = { version: string; daysAgo: number };
+type TargetStrategy = ResolvedReleaseAgeRuleConfig['target'];
 type ByBump = Map<SemverBump, Candidate[]>;
 
 /** Every tier whose oldest release has aged past its threshold. */
@@ -201,6 +203,7 @@ function clearsBreach(
 function minimumUpgradeOf(
   copy: ResolvedCopy,
   thresholds: ReleaseAgeThresholds,
+  strategy: TargetStrategy,
 ): CopyVerdict['minimumUpgrade'] {
   const inWindow = copy.newer.filter((release) => {
     const threshold = thresholds[release.semverBump];
@@ -221,13 +224,38 @@ function minimumUpgradeOf(
   const found = ordered.find((release) =>
     clearsBreach(release.version, copy, thresholds),
   );
-  return found
-    ? {
-        version: found.version,
-        semverBump: found.semverBump,
-        releasedDaysAgo: found.releasedDaysAgo,
-      }
-    : undefined;
+  if (!found) return undefined;
+
+  const chosen =
+    strategy === 'latest-patch' ? latestPatchOf(found, copy) : found;
+  return {
+    version: chosen.version,
+    semverBump: chosen.semverBump,
+    releasedDaysAgo: chosen.releasedDaysAgo,
+  };
+}
+
+/**
+ * The newest release on `base`'s `major.minor` line.
+ *
+ * Always compliant when `base` is: everything newer than it is a subset of
+ * what is newer than `base`, and every release outside the line classifies
+ * the same against either. Only the line's own later patches drop out, and
+ * those are exactly what this strategy is for (#198).
+ */
+function latestPatchOf(base: ReleaseInfo, copy: ResolvedCopy): ReleaseInfo {
+  const line = `${semver.major(base.version)}.${semver.minor(base.version)}`;
+  return copy.newer
+    .filter(
+      (release) =>
+        `${semver.major(release.version)}.${semver.minor(release.version)}` ===
+        line,
+    )
+    .reduce(
+      (best, release) =>
+        semver.gt(release.version, best.version) ? release : best,
+      base,
+    );
 }
 
 /**
@@ -241,6 +269,7 @@ function minimumUpgradeOf(
 function assessCopy(
   copy: ResolvedCopy,
   thresholds: ReleaseAgeThresholds,
+  strategy: TargetStrategy,
 ): CopyVerdict {
   const byBump = groupByBump(copy);
   const breaches = breachesOf(byBump, thresholds);
@@ -252,7 +281,7 @@ function assessCopy(
   return {
     version: copy.version,
     breaches,
-    minimumUpgrade: minimumUpgradeOf(copy, thresholds),
+    minimumUpgrade: minimumUpgradeOf(copy, thresholds, strategy),
     pendingUpgrade:
       breaches.length === 0 ? pendingFor(byBump, thresholds) : undefined,
   };
@@ -279,7 +308,8 @@ export interface PackageAssessment {
   /** Every breached tier of the governing copy, worst first — the detail
    * behind `overdueTier`, for callers that need to say *which* tiers. */
   breaches: BreachedTier[];
-  /** What to upgrade to: the oldest still-compliant release when one
+  /** What to upgrade to: the oldest release that clears the breach (or,
+   * under `target: 'latest-patch'`, the newest patch on its line) when one
    * exists, else the breached tier's own newest. */
   target?: {
     version: string;
@@ -311,10 +341,15 @@ function worseOf(a: CopyVerdict, b: CopyVerdict): CopyVerdict {
 
 export function assessPackage(
   releases: PackageReleases,
-  policy: { thresholds: ReleaseAgeThresholds; scope: 'root' | 'tree' },
+  policy: {
+    thresholds: ReleaseAgeThresholds;
+    scope: 'root' | 'tree';
+    /** Defaults to `'oldest'`, the schema's own default. */
+    target?: TargetStrategy;
+  },
 ): PackageAssessment {
   const verdicts = releases.resolved.map((copy) =>
-    assessCopy(copy, policy.thresholds),
+    assessCopy(copy, policy.thresholds, policy.target ?? 'oldest'),
   );
 
   // Scope decides which copies count. It is applied here, never upstream:

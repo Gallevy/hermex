@@ -111,6 +111,11 @@ const ReleaseAgeRuleConfigSchema = RuleConfigSchema.extend({
   // Nested duplicates are always visible as advisory data regardless of
   // scope — this only decides what's mandatory (#57).
   scope: z.enum(['root', 'tree']).default('root'),
+  // Which compliant release the Minimum target names. 'oldest' is the most
+  // battle-tested one that clears the breach (#21); 'latest-patch' keeps
+  // that same major.minor line but takes its newest patch, so the target
+  // carries every bug fix already published on it (#198).
+  target: z.enum(['oldest', 'latest-patch']).default('oldest'),
 }).strict();
 
 const ReleaseAgeRuleOrArraySchema = z.union([

@@ -222,6 +222,84 @@ describe('assessPackage — target', () => {
     expect(assessment.targetClearsBreach).toBe(false);
   });
 
+  describe("target: 'latest-patch' (#198)", () => {
+    // The issue's example: oldest-compliant lands on 4.4.2 while 4.4.12 sits
+    // on the same line with ten more patches of fixes.
+    const lineWithPatches = () =>
+      createMockReleases({
+        resolved: [
+          createMockCopy('4.3.7', [
+            createMockRelease('4.4.0', 67, 'minor'),
+            createMockRelease('4.4.1', 61, 'minor'),
+            createMockRelease('4.4.2', 57, 'minor'),
+            createMockRelease('4.4.3', 40, 'minor'),
+            createMockRelease('4.4.12', 0, 'minor'),
+          ]),
+        ],
+      });
+    const thresholds = { patch: false as const, minor: 60, major: 60 };
+
+    it('defaults to the oldest compliant release', () => {
+      const assessment = assessPackage(lineWithPatches(), {
+        thresholds,
+        scope: 'root',
+      });
+      expect(assessment.target).toMatchObject({ version: '4.4.2' });
+    });
+
+    it('takes the newest patch on the oldest compliant line', () => {
+      const assessment = assessPackage(lineWithPatches(), {
+        thresholds,
+        scope: 'root',
+        target: 'latest-patch',
+      });
+      expect(assessment.target).toMatchObject({
+        version: '4.4.12',
+        semverBump: 'minor',
+        releasedDaysAgo: 0,
+      });
+      expect(assessment.targetClearsBreach).toBe(true);
+    });
+
+    // A newer minor line exists but is not needed to comply: the strategy
+    // stays on the conservative line instead of jumping to it.
+    it('never moves to a newer line than oldest would', () => {
+      const releases = createMockReleases({
+        resolved: [
+          createMockCopy('4.3.7', [
+            createMockRelease('4.4.0', 67, 'minor'),
+            createMockRelease('4.4.2', 40, 'minor'),
+            createMockRelease('4.4.5', 20, 'minor'),
+            createMockRelease('4.5.0', 10, 'minor'),
+          ]),
+        ],
+      });
+      const assessment = assessPackage(releases, {
+        ...ROOT,
+        target: 'latest-patch',
+      });
+      expect(assessment.target).toMatchObject({ version: '4.4.5' });
+      expect(assessment.targetClearsBreach).toBe(true);
+    });
+
+    it('keeps the fallback unchanged when nothing clears the breach', () => {
+      const releases = createMockReleases({
+        resolved: [
+          createMockCopy('1.0.0', [
+            createMockRelease('2.0.0', 400, 'major'),
+            createMockRelease('2.5.0', 100, 'major'),
+          ]),
+        ],
+      });
+      const assessment = assessPackage(releases, {
+        ...ROOT,
+        target: 'latest-patch',
+      });
+      expect(assessment.target).toMatchObject({ version: '2.5.0' });
+      expect(assessment.targetClearsBreach).toBe(false);
+    });
+  });
+
   it('surfaces a coming-due upgrade only while nothing has breached', () => {
     const pending = assessPackage(withNewer('1.0.1', 20, 'patch'), ROOT);
     expect(pending.overdueTier).toBeNull();
