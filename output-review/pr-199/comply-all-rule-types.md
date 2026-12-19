@@ -8,13 +8,13 @@ title: "comply-all-rule-types — Output Review"
 
 # `comply-all-rule-types`
 
-_unchanged_
+_changed_
 
 **Asserts** — Every one of the twelve rule types in one run, at three severities — the only case that renders max-file-size, require-engine-version, codeowners, both package-field shapes, release-age and no-deprecated-packages together. release-age itself never gets a Rules-table row (its display is the Packages table) — that split is what this case pins, along with the only multi-badge Status cell in the fixtures (moment is both forbidden and deprecated).
 
 **Ran** `hermex comply` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases/comply-all-rule-types.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases/comply-all-rule-types.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -143,6 +143,24 @@ _unchanged_
 }
 ```
 
+## Diff against the target branch
+
+<sub>Diffs are unified format: `-` is the target branch, `+` is this run. `@@ -12,7 +12,9 @@` is a hunk header — unchanged lines were skipped, and the hunk below covers 7 lines from line 12 of the target branch and 9 lines from line 12 of this run.</sub>
+
+```diff
+--- target/stdout.txt
++++ current/stdout.txt
+@@ -42,7 +42,7 @@
+ ┌─────────┬───────────┬─────────────────────────────────────┬────────────────────────────┐
+ │ Package │ Installed │ Minimum target                      │ Flags                      │
+ ├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+-│ react   │ 18.3.1    │ 🔴 19.0.1 (major, 340 days overdue) │                            │
++│ react   │ 18.3.1    │ 🔴 19.0.2 (major, 340 days overdue) │                            │
+ ├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+ │ moment  │ 2.29.4    │ 🟡 2.30.1 (minor, 455 days overdue) │ 🔴 forbidden 🟡 deprecated │
+ └─────────┴───────────┴─────────────────────────────────────┴────────────────────────────┘
+```
+
 ## Full output
 
 <details markdown="1"><summary><code>stdout.txt</code></summary>
@@ -192,7 +210,7 @@ hermex v<version>
 ┌─────────┬───────────┬─────────────────────────────────────┬────────────────────────────┐
 │ Package │ Installed │ Minimum target                      │ Flags                      │
 ├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
-│ react   │ 18.3.1    │ 🔴 19.1.0 (major, 340 days overdue) │                            │
+│ react   │ 18.3.1    │ 🔴 19.0.2 (major, 340 days overdue) │                            │
 ├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ moment  │ 2.29.4    │ 🟡 2.30.1 (minor, 455 days overdue) │ 🔴 forbidden 🟡 deprecated │
 └─────────┴───────────┴─────────────────────────────────────┴────────────────────────────┘

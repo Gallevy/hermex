@@ -8,13 +8,13 @@ title: "release-age-root-scope — Output Review"
 
 # `release-age-root-scope`
 
-_unchanged_
+_changed_
 
 **Asserts** — scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it.
 
 **Ran** `hermex comply` in `fixtures/repos/version-conflict` → exit 1, as asserted
 
-**Config** [`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/version-conflict/hermex.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-root-scope`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases/release-age-root-scope.md))
+**Config** [`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/version-conflict/hermex.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-root-scope`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases/release-age-root-scope.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/repos/version-conflict/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/repos/version-conflict/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -48,6 +48,24 @@ _unchanged_
 }
 ```
 
+## Diff against the target branch
+
+<sub>Diffs are unified format: `-` is the target branch, `+` is this run. `@@ -12,7 +12,9 @@` is a hunk header — unchanged lines were skipped, and the hunk below covers 7 lines from line 12 of the target branch and 9 lines from line 12 of this run.</sub>
+
+```diff
+--- target/stdout.txt
++++ current/stdout.txt
+@@ -10,7 +10,7 @@
+ ┌───────────────────────┬───────────┬─────────────────────────────────────┐
+ │ Package               │ Installed │ Minimum target                      │
+ ├───────────────────────┼───────────┼─────────────────────────────────────┤
+-│ react                 │ 18.3.1    │ 🔴 19.0.1 (major, 340 days overdue) │
++│ react                 │ 18.3.1    │ 🔴 19.0.2 (major, 340 days overdue) │
+ ├───────────────────────┼───────────┼─────────────────────────────────────┤
+ │ @hermex/legacy-widget │ 1.0.0     │ 🟡 2.1.0 (major, 240 days overdue)  │
+ └───────────────────────┴───────────┴─────────────────────────────────────┘
+```
+
 ## Full output
 
 <details markdown="1"><summary><code>stdout.txt</code></summary>
@@ -65,7 +83,7 @@ hermex v<version>
 ┌───────────────────────┬───────────┬─────────────────────────────────────┐
 │ Package               │ Installed │ Minimum target                      │
 ├───────────────────────┼───────────┼─────────────────────────────────────┤
-│ react                 │ 18.3.1    │ 🔴 19.1.0 (major, 340 days overdue) │
+│ react                 │ 18.3.1    │ 🔴 19.0.2 (major, 340 days overdue) │
 ├───────────────────────┼───────────┼─────────────────────────────────────┤
 │ @hermex/legacy-widget │ 1.0.0     │ 🟡 2.1.0 (major, 240 days overdue)  │
 └───────────────────────┴───────────┴─────────────────────────────────────┘

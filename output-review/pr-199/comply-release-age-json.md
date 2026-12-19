@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases/comply-release-age-json.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases/comply-release-age-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -192,6 +192,21 @@ _unchanged_
               {
                 "version": "19.0.0",
                 "releasedDaysAgo": 400,
+                "semverBump": "major"
+              },
+              {
+                "version": "19.0.1",
+                "releasedDaysAgo": 50,
+                "semverBump": "major"
+              },
+              {
+                "version": "19.0.2",
+                "releasedDaysAgo": 40,
+                "semverBump": "major"
+              },
+              {
+                "version": "19.0.3",
+                "releasedDaysAgo": 15,
                 "semverBump": "major"
               },
               {
@@ -528,22 +543,7 @@ _unchanged_
     {
       "name": "Modal",
       "source": "@design-system/foundation",
-      "count": 1,
-      "files": [
-        "patterns/07-comprehensive-usage.tsx"
-      ]
-    },
-    {
-      "name": "CaseChild",
-      "source": "@design-system/foundation",
-      "count": 1,
-      "files": [
-        "patterns/09-jsx-in-attributes.tsx"
-      ]
-    },
-    {
-      "name": "CaseCond",
-… 213 more line(s) — re-run locally for the full text.
+… 228 more line(s) — re-run locally for the full text.
 ```
 
 </details>

@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --no-color` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/README.md)) · **Case** [`comply-no-color-flag`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases/comply-no-color-flag.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/README.md)) · **Case** [`comply-no-color-flag`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases/comply-no-color-flag.md))
 
 **Environment** `NO_COLOR` unset, `FORCE_COLOR=3`
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {

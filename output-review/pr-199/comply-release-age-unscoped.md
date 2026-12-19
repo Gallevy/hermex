@@ -8,13 +8,13 @@ title: "comply-release-age-unscoped — Output Review"
 
 # `comply-release-age-unscoped`
 
-_unchanged_
+_changed_
 
 **Asserts** — An authored catch-all at severity `warn` (no package-specific `error` entry) enforces nothing, rather than enforcing everything: every installed package is still fetched and reported, every release-age row is advisory, and the exit code comes from rule violations alone. Includes moment — declared, installed, never imported — which release age never even looked up before #171. The only case covering the nothing-enforced path, which is the one path where #171 can move a verdict.
 
 **Ran** `hermex comply --config configs/release-age-unscoped.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/cases/comply-release-age-unscoped.md))
+**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/cases/comply-release-age-unscoped.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/a73cbae159093b1a4ae208d4e658dc1a470f1f6e/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/9bcab791f5a6e78568b6869329cd24e79e309a89/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -137,6 +137,24 @@ _unchanged_
 }
 ```
 
+## Diff against the target branch
+
+<sub>Diffs are unified format: `-` is the target branch, `+` is this run. `@@ -12,7 +12,9 @@` is a hunk header — unchanged lines were skipped, and the hunk below covers 7 lines from line 12 of the target branch and 9 lines from line 12 of this run.</sub>
+
+```diff
+--- target/stdout.txt
++++ current/stdout.txt
+@@ -43,7 +43,7 @@
+ ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+ │ @design-system/foundation │ 2.5.3     │ —                                   │                            │
+ ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+-│ react                     │ 18.3.1    │ 🟡 19.0.1 (major, 340 days overdue) │                            │
++│ react                     │ 18.3.1    │ 🟡 19.0.2 (major, 340 days overdue) │                            │
+ ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+ │ react-dom                 │ 18.3.1    │ 🟢 18.3.2 (patch, due in 20 days)   │                            │
+ ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
+```
+
 ## Full output
 
 <details markdown="1"><summary><code>stdout.txt</code></summary>
@@ -187,7 +205,7 @@ Caused by:
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ @design-system/foundation │ 2.5.3     │ —                                   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
-│ react                     │ 18.3.1    │ 🟡 19.1.0 (major, 340 days overdue) │                            │
+│ react                     │ 18.3.1    │ 🟡 19.0.2 (major, 340 days overdue) │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ react-dom                 │ 18.3.1    │ 🟢 18.3.2 (patch, due in 20 days)   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
