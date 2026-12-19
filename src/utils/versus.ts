@@ -151,17 +151,14 @@ export function calculateVersusResults(
   importingFilesByPackage: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): VersusResult[] {
   const known = inventory.filter((p) => !p.ignored);
-  const knownByName = new Map(known.map((p) => [p.packageName, p]));
   const knownNames = known.map((p) => p.packageName);
 
   return versusConfigs.map((vc) => {
     const entries: VersusEntry[] = vc.packages.map((side) => {
       const patterns = toPatterns(side);
       const matchedPackages = micromatch(knownNames, patterns).sort();
-      const matched = matchedPackages.flatMap((name) => {
-        const pkg = knownByName.get(name);
-        return pkg ? [pkg] : [];
-      });
+      const matchedSet = new Set(matchedPackages);
+      const matched = known.filter((p) => matchedSet.has(p.packageName));
       return {
         packageName: toLabel(patterns),
         patterns,

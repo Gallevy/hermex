@@ -341,6 +341,28 @@ describe('calculateVersusResults', () => {
       expect(result.entries[0].count).toBe(5);
     });
 
+    it('counts a pooled package nobody imports yet as present, adding no files', () => {
+      const unimported = createMockInventoryEntry('@acme/forms', {
+        usageCount: 0,
+        importingFileCount: 0,
+      });
+      const [result] = calculateVersusResults(
+        [...family, unimported],
+        [{ name: 'Design system', packages: ['@acme/*', '@new/ds'] }],
+        files,
+      );
+
+      expect(result.entries[0]).toMatchObject({
+        matchedPackages: [
+          '@acme/blabla',
+          '@acme/core',
+          '@acme/forms',
+          '@acme/ui',
+        ],
+        count: 5,
+      });
+    });
+
     it('reports a glob that matches nothing as absent', () => {
       const [result] = calculateVersusResults(
         family,
