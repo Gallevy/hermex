@@ -1,5 +1,13 @@
 # hermex
 
+## 3.0.0-beta.1
+
+### Patch Changes
+
+- [#202](https://github.com/Gallevy/hermex/pull/202) [`55b6bb3`](https://github.com/Gallevy/hermex/commit/55b6bb368aa033de3857b979b7e39961505ec5e5) Thanks [@Gallevy](https://github.com/Gallevy)! - pnpm 12 lockfiles with `packageManager` pinned now parse. pnpm 12 writes those as two YAML documents (a boot document that locks pnpm itself, then the project lockfile), and hermex read them with a single-document parser, so it warned `Could not parse pnpm-lock.yaml` and reported no resolved versions for the whole project. hermex now reads the project lockfile, which pnpm always writes last, and ignores the boot document, so pnpm's own binaries never show up as dependencies ([#142](https://github.com/Gallevy/hermex/issues/142)).
+
+- [#204](https://github.com/Gallevy/hermex/pull/204) [`1ca2562`](https://github.com/Gallevy/hermex/commit/1ca25623bd10f530451a532132840b9b02dc1223) Thanks [@Gallevy](https://github.com/Gallevy)! - Upgrade dependencies to their latest versions, including `glob` 15 and `ora` 10. `no-files` and `max-file-size` violations are now listed in sorted path order. They followed glob's directory-walk order, which differs between filesystems and glob versions, so the same repo could list them in a different order on another machine.
+
 ## 3.0.0-beta.0
 
 ### Major Changes
