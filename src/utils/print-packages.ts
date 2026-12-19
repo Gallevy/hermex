@@ -73,8 +73,8 @@ export function assessmentFor(
 
 // Describe the upgrade an assessment points at.
 //
-// `target` is already the right version: the oldest still-in-window release
-// when one exists — which may sit in a different, unbreached tier than the
+// `target` is already the right version: the compliant release picked under
+// the entry's `target` strategy (#198) when one exists — which may sit in a different, unbreached tier than the
 // one that failed (a stale 0.5.x minor line breached while a fresh 1.x major
 // sits within its window) — and otherwise the breached tier's own newest.
 // Picking between those is `assessPackage`'s job, not this function's (#189).

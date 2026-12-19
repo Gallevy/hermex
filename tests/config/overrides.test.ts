@@ -948,6 +948,7 @@ describe('overrides schema validation', () => {
           patterns: ['@internal/*'],
           thresholds: { patch: 30, minor: 45, major: 60 },
           scope: 'root',
+          target: 'oldest',
         },
       ]);
     } finally {
@@ -980,6 +981,7 @@ describe('overrides schema validation', () => {
           patterns: ['@acme/*'],
           thresholds: { patch: 30, minor: 45, major: 60 },
           scope: 'root',
+          target: 'oldest',
         },
       ]);
     } finally {
@@ -998,6 +1000,7 @@ describe('resolveReleaseAgeRule', () => {
       patterns: ['**'],
       thresholds: DEFAULT_THRESHOLDS,
       scope: 'root',
+      target: 'oldest',
     });
   });
 
@@ -1084,6 +1087,7 @@ describe('resolveReleaseAgeRule', () => {
       patterns: ['**'],
       thresholds: DEFAULT_THRESHOLDS,
       scope: 'root',
+      target: 'oldest',
     });
   });
 });
