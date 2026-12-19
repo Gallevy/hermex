@@ -195,6 +195,15 @@ export function isEnabled<T extends { severity: string }>(
   return rule.severity !== 'off';
 }
 
+/**
+ * Repo-relative, forward-slash paths of the files matching any of `patterns`,
+ * deduplicated and sorted.
+ *
+ * Sorted for the same reason as `findFiles`: glob returns directory-walk
+ * order, which varies by filesystem, platform and glob version, so leaving it
+ * unsorted makes the order of `no-files` and `max-file-size` violations differ
+ * between two machines analyzing the identical repo.
+ */
 export function findMatches(
   patterns: string[],
   repoPath: string,
@@ -205,7 +214,7 @@ export function findMatches(
     const found = globSync(pattern, { cwd: repoPath, nodir: true, ignore });
     matches.push(...found.map((f) => f.replace(/\\/g, '/')));
   }
-  return [...new Set(matches)];
+  return [...new Set(matches)].sort();
 }
 
 export function readPackageJson(
