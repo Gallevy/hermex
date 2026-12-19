@@ -1,0 +1,14 @@
+{
+  "name": "hermex-fixture-lockfile-pnpm-boot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The pnpm 12 arm of the lock-file parity set. Same source and resolved tree as lockfile-pnpm, but packageManager is pinned, so pnpm 12 writes a two-document lockfile: a boot document for pnpm itself, then the project lockfile. scan --format json must match its siblings byte for byte (#142).",
+  "license": "MIT",
+  "packageManager": "pnpm@12.1.0",
+  "dependencies": {
+    "@design-system/foundation": "^2.5.0",
+    "@old-system/ui": "^1.2.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { load } from 'js-yaml';
+import { loadAll } from 'js-yaml';
 import {
   parse as parseDependencyPath,
   removeSuffix,
@@ -31,6 +31,35 @@ function parsePackageKey(
   return null;
 }
 
+/**
+ * Picks the project lockfile out of the YAML documents in `pnpm-lock.yaml`.
+ *
+ * Since pnpm 12, a project that pins `packageManager` gets a two-document
+ * lockfile: an optional leading "boot" document (pnpm's own binaries under
+ * `packageManagerDependencies`, plus `configDependencies`), then the project
+ * lockfile, which pnpm always writes last (https://pnpm.io/lockfile, #142).
+ * Only the project lockfile describes the dependency graph hermex analyzes —
+ * merging in the boot document would report pnpm itself as a dependency.
+ *
+ * Takes the last document that is a mapping, so a single-document lockfile
+ * (every pnpm before 12, or no `packageManager`) resolves exactly as before,
+ * and a stray trailing `---` (an empty, `null` document) can't hide the
+ * graph. Throws when there's no mapping at all, so an empty or non-lockfile
+ * YAML file is reported through `readAndParseLockfile`'s warning rather than
+ * read as an empty project.
+ */
+export function selectProjectDocument(
+  documents: unknown[],
+): Record<string, unknown> {
+  for (let i = documents.length - 1; i >= 0; i--) {
+    const doc = documents[i];
+    if (typeof doc === 'object' && doc !== null && !Array.isArray(doc)) {
+      return doc as Record<string, unknown>;
+    }
+  }
+  throw new Error('no lockfile document found');
+}
+
 export class PnpmLockfileAdapter implements LockfileAdapter {
   name = 'pnpm';
   supportedVersions = ['v5', 'v6', 'v9'];
@@ -44,7 +73,7 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
     return readAndParseLockfile(
       lockFilePath,
       (content) => {
-        const lockData = load(content) as any;
+        const lockData = selectProjectDocument(loadAll(content)) as any;
         const acc = createResolutionAccumulator();
 
         // Every resolved copy anywhere in the lockfile (v6+ flat "packages"
