@@ -121,6 +121,15 @@ export const cases: FixtureCase[] = [
     expectExit: 1,
   },
   {
+    name: 'comply-release-age-latest-patch',
+    proves:
+      "`target: 'latest-patch'` (#198) on one entry: the same run as comply-release-age, but react's Minimum target is 19.0.3, the newest patch on the line the default would pick (19.0.2), and not the newer 19.1.0 minor. Every other row must match comply-release-age exactly, because the option changes which compliant release is named and never the verdict.",
+    cwd: '.',
+    args: ['comply', '--config', 'configs/release-age-latest-patch.config.ts'],
+    registry: true,
+    expectExit: 1,
+  },
+  {
     name: 'scan-deprecated-packages',
     proves:
       "`scan` with a registry-backed rule that is NOT `no-outdated-packages` — the one combination no case covered, and the cell a real bug lived in. `scan` gates the Packages table on `output.packages` rather than on any rule, so it is the only path where registry facts reach the renderer without `no-outdated-packages` being configured. The table must therefore show the plain `Version` column and the `deprecated` badge, never the Installed/Minimum target pair, which belongs to a rule this config does not enable. Every other `scan` case runs a config with no registry rules at all, and every registry case runs `comply`, whose own gate hides this path entirely.",
