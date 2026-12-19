@@ -621,7 +621,10 @@ export default defineConfig({
 Splits the packages table's `Version` column into **Installed** and **Minimum target**, so the version
 you have and the version that would clear the breach sit side by side. "Minimum" is the point: the target
 is the most conservative release that clears the breach, not the newest one available — see
-[Resolution](#resolution-one-governing-entry-per-package-last-match-wins) below.
+[Resolution](#resolution-one-governing-entry-per-package-last-match-wins) below. "Clears" is checked
+against the target itself: a release only qualifies if, once installed, nothing published after it is
+already past its own threshold, so adopting the target passes the next `comply` run
+([#198](https://github.com/Gallevy/hermex/issues/198)).
 
 Deprecation is a separate rule, [`no-deprecated-packages`](#deprecated-packages). It shares this rule's
 registry request but does not depend on it.

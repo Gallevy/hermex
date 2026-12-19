@@ -1,12 +1,8 @@
 import semver from 'semver';
 import type { PackageDistribution } from '../utils/aggregator';
-import type {
-  PackageReleases,
-  ReleaseInfo,
-  ResolvedCopy,
-  SemverBump,
-} from './types';
+import type { PackageReleases, ReleaseInfo, ResolvedCopy } from './types';
 import { getPackageInfo, type CacheOptions } from './cache';
+import { classifyBump } from './semver-bump';
 
 /**
  * Only npm is supported today — no config field exposes this URL, since a
@@ -25,15 +21,6 @@ const CONCURRENCY = 8;
 function daysSince(dateStr: string): number {
   const ms = Date.now() - new Date(dateStr).getTime();
   return Math.floor(ms / (1000 * 60 * 60 * 24));
-}
-
-function classifyBump(installed: string, candidate: string): SemverBump | null {
-  const diff = semver.diff(installed, candidate);
-  if (!diff) return null;
-  if (diff === 'patch' || diff === 'prepatch') return 'patch';
-  if (diff === 'minor' || diff === 'preminor') return 'minor';
-  if (diff === 'major' || diff === 'premajor') return 'major';
-  return null;
 }
 
 /**

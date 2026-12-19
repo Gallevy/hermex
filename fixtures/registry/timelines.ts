@@ -36,8 +36,12 @@ export interface FixtureTimeline {
  *   verdict falls back to latest (#26). Also carries a deprecation notice
  *   on the installed version.
  * - `react` — overdue with a real target. The tier is breached by an old
- *   major, but a newer major is still inside the window, so hermex has
- *   something concrete to recommend.
+ *   major, but newer majors are still inside the window, so hermex has
+ *   something concrete to recommend. The 19.0.x patches make that target
+ *   non-trivial (#198): 19.0.1 is the oldest in-window release, but once
+ *   installed 19.0.2 is a 40-day-old patch, past the 30-day patch
+ *   threshold, so the target is 19.0.2. Under `target: 'latest-patch'` it
+ *   is 19.0.3, the newest patch on that line — never 19.1.0.
  * - `react-dom` — not overdue yet. A fresh patch exists inside its
  *   threshold, which is the "coming due in N days" advisory, not a
  *   violation.
@@ -67,6 +71,9 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
       '17.0.2': { daysAgo: 1500 },
       '18.3.1': { daysAgo: 700 },
       '19.0.0': { daysAgo: 400 },
+      '19.0.1': { daysAgo: 50 },
+      '19.0.2': { daysAgo: 40 },
+      '19.0.3': { daysAgo: 15 },
       '19.1.0': { daysAgo: 10 },
     },
   },

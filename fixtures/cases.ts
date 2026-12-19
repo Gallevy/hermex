@@ -114,7 +114,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'comply-release-age',
     proves:
-      'The flagged-packages table, against a recorded registry: an overdue package with no in-window target (#26), one with a real target, and one merely coming due. `rules[\'release-age\']` names two of them at severity error, so the same three packages split across both severity tiers via the implicit `[\'**\']` baseline for everything else — pair it with comply-release-age-unscoped, where the identical repo is checked with nothing enforced.',
+      'The flagged-packages table, against a recorded registry: an overdue package with no in-window target (#26), one with a real target, and one merely coming due. The react target is 19.0.2, not 19.0.1: 19.0.1 is the oldest in-window release, but once installed 19.0.2 would already be a 40-day-old patch past the 30-day threshold, so recommending it would fail the next run (#198). `rules[\'release-age\']` names two of them at severity error, so the same three packages split across both severity tiers via the implicit `[\'**\']` baseline for everything else — pair it with comply-release-age-unscoped, where the identical repo is checked with nothing enforced.',
     cwd: '.',
     args: ['comply', '--config', 'configs/release-age.config.ts'],
     registry: true,

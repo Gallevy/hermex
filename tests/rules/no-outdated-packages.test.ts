@@ -168,6 +168,60 @@ describe('assessPackage — target', () => {
     expect(assessment.targetClearsBreach).toBe(true);
   });
 
+  // In window relative to the installed 1.0.0 is not enough: once 2.4.0 is
+  // installed, 2.4.1 is a 40-day patch and 2.5.0 a 48-day minor, both past
+  // their thresholds. 2.5.0 is the oldest target that passes the next run.
+  it('skips an in-window target that would breach once installed (#198)', () => {
+    const releases = createMockReleases({
+      resolved: [
+        createMockCopy('1.0.0', [
+          createMockRelease('2.0.0', 400, 'major'),
+          createMockRelease('2.4.0', 50, 'major'),
+          createMockRelease('2.5.0', 48, 'major'),
+          createMockRelease('2.4.1', 40, 'major'),
+        ]),
+      ],
+    });
+    const assessment = assessPackage(releases, ROOT);
+    expect(assessment.target).toMatchObject({ version: '2.5.0' });
+    expect(assessment.targetClearsBreach).toBe(true);
+  });
+
+  // The same check inside one minor line: with a patch threshold, an old
+  // patch is itself overdue against the later patches in its line.
+  it('skips an old patch that later patches in its line already outdate (#198)', () => {
+    const releases = createMockReleases({
+      resolved: [
+        createMockCopy('4.3.7', [
+          createMockRelease('4.4.0', 67, 'minor'),
+          createMockRelease('4.4.2', 44, 'minor'),
+          createMockRelease('4.4.3', 35, 'minor'),
+          createMockRelease('4.4.4', 10, 'minor'),
+        ]),
+      ],
+    });
+    const assessment = assessPackage(releases, ROOT);
+    // 4.4.2 would face a 35-day 4.4.3 (patch: 30); 4.4.3 faces only 10 days.
+    expect(assessment.target).toMatchObject({ version: '4.4.3' });
+    expect(assessment.targetClearsBreach).toBe(true);
+  });
+
+  // Every in-window candidate fails the re-check: fall back as before.
+  it('falls back when no in-window target would clear the breach (#198)', () => {
+    const releases = createMockReleases({
+      resolved: [
+        createMockCopy('1.0.0', [
+          createMockRelease('2.0.0', 400, 'major'),
+          createMockRelease('2.4.0', 50, 'major'),
+          createMockRelease('3.0.0', 100, 'major'),
+        ]),
+      ],
+    });
+    const assessment = assessPackage(releases, ROOT);
+    expect(assessment.target).toMatchObject({ version: '2.4.0' });
+    expect(assessment.targetClearsBreach).toBe(false);
+  });
+
   it('surfaces a coming-due upgrade only while nothing has breached', () => {
     const pending = assessPackage(withNewer('1.0.1', 20, 'patch'), ROOT);
     expect(pending.overdueTier).toBeNull();
