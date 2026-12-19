@@ -527,7 +527,7 @@ describe('evaluateMaxFileSize', () => {
       result.map(
         (v) => (v as { oversizeFile: { file: string } }).oversizeFile.file,
       ),
-    ).toEqual(['assets/huge.svg', 'assets/big.svg']);
+    ).toEqual(['assets/big.svg', 'assets/huge.svg']);
   });
 
   it('carries the ceiling and each file size', () => {
@@ -535,11 +535,11 @@ describe('evaluateMaxFileSize', () => {
     expect(result).toMatchObject([
       {
         maxSizeBytes: 1024,
-        oversizeFile: { file: 'assets/huge.svg', sizeBytes: 4096 },
+        oversizeFile: { file: 'assets/big.svg', sizeBytes: 2048 },
       },
       {
         maxSizeBytes: 1024,
-        oversizeFile: { file: 'assets/big.svg', sizeBytes: 2048 },
+        oversizeFile: { file: 'assets/huge.svg', sizeBytes: 4096 },
       },
     ]);
   });
