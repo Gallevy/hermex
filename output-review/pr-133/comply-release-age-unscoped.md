@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/release-age-unscoped.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/cases/comply-release-age-unscoped.md))
+**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/cases/comply-release-age-unscoped.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -187,7 +187,7 @@ Caused by:
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ @design-system/foundation │ 2.5.3     │ —                                   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
-│ react                     │ 18.3.1    │ 🟡 19.1.0 (major, 340 days overdue) │                            │
+│ react                     │ 18.3.1    │ 🟡 19.0.2 (major, 340 days overdue) │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ react-dom                 │ 18.3.1    │ 🟢 18.3.2 (patch, due in 20 days)   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤

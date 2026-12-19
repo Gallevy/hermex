@@ -10,11 +10,11 @@ title: "comply-release-age — Output Review"
 
 _unchanged_
 
-**Asserts** — The flagged-packages table, against a recorded registry: an overdue package with no in-window target (#26), one with a real target, and one merely coming due. `rules['release-age']` names two of them at severity error, so the same three packages split across both severity tiers via the implicit `['**']` baseline for everything else — pair it with comply-release-age-unscoped, where the identical repo is checked with nothing enforced.
+**Asserts** — The flagged-packages table, against a recorded registry: an overdue package with no in-window target (#26), one with a real target, and one merely coming due. The react target is 19.0.2, not 19.0.1: 19.0.1 is the oldest in-window release, but once installed 19.0.2 would already be a 40-day-old patch past the 30-day threshold, so recommending it would fail the next run (#198). `rules['release-age']` names two of them at severity error, so the same three packages split across both severity tiers via the implicit `['**']` baseline for everything else — pair it with comply-release-age-unscoped, where the identical repo is checked with nothing enforced.
 
 **Ran** `hermex comply --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/README.md)) · **Case** [`comply-release-age`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/cases/comply-release-age.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/README.md)) · **Case** [`comply-release-age`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/cases/comply-release-age.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9212ed6924f41ca9ce9fbf8ecbf99ddf987c8a74/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/3aa1932dc591e93c811157b4e8755298f95487f1/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -188,7 +188,7 @@ Caused by:
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ @design-system/foundation │ 2.5.3     │ —                                   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
-│ react                     │ 18.3.1    │ 🟡 19.1.0 (major, 340 days overdue) │                            │
+│ react                     │ 18.3.1    │ 🟡 19.0.2 (major, 340 days overdue) │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ react-dom                 │ 18.3.1    │ 🟢 18.3.2 (patch, due in 20 days)   │                            │
 ├───────────────────────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
