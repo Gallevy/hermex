@@ -1043,7 +1043,12 @@ interface Breach {
   detail: string;
 }
 
-const LOCKFILE_CASES = ['lockfile-npm', 'lockfile-yarn', 'lockfile-pnpm'];
+const LOCKFILE_CASES = [
+  'lockfile-npm',
+  'lockfile-yarn',
+  'lockfile-pnpm',
+  'lockfile-pnpm-boot',
+];
 
 function payloadOf(result: CaseResult): string {
   return (

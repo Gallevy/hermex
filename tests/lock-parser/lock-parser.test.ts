@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import { writeFileSync, rmSync } from 'node:fs';
 import semver from 'semver';
 import lockfileLib from '@yarnpkg/lockfile';
-import { PnpmLockfileAdapter } from '../../src/lock-parser/patterns/pnpm';
+import {
+  PnpmLockfileAdapter,
+  selectProjectDocument,
+} from '../../src/lock-parser/patterns/pnpm';
 import { NpmLockfileAdapter } from '../../src/lock-parser/patterns/npm';
 import { YarnLockfileAdapter } from '../../src/lock-parser/patterns/yarn';
 import {
@@ -52,6 +55,81 @@ describe('PnpmLockfileAdapter', () => {
     // straight into semver.lte/semver.diff) — never the raw peer-suffixed
     // string that crashed release-age enrichment in #25.
     expect(semver.valid(resolutions['react-redux'].rootVersion!)).toBeTruthy();
+  });
+
+  describe('pnpm 12 two-document lockfile (packageManager boot document, #142)', () => {
+    // pnpm-lock-v12-boot.yaml is pnpm 12's boot document (pnpm's own
+    // binaries + a config dependency) followed by an exact copy of
+    // pnpm-lock.yaml as the project document.
+    const twoDoc = join(FIXTURES, 'pnpm-lock-v12-boot.yaml');
+
+    it('resolves the project document without warning', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const resolutions = adapter.resolve(twoDoc, FIXTURES);
+        expect(warnSpy).not.toHaveBeenCalled();
+        expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
+        expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
+        expect(resolutions['react-redux'].rootVersion).toBe('8.0.5');
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
+
+    it('resolves exactly what the same project document resolves alone', () => {
+      expect(adapter.resolve(twoDoc, FIXTURES)).toEqual(
+        adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml'), FIXTURES),
+      );
+    });
+
+    it("leaves the boot document's pnpm binaries and config dependencies out", () => {
+      const resolutions = adapter.resolve(twoDoc, FIXTURES);
+      expect(resolutions['pnpm']).toBeUndefined();
+      expect(resolutions['@pnpm/exe.linux-x64']).toBeUndefined();
+      expect(resolutions['@pnpm/plugin-example']).toBeUndefined();
+    });
+  });
+
+  describe('selectProjectDocument', () => {
+    it('returns the only document of a single-document lockfile', () => {
+      const doc = { lockfileVersion: '9.0' };
+      expect(selectProjectDocument([doc])).toBe(doc);
+    });
+
+    it('returns the last document when pnpm writes a boot document first', () => {
+      const boot = { importers: {} };
+      const project = { lockfileVersion: '9.0' };
+      expect(selectProjectDocument([boot, project])).toBe(project);
+    });
+
+    it('skips an empty trailing document left by a stray `---`', () => {
+      const project = { lockfileVersion: '9.0' };
+      expect(selectProjectDocument([project, null])).toBe(project);
+    });
+
+    it('throws when no document is a mapping', () => {
+      expect(() => selectProjectDocument([])).toThrow(
+        'no lockfile document found',
+      );
+      expect(() => selectProjectDocument([null, 'text', [1]])).toThrow(
+        'no lockfile document found',
+      );
+    });
+  });
+
+  it('warns and returns empty object on an empty lockfile', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const empty = join(FIXTURES, 'empty-pnpm-lock.yaml');
+    writeFileSync(empty, '', 'utf8');
+    try {
+      expect(adapter.resolve(empty, FIXTURES)).toEqual({});
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('no lockfile document found'),
+      );
+    } finally {
+      warnSpy.mockRestore();
+      rmSync(empty);
+    }
   });
 
   it('returns empty object when file does not exist', () => {

@@ -254,9 +254,10 @@ export const cases: FixtureCase[] = [
   },
 
   // ── lock-file parity ─────────────────────────────────────────────────────
-  // Same manifest, same source, same resolved tree in three lock formats.
-  // The three stdout payloads must be identical to each other; the runner
-  // checks that on top of the per-case baselines.
+  // Same manifest, same source, same resolved tree in three lock formats,
+  // plus pnpm 12's two-document spelling of the pnpm one. All four stdout
+  // payloads must be identical to each other; the runner checks that on top
+  // of the per-case baselines.
   {
     name: 'lockfile-npm',
     proves: 'package-lock.json produces the same inventory as its siblings.',
@@ -275,6 +276,14 @@ export const cases: FixtureCase[] = [
     name: 'lockfile-pnpm',
     proves: 'pnpm-lock.yaml produces the same inventory as its siblings.',
     cwd: 'repos/lockfile-pnpm',
+    args: ['scan', '--format', 'json'],
+    expectExit: 0,
+  },
+  {
+    name: 'lockfile-pnpm-boot',
+    proves:
+      "pnpm 12's two-document pnpm-lock.yaml (a boot document for pnpm itself, then the project lockfile) produces the same inventory as its siblings, with pnpm's own binaries left out (#142).",
+    cwd: 'repos/lockfile-pnpm-boot',
     args: ['scan', '--format', 'json'],
     expectExit: 0,
   },
