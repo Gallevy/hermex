@@ -5,8 +5,8 @@ import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
  * The versus bars: each group's split across the packages it names.
  *
  * The number behind every bar is how many scanned *files import* each
- * package, not how many times it is rendered — see `VersusEntry.count` for
- * why that changed in #174.
+ * side's packages, not how many times they are rendered — see
+ * `VersusEntry.count` for why that changed in #174.
  */
 const BAR_WIDTH = 30;
 
@@ -28,6 +28,25 @@ function describeEntry(entry: VersusEntry): string {
     entry.renderCount === 1 ? 'render' : 'renders'
   }`;
   return `(${files}, ${renders})`;
+}
+
+/**
+ * Whether the label alone does not say which packages a side counted: a glob,
+ * a negation, or a pooled array naming a package the repo does not have
+ * (#206). Those get the matched names printed under the bar, because `@acme/*`
+ * reading 60% says nothing about whether it caught the four packages the
+ * reader meant or a fifth they forgot about. A side whose label already lists
+ * exactly what it matched — any plain name, or an array of names all found —
+ * would only print itself twice, and a side that matched nothing already
+ * says so on its own line.
+ */
+function needsMatchedList(entry: VersusEntry): boolean {
+  if (entry.matchedPackages.length === 0) return false;
+  const matched = new Set(entry.matchedPackages);
+  return !(
+    entry.patterns.length === matched.size &&
+    entry.patterns.every((p) => matched.has(p))
+  );
 }
 
 function renderBar(percentage: number): string {
@@ -57,6 +76,14 @@ function printVersusResult(result: VersusResult) {
       : '(not found in this repo)';
 
     console.log(`  ${name}  ${bar} ${pct} ${chalk.gray(detail)}`);
+
+    if (needsMatchedList(entry)) {
+      console.log(
+        chalk.gray(
+          `  ${' '.repeat(maxNameLen)}  ↳ ${entry.matchedPackages.join(', ')}`,
+        ),
+      );
+    }
   }
 
   if (result.totalCount === 0) {

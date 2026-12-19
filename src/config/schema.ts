@@ -264,10 +264,22 @@ export const HermexConfigSchema = z
       .strict()
       .default(() => ({ ignore: [] })),
 
+    /**
+     * Head-to-head comparisons, one bar per group. Each item of `packages` is
+     * one side: an exact package name, a micromatch glob (`'@acme/*'`), or an
+     * array of names/globs pooled into a single side
+     * (`['@acme/ui', '@acme/core']`, negations allowed) — so a migration away
+     * from a family of packages reads as the family vs its replacement (#206).
+     */
     versus: z
       .array(
         z
-          .object({ name: z.string(), packages: z.array(z.string()).min(2) })
+          .object({
+            name: z.string(),
+            packages: z
+              .array(z.union([z.string(), z.array(z.string()).min(1)]))
+              .min(2),
+          })
           .strict(),
       )
       .default([]),

@@ -136,6 +136,8 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
     expect(group.entries).toEqual([
       {
         packageName: 'lodash',
+        patterns: ['lodash'],
+        matchedPackages: ['lodash'],
         count: 3,
         renderCount: 0,
         percentage: 75,
@@ -143,12 +145,55 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
       },
       {
         packageName: 'es-toolkit',
+        patterns: ['es-toolkit'],
+        matchedPackages: ['es-toolkit'],
         count: 1,
         renderCount: 0,
         percentage: 25,
         present: true,
       },
     ]);
+  });
+
+  // #206: pooling counts files, so a file importing two pooled packages
+  // must count once — which needs the per-file sets, not the inventory sums.
+  it('counts a file importing two packages of a pooled side once', async () => {
+    const reports = [
+      await parseCode(
+        "import { debounce } from 'lodash';\nimport { chunk } from 'es-toolkit';\n",
+        'both.ts',
+      ),
+      await parseCode("import { chunk } from 'es-toolkit';\n", 'one.ts'),
+      await parseCode(
+        "import { Button } from '@design-system/foundation';\n",
+        'ds.tsx',
+      ),
+    ];
+    const config = applyOverrides(
+      HermexConfigSchema.parse({
+        versus: [
+          {
+            name: 'Pooled',
+            packages: [['lodash', 'es-toolkit'], '@design-system/*'],
+          },
+        ],
+      }),
+      process.cwd(),
+    );
+
+    const [group] = aggregateReports(reports, VERSIONS, config).versusResults;
+
+    expect(group.entries[0]).toMatchObject({
+      packageName: 'lodash, es-toolkit',
+      matchedPackages: ['es-toolkit', 'lodash'],
+      count: 2,
+    });
+    expect(group.entries[1]).toMatchObject({
+      packageName: '@design-system/*',
+      matchedPackages: ['@design-system/foundation'],
+      count: 1,
+    });
+    expect(group.totalCount).toBe(3);
   });
 
   it('carries the axis into packages[] for a package the lockfile records as a root dependency', async () => {
