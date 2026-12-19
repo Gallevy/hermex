@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures/README.md)) · **Case** [`comply-color`](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures/cases/comply-color.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures/README.md)) · **Case** [`comply-color`](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures/cases/comply-color.md))
 
 **Environment** `NO_COLOR` unset, `FORCE_COLOR=3`
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/5ea4dde9e7cd8a538f46c2fb91bf638b9a07eb68/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/780d9341cd6d68fa6c55176358fa0c561750f7c8/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -198,9 +198,9 @@ Caused by:
 ```text
 [90mhermex v<version>
 [90m[39m- Parsing lockfile...
-[32m✔[39m [34mFound pnpm lockfile (supports: v5, v6, v9) - 7 packages[39m
-[32m✔[39m [32mFound 22 files[39m
-[32m✔[39m [32mAnalysis complete! Analyzed 21/22 files[39m
+✔ [34mFound pnpm lockfile (supports: v5, v6, v9) - 7 packages[39m
+✔ [32mFound 22 files[39m
+✔ [32mAnalysis complete! Analyzed 21/22 files[39m
 [33m[39m
 [33m⚠ 1 file(s) failed to parse:[39m
 [33m[39m[33m  broken/unparseable.tsx[39m
