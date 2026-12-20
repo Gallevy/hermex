@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -24,15 +24,29 @@ interface CacheEntry {
   data: RegistryPackageInfo;
 }
 
-function cachePathFor(
+/**
+ * Where one package's entry lives for one registry.
+ *
+ * The folder is the host plus a short hash of the full URL, so two
+ * registries on the same host (e.g. two Artifactory repos) get separate
+ * folders instead of overwriting each other's entries (#210). The raw URL
+ * can't be the folder name itself: `/`, `:` and `?` aren't valid in Windows
+ * paths, and a long URL can hit OS path-length limits. The hash keeps the
+ * name short and safe, and the host keeps it readable.
+ */
+export function cachePathFor(
   registryUrl: string,
   packageName: string,
   options?: CacheOptions,
 ): string {
   const root = options?.cacheDir ?? DEFAULT_CACHE_DIR;
   const host = new URL(registryUrl).host.replace(/:/g, '_');
+  const urlHash = createHash('sha256')
+    .update(registryUrl)
+    .digest('hex')
+    .slice(0, 12);
   const fileName = `${encodeURIComponent(packageName)}.json`;
-  return join(root, host, fileName);
+  return join(root, `${host}-${urlHash}`, fileName);
 }
 
 export async function readCache(
