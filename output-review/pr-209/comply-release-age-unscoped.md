@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/release-age-unscoped.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases/comply-release-age-unscoped.md))
+**Config** [`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/configs/release-age-unscoped.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/README.md)) · **Case** [`comply-release-age-unscoped`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/cases/comply-release-age-unscoped.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age-unscoped.config.ts`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/configs/release-age-unscoped.config.ts) — resolved, as the loader sees it
 
 ```json
 {
