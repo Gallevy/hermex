@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/warn-only.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/warn-only.config.ts`](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures/configs/warn-only.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures/README.md)) · **Case** [`comply-human-warn-only`](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures/cases/comply-human-warn-only.md))
+**Config** [`fixtures/configs/warn-only.config.ts`](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures/configs/warn-only.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures/README.md)) · **Case** [`comply-human-warn-only`](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures/cases/comply-human-warn-only.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-human-warn-only`</sub>
 
 ## Config
 
-[`fixtures/configs/warn-only.config.ts`](https://github.com/Gallevy/hermex/blob/43fbd87552912d4d5cac89bcc131a4ff95406fd7/fixtures/configs/warn-only.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/warn-only.config.ts`](https://github.com/Gallevy/hermex/blob/644c20319fbdef246389d8a2dcf8bb1781f0e159/fixtures/configs/warn-only.config.ts) — resolved, as the loader sees it
 
 ```json
 {
