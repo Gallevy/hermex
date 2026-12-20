@@ -12,8 +12,8 @@ import { lineOf } from '../utils/span';
  * Analyzes JSX element usage
  */
 export function analyzeJSXElement(node: any, state: ParserState): void {
-  if (node.opening) {
-    analyzeJSXOpeningElement(node.opening, state, node);
+  if (node.openingElement) {
+    analyzeJSXOpeningElement(node.openingElement, state, node);
   }
 }
 

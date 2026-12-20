@@ -1,6 +1,7 @@
 import type { ParserState } from '../types';
 import { isKnownComponent } from '../utils/matchers';
 import { lineOf } from '../utils/span';
+import { memberPropertyName } from '../utils/estree';
 
 /**
  * Analyzes variable declarations for component assignments
@@ -13,7 +14,7 @@ export function analyzeVariableDeclaration(
 
   for (const decl of node.declarations) {
     if (decl.id?.type === 'Identifier') {
-      const varName = decl.id.value;
+      const varName = decl.id.name;
 
       // Check if it's assigning a component
       if (decl.init) {
@@ -47,15 +48,16 @@ export function analyzeDestructuringPattern(
 
   for (const prop of pattern.properties) {
     if (
-      prop.type === 'AssignmentPatternProperty' &&
+      prop.type === 'Property' &&
+      prop.shorthand &&
       prop.key?.type === 'Identifier'
     ) {
-      const propName = prop.key.value;
+      const propName = prop.key.name;
 
-      if (init?.type === 'Identifier' && state.allIdentifiers.has(init.value)) {
+      if (init?.type === 'Identifier' && state.allIdentifiers.has(init.name)) {
         state.usagePatterns.destructuredUsage.add({
           property: propName,
-          source: init.value,
+          source: init.name,
           line: lineOf(pattern),
         });
         state.componentNames.add(propName);
@@ -70,9 +72,9 @@ export function analyzeDestructuringPattern(
 function extractAssignmentInfo(node: any): string | null {
   switch (node.type) {
     case 'Identifier':
-      return node.value;
+      return node.name;
     case 'MemberExpression':
-      return `${extractAssignmentInfo(node.object)}.${node.property.value}`;
+      return `${extractAssignmentInfo(node.object)}.${memberPropertyName(node)}`;
     case 'ConditionalExpression':
       return `${extractAssignmentInfo(node.consequent)} | ${extractAssignmentInfo(node.alternate)}`;
     default:

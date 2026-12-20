@@ -19,6 +19,7 @@ import {
   analyzeMemberExpression,
   isHOCPattern,
 } from '../patterns/advanced';
+import { memberPropertyName, nameOf } from '../utils/estree';
 
 /**
  * Main AST visitor that routes nodes to appropriate pattern analyzers
@@ -31,7 +32,7 @@ export function visitNode(
   if (!node) return;
 
   switch (node.type) {
-    case 'Module':
+    case 'Program':
       // Process imports first (they populate componentNames)
       if (node.body) {
         for (const item of node.body) {
@@ -54,6 +55,17 @@ export function visitNode(
 
     case 'CallExpression':
       analyzeCallExpression(node, state, context);
+      break;
+
+    case 'ImportExpression':
+      analyzeDynamicImport(node, state);
+      visitChildren(node, state, context);
+      break;
+
+    // Class method bodies and decorators are not analyzed, which is how the
+    // analyzers have always behaved. Analyzing them is a separate change.
+    case 'MethodDefinition':
+      visitMethodDefinition(node, state, context);
       break;
 
     case 'VariableDeclaration':
@@ -116,18 +128,17 @@ function analyzeCallExpression(
   state: ParserState,
   context: VisitorContext,
 ): void {
+  const callee = node.callee;
+  const calleeName = nameOf(callee);
+  const objectName = nameOf(callee?.object);
+  const propertyName = memberPropertyName(callee);
+
   // Analyze lazy imports
   if (
-    node.callee?.value === 'lazy' ||
-    (node.callee?.object?.value === 'React' &&
-      node.callee?.property?.value === 'lazy')
+    calleeName === 'lazy' ||
+    (objectName === 'React' && propertyName === 'lazy')
   ) {
     analyzeLazyImport(node, state);
-  }
-
-  // Analyze dynamic imports
-  if (node.callee?.type === 'Import') {
-    analyzeDynamicImport(node, state);
   }
 
   // Analyze HOC patterns
@@ -136,23 +147,37 @@ function analyzeCallExpression(
   }
 
   // Analyze React.memo, React.forwardRef
-  if (node.callee?.object?.value === 'React') {
-    if (node.callee?.property?.value === 'memo') {
+  if (objectName === 'React') {
+    if (propertyName === 'memo') {
       analyzeMemoUsage(node, state);
-    } else if (node.callee?.property?.value === 'forwardRef') {
+    } else if (propertyName === 'forwardRef') {
       analyzeForwardRefUsage(node, state);
     }
   }
 
   // Analyze createPortal
-  if (
-    node.callee?.property?.value === 'createPortal' ||
-    node.callee?.value === 'createPortal'
-  ) {
+  if (propertyName === 'createPortal' || calleeName === 'createPortal') {
     analyzePortalUsage(node, state);
   }
 
   visitChildren(node, state, context);
+}
+
+/** Visits a method's key, and a constructor's params and body too. */
+function visitMethodDefinition(
+  node: any,
+  state: ParserState,
+  context: VisitorContext,
+): void {
+  const childContext = { ...context, parent: node };
+  visitNode(node.key, state, childContext);
+  if (node.kind !== 'constructor') return;
+  for (const param of node.value?.params ?? []) {
+    if (param && typeof param === 'object') {
+      visitNode(param, state, childContext);
+    }
+  }
+  visitNode(node.value?.body, state, childContext);
 }
 
 /**

@@ -1,4 +1,6 @@
 import type { PropsAnalysis, PropDetail, ParserState } from '../types';
+import { isLiteralOf } from '../utils/estree';
+import { jsxAttributeName } from '../utils/jsx-helpers';
 
 /**
  * Analyzes props in detail for a component
@@ -20,7 +22,7 @@ export function analyzePropsInDetail(
 
   for (const attr of attributes) {
     if (attr.type === 'JSXAttribute') {
-      const propName = attr.name?.value || attr.name?.name?.value;
+      const propName = jsxAttributeName(attr);
       if (propName) {
         analysis.namedProps.push(propName);
 
@@ -40,7 +42,7 @@ export function analyzePropsInDetail(
 
         analysis.propDetails.push(propDetail);
       }
-    } else if (attr.type === 'SpreadElement') {
+    } else if (attr.type === 'JSXSpreadAttribute') {
       analysis.hasSpread = true;
       analysis.propDetails.push({
         name: '...',
@@ -65,20 +67,16 @@ export function analyzePropsInDetail(
  */
 function getPropType(value: any): string {
   if (!value) return 'boolean';
+  if (isLiteralOf(value, 'string')) return 'string';
 
   switch (value.type) {
-    case 'StringLiteral':
-      return 'string';
     case 'JSXExpressionContainer': {
       const expr = value.expression;
       if (!expr) return 'unknown';
+      if (isLiteralOf(expr, 'number')) return 'number';
+      if (isLiteralOf(expr, 'boolean')) return 'boolean';
+      if (isLiteralOf(expr, 'string')) return 'string';
       switch (expr.type) {
-        case 'NumericLiteral':
-          return 'number';
-        case 'BooleanLiteral':
-          return 'boolean';
-        case 'StringLiteral':
-          return 'string';
         case 'ArrowFunctionExpression':
         case 'FunctionExpression':
           return 'function';

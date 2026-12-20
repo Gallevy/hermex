@@ -4,7 +4,7 @@ import { parseCode } from '../../src/oxc-parser';
 /**
  * One end-to-end check per pattern category, through oxc and normalize: each
  * still comes out with the values it is supposed to have. The per-analyzer
- * cases live in `tests/swc-parser/patterns/*`.
+ * cases live in `tests/analyzer/patterns/*`.
  */
 
 const IMPORTS = `import { Button, Card } from '@ui/components';\n`;

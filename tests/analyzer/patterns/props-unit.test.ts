@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
-import { analyzePropsInDetail } from '../../../src/swc-parser/patterns/props';
-import { createState } from '../../../src/swc-parser/core/state';
+import { analyzePropsInDetail } from '../../../src/analyzer/patterns/props';
+import { createState } from '../../../src/analyzer/core/state';
 
 /**
  * `getPropType` and `isComplexProp` are private to the module and only
@@ -10,7 +10,13 @@ import { createState } from '../../../src/swc-parser/core/state';
 function detailFor(value: any) {
   const state = createState();
   const analysis = analyzePropsInDetail(
-    [{ type: 'JSXAttribute', name: { value: 'prop' }, value }],
+    [
+      {
+        type: 'JSXAttribute',
+        name: { type: 'JSXIdentifier', name: 'prop' },
+        value,
+      },
+    ],
     'Button',
     state,
   );
@@ -38,10 +44,10 @@ describe('props - analyzePropsInDetail attribute handling', () => {
           type: 'JSXAttribute',
           name: {
             type: 'JSXNamespacedName',
-            ns: { value: 'xlink' },
-            name: { value: 'href' },
+            namespace: { type: 'JSXIdentifier', name: 'xlink' },
+            name: { type: 'JSXIdentifier', name: 'href' },
           },
-          value: { type: 'StringLiteral', value: '#icon' },
+          value: { type: 'Literal', value: '#icon' },
         },
       ],
       'Icon',
@@ -71,7 +77,13 @@ describe('props - analyzePropsInDetail attribute handling', () => {
     const state = createState();
 
     analyzePropsInDetail(
-      [{ type: 'JSXAttribute', name: { value: 'disabled' }, value: null }],
+      [
+        {
+          type: 'JSXAttribute',
+          name: { type: 'JSXIdentifier', name: 'disabled' },
+          value: null,
+        },
+      ],
       'Button',
       state,
     );
@@ -90,10 +102,22 @@ describe('props - prop type mapping', () => {
 
   test.each([
     ['a bare attribute', null, 'boolean'],
-    ['a string literal', { type: 'StringLiteral', value: 'primary' }, 'string'],
-    ['a numeric expression', container({ type: 'NumericLiteral' }), 'number'],
-    ['a boolean expression', container({ type: 'BooleanLiteral' }), 'boolean'],
-    ['a string expression', container({ type: 'StringLiteral' }), 'string'],
+    ['a string literal', { type: 'Literal', value: 'primary' }, 'string'],
+    [
+      'a numeric expression',
+      container({ type: 'Literal', value: 1 }),
+      'number',
+    ],
+    [
+      'a boolean expression',
+      container({ type: 'Literal', value: true }),
+      'boolean',
+    ],
+    [
+      'a string expression',
+      container({ type: 'Literal', value: 'x' }),
+      'string',
+    ],
     [
       'an arrow function',
       container({ type: 'ArrowFunctionExpression' }),

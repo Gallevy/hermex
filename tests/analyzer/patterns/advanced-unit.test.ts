@@ -3,8 +3,8 @@ import {
   analyzeHOCUsage,
   analyzeMemoUsage,
   analyzeMemberExpression,
-} from '../../../src/swc-parser/patterns/advanced';
-import { createState } from '../../../src/swc-parser/core/state';
+} from '../../../src/analyzer/patterns/advanced';
+import { createState } from '../../../src/analyzer/core/state';
 
 describe('advanced - analyzeHOCUsage', () => {
   test('records the callee and wrapped component names', () => {
@@ -12,9 +12,9 @@ describe('advanced - analyzeHOCUsage', () => {
 
     analyzeHOCUsage(
       {
-        callee: { value: 'withAuth' },
-        arguments: [{ expression: { value: 'Button' } }],
-        span: { start: 12 },
+        callee: { type: 'Identifier', name: 'withAuth' },
+        arguments: [{ type: 'Identifier', name: 'Button' }],
+        start: 11,
       },
       state,
     );
@@ -40,7 +40,7 @@ describe('advanced - analyzeMemoUsage', () => {
     const state = createState();
 
     analyzeMemoUsage(
-      { arguments: [{ expression: { type: 'Identifier', value: 'helper' } }] },
+      { arguments: [{ type: 'Identifier', name: 'helper' }] },
       state,
     );
 
@@ -53,8 +53,8 @@ describe('advanced - analyzeMemoUsage', () => {
 
     analyzeMemoUsage(
       {
-        arguments: [{ expression: { type: 'Identifier', value: 'Button' } }],
-        span: { start: 4 },
+        arguments: [{ type: 'Identifier', name: 'Button' }],
+        start: 3,
       },
       state,
     );
@@ -72,8 +72,8 @@ describe('advanced - analyzeMemberExpression', () => {
 
     analyzeMemberExpression(
       {
-        object: { type: 'Identifier', value: 'Foundation' },
-        property: { value: 'Button' },
+        object: { type: 'Identifier', name: 'Foundation' },
+        property: { type: 'Identifier', name: 'Button' },
       },
       state,
     );
@@ -86,7 +86,7 @@ describe('advanced - analyzeMemberExpression', () => {
     state.allIdentifiers.add('Foundation');
 
     analyzeMemberExpression(
-      { object: { type: 'Identifier', value: 'Foundation' }, property: {} },
+      { object: { type: 'Identifier', name: 'Foundation' }, property: {} },
       state,
     );
 
@@ -98,8 +98,8 @@ describe('advanced - analyzeMemberExpression', () => {
 
     analyzeMemberExpression(
       {
-        object: { type: 'Identifier', value: 'lodash' },
-        property: { value: 'map' },
+        object: { type: 'Identifier', name: 'lodash' },
+        property: { type: 'Identifier', name: 'map' },
       },
       state,
     );

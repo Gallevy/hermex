@@ -1,4 +1,4 @@
-import type { UsageReport } from '../../src/swc-parser/types';
+import type { UsageReport } from '../../src/analyzer/types';
 import type {
   PackageDistribution,
   PackageInventoryEntry,

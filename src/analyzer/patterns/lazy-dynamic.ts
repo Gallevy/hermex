@@ -1,33 +1,31 @@
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
+import { nameOf, unwrapSpread } from '../utils/estree';
 
 /**
  * Analyzes React.lazy() imports
  */
 export function analyzeLazyImport(node: any, state: ParserState): void {
-  const arg = node.arguments?.[0]?.expression;
+  const arg = unwrapSpread(node.arguments?.[0]);
   if (
     arg?.type === 'ArrowFunctionExpression' &&
-    arg.body?.type === 'CallExpression'
+    arg.body?.type === 'ImportExpression'
   ) {
-    const importCall = arg.body;
-    if (importCall.callee?.type === 'Import') {
-      const source = importCall.arguments?.[0]?.expression?.value;
-      if (source) {
-        state.usagePatterns.lazyImports.add({
-          source,
-          line: lineOf(node),
-        });
-      }
+    const source = nameOf(arg.body.source);
+    if (source) {
+      state.usagePatterns.lazyImports.add({
+        source,
+        line: lineOf(node),
+      });
     }
   }
 }
 
 /**
- * Analyzes dynamic import() calls
+ * Analyzes dynamic import() calls (an `ImportExpression`)
  */
 export function analyzeDynamicImport(node: any, state: ParserState): void {
-  const source = node.arguments?.[0]?.expression?.value;
+  const source = nameOf(node.source);
   if (source) {
     state.usagePatterns.dynamicImports.add({
       source,

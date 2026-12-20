@@ -1,5 +1,6 @@
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
+import { nameOf, propertyKeyName, unwrapSpread } from '../utils/estree';
 
 /**
  * Analyzes array expressions containing components
@@ -7,8 +8,9 @@ import { lineOf } from '../utils/span';
 export function analyzeArrayExpression(node: any, state: ParserState): void {
   // Check if array contains components
   const hasComponents = node.elements?.some((elem: any) => {
-    if (elem?.expression?.type === 'Identifier') {
-      return state.componentNames.has(elem.expression.value);
+    const value = unwrapSpread(elem);
+    if (value?.type === 'Identifier') {
+      return state.componentNames.has(value.name);
     }
     return false;
   });
@@ -16,11 +18,21 @@ export function analyzeArrayExpression(node: any, state: ParserState): void {
   if (hasComponents) {
     state.usagePatterns.arrayMappings.add({
       components: node.elements
-        ?.map((elem: any) => elem?.expression?.value)
+        ?.map((elem: any) => nameOf(unwrapSpread(elem)))
         .filter(Boolean),
       line: lineOf(node),
     });
   }
+}
+
+/** `{ key: value }`: not a method, getter, setter or shorthand. */
+function isKeyValueProperty(prop: any): boolean {
+  return (
+    prop.type === 'Property' &&
+    prop.kind === 'init' &&
+    !prop.method &&
+    !prop.shorthand
+  );
 }
 
 /**
@@ -29,8 +41,8 @@ export function analyzeArrayExpression(node: any, state: ParserState): void {
 export function analyzeObjectExpression(node: any, state: ParserState): void {
   // Check if object contains component mappings
   const componentProps = node.properties?.filter((prop: any) => {
-    if (prop.type === 'KeyValueProperty' && prop.value?.type === 'Identifier') {
-      return state.componentNames.has(prop.value.value);
+    if (isKeyValueProperty(prop) && prop.value?.type === 'Identifier') {
+      return state.componentNames.has(prop.value.name);
     }
     return false;
   });
@@ -38,8 +50,8 @@ export function analyzeObjectExpression(node: any, state: ParserState): void {
   if (componentProps?.length > 0) {
     state.usagePatterns.objectMappings.add({
       mappings: componentProps.map((prop: any) => ({
-        key: prop.key?.value || '[computed]',
-        component: prop.value?.value,
+        key: propertyKeyName(prop) || '[computed]',
+        component: prop.value?.name,
       })),
       line: lineOf(node),
     });

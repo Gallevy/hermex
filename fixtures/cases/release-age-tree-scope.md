@@ -3,7 +3,7 @@
 
 # `release-age-tree-scope`
 
-scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it.
+scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219).
 
 ## What runs
 

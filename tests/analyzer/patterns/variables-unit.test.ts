@@ -2,8 +2,8 @@ import { describe, test, expect } from 'vitest';
 import {
   analyzeVariableDeclaration,
   analyzeDestructuringPattern,
-} from '../../../src/swc-parser/patterns/variables';
-import { createState } from '../../../src/swc-parser/core/state';
+} from '../../../src/analyzer/patterns/variables';
+import { createState } from '../../../src/analyzer/core/state';
 
 describe('variables - analyzeVariableDeclaration', () => {
   test('does nothing for a declaration node with no declarator list', () => {
@@ -18,7 +18,7 @@ describe('variables - analyzeVariableDeclaration', () => {
     const state = createState();
 
     analyzeVariableDeclaration(
-      { declarations: [{ id: { type: 'Identifier', value: 'Alias' } }] },
+      { declarations: [{ id: { type: 'Identifier', name: 'Alias' } }] },
       state,
     );
 
@@ -31,14 +31,14 @@ describe('variables - analyzeVariableDeclaration', () => {
 
     analyzeVariableDeclaration(
       {
-        span: { start: 7 },
+        start: 6,
         declarations: [
           {
-            id: { type: 'Identifier', value: 'Alias' },
+            id: { type: 'Identifier', name: 'Alias' },
             init: {
               type: 'MemberExpression',
-              object: { type: 'Identifier', value: 'Foundation' },
-              property: { value: 'Button' },
+              object: { type: 'Identifier', name: 'Foundation' },
+              property: { type: 'Identifier', name: 'Button' },
             },
           },
         ],
@@ -71,8 +71,9 @@ describe('variables - analyzeDestructuringPattern', () => {
         properties: [
           { type: 'RestElement' },
           {
-            type: 'AssignmentPatternProperty',
-            key: { type: 'Identifier', value: 'Button' },
+            type: 'Property',
+            shorthand: true,
+            key: { type: 'Identifier', name: 'Button' },
           },
         ],
       },
@@ -89,15 +90,16 @@ describe('variables - analyzeDestructuringPattern', () => {
 
     analyzeDestructuringPattern(
       {
-        span: { start: 3 },
+        start: 2,
         properties: [
           {
-            type: 'AssignmentPatternProperty',
-            key: { type: 'Identifier', value: 'Button' },
+            type: 'Property',
+            shorthand: true,
+            key: { type: 'Identifier', name: 'Button' },
           },
         ],
       },
-      { type: 'Identifier', value: 'Foundation' },
+      { type: 'Identifier', name: 'Foundation' },
       state,
     );
 

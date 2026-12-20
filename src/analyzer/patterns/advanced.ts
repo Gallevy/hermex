@@ -1,13 +1,14 @@
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
+import { memberPropertyName, nameOf, unwrapSpread } from '../utils/estree';
 
 /**
  * Analyzes Higher-Order Component (HOC) usage
  */
 export function analyzeHOCUsage(node: any, state: ParserState): void {
   state.usagePatterns.hocUsage.add({
-    function: node.callee?.value || '[unknown]',
-    component: node.arguments?.[0]?.expression?.value || '[unknown]',
+    function: nameOf(node.callee) || '[unknown]',
+    component: nameOf(unwrapSpread(node.arguments?.[0])) || '[unknown]',
     line: lineOf(node),
   });
 }
@@ -16,13 +17,13 @@ export function analyzeHOCUsage(node: any, state: ParserState): void {
  * Analyzes React.memo() usage
  */
 export function analyzeMemoUsage(node: any, state: ParserState): void {
-  const component = node.arguments?.[0]?.expression;
+  const component = unwrapSpread(node.arguments?.[0]);
   if (
     component?.type === 'Identifier' &&
-    state.componentNames.has(component.value)
+    state.componentNames.has(component.name)
   ) {
     state.usagePatterns.memoizedComponents.add({
-      component: component.value,
+      component: component.name,
       line: lineOf(node),
     });
   }
@@ -53,10 +54,9 @@ export function analyzeMemberExpression(node: any, state: ParserState): void {
   // Check if this is a namespace access like Foundation.Button
   if (
     node.object?.type === 'Identifier' &&
-    state.allIdentifiers.has(node.object.value)
+    state.allIdentifiers.has(node.object.name)
   ) {
-    // const namespaceName = node.object.value;
-    const propertyName = node.property?.value;
+    const propertyName = memberPropertyName(node);
 
     if (propertyName) {
       // Track namespace property access
@@ -74,8 +74,8 @@ export function isHOCPattern(node: any, state: ParserState): boolean {
     node.callee?.type === 'Identifier' &&
     node.arguments?.some(
       (arg: any) =>
-        arg.expression?.type === 'Identifier' &&
-        state.componentNames.has(arg.expression.value),
+        unwrapSpread(arg)?.type === 'Identifier' &&
+        state.componentNames.has(unwrapSpread(arg).name),
     )
   );
 }

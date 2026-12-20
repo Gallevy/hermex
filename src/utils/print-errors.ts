@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import type { ParseError } from '../swc-parser/types';
+import type { ParseError } from '../analyzer/types';
 
 export function printErrors(errors: ParseError[], isJson: boolean): void {
   if (errors.length === 0) return;

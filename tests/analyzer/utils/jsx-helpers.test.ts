@@ -5,17 +5,17 @@ import {
   extractJSXAttributeValue,
   extractExpressionValue,
   getUsageContext,
-} from '../../../src/swc-parser/utils/jsx-helpers';
+} from '../../../src/analyzer/utils/jsx-helpers';
 
 /**
- * These helpers take untyped SWC nodes and each fan out over a `switch` with
+ * These helpers take untyped ESTree nodes and each fan out over a `switch` with
  * a fallback arm. Parsing real sources only ever reaches a handful of those
  * arms, so the mapping is pinned here directly against synthetic nodes.
  */
 
 describe('jsx-helpers - getJSXElementName', () => {
   test('reads an identifier name', () => {
-    expect(getJSXElementName({ type: 'Identifier', value: 'Button' })).toBe(
+    expect(getJSXElementName({ type: 'JSXIdentifier', name: 'Button' })).toBe(
       'Button',
     );
   });
@@ -24,8 +24,8 @@ describe('jsx-helpers - getJSXElementName', () => {
     expect(
       getJSXElementName({
         type: 'JSXMemberExpression',
-        object: { type: 'Identifier', value: 'Foundation' },
-        property: { value: 'Button' },
+        object: { type: 'JSXIdentifier', name: 'Foundation' },
+        property: { type: 'JSXIdentifier', name: 'Button' },
       }),
     ).toBe('Foundation.Button');
   });
@@ -47,10 +47,10 @@ describe('jsx-helpers - extractJSXProps', () => {
         type: 'JSXAttribute',
         name: {
           type: 'JSXNamespacedName',
-          ns: { value: 'xlink' },
-          name: { value: 'href' },
+          namespace: { type: 'JSXIdentifier', name: 'xlink' },
+          name: { type: 'JSXIdentifier', name: 'href' },
         },
-        value: { type: 'StringLiteral', value: '#icon' },
+        value: { type: 'Literal', value: '#icon' },
       },
     ]);
 
@@ -59,7 +59,7 @@ describe('jsx-helpers - extractJSXProps', () => {
 
   test('marks spread attributes and drops anything else', () => {
     const props = extractJSXProps([
-      { type: 'SpreadElement' },
+      { type: 'JSXSpreadAttribute' },
       { type: 'JSXText', value: 'stray' },
     ]);
 
@@ -74,7 +74,7 @@ describe('jsx-helpers - extractJSXAttributeValue', () => {
 
   test('reads a string literal value', () => {
     expect(
-      extractJSXAttributeValue({ type: 'StringLiteral', value: 'primary' }),
+      extractJSXAttributeValue({ type: 'Literal', value: 'primary' }),
     ).toBe('primary');
   });
 
@@ -82,7 +82,7 @@ describe('jsx-helpers - extractJSXAttributeValue', () => {
     expect(
       extractJSXAttributeValue({
         type: 'JSXExpressionContainer',
-        expression: { type: 'Identifier', value: 'variant' },
+        expression: { type: 'Identifier', name: 'variant' },
       }),
     ).toBe('{variant}');
   });
@@ -94,10 +94,10 @@ describe('jsx-helpers - extractJSXAttributeValue', () => {
 
 describe('jsx-helpers - extractExpressionValue', () => {
   test.each([
-    ['StringLiteral', { type: 'StringLiteral', value: 'hi' }, 'hi'],
-    ['NumericLiteral', { type: 'NumericLiteral', value: 3 }, 3],
-    ['BooleanLiteral', { type: 'BooleanLiteral', value: true }, true],
-    ['Identifier', { type: 'Identifier', value: 'label' }, '{label}'],
+    ['a string Literal', { type: 'Literal', value: 'hi' }, 'hi'],
+    ['a numeric Literal', { type: 'Literal', value: 3 }, 3],
+    ['a boolean Literal', { type: 'Literal', value: true }, true],
+    ['Identifier', { type: 'Identifier', name: 'label' }, '{label}'],
     [
       'ArrowFunctionExpression',
       { type: 'ArrowFunctionExpression' },

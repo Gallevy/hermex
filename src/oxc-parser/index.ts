@@ -1,16 +1,12 @@
 import { parseSync, rawTransferSupported } from 'oxc-parser';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { UsageReport } from '../swc-parser/types';
-import { createState } from '../swc-parser/core/state';
-import { visitNode } from '../swc-parser/core/visitor';
-import { generateReport } from '../swc-parser/core/report';
-import { normalizeProgram } from './normalize';
+import type { UsageReport } from '../analyzer/types';
+import { createState } from '../analyzer/core/state';
+import { visitNode } from '../analyzer/core/visitor';
+import { generateReport } from '../analyzer/core/report';
 
-/**
- * Parses with oxc-parser. Its ESTree AST is normalized to the SWC node shape
- * the analyzers read (./normalize.ts).
- */
+/** Parses with oxc-parser. The analyzers read its ESTree AST directly. */
 
 type OxcLang = 'ts' | 'tsx' | 'jsx';
 
@@ -50,7 +46,7 @@ export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
     );
   }
 
-  visitNode(normalizeProgram(result.program, code), state);
+  visitNode(result.program, state);
   return generateReport(state, filePath);
 }
 
@@ -59,4 +55,4 @@ export function parseFile(filePath: string): UsageReport | null {
   return parseCode(code, filePath);
 }
 
-export type { UsageReport } from '../swc-parser/types';
+export type { UsageReport } from '../analyzer/types';
