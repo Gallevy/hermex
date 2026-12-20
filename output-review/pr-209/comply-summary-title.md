@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --summary-file $OUT/summary.md --summary-title Design System Compliance` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/README.md)) · **Case** [`comply-summary-title`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/cases/comply-summary-title.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/README.md)) · **Case** [`comply-summary-title`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/cases/comply-summary-title.md))
 
 **Writes** `summary.md` into `$OUT` — captured and diffed the same as stdout
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -198,6 +198,10 @@ Caused by:
 ```markdown
 # Design System Compliance
 
+### 🔴 Not compliant
+
+3 mandatory violations found
+
 ### Rules
 
 | | Rule | Description |
@@ -208,10 +212,6 @@ Caused by:
 | 🟡 | require-files | .editorconfig not found |
 
 3 errors, 1 warning
-
-### 🔴 Not compliant
-
-3 mandatory violations found
 ```
 
 </details>

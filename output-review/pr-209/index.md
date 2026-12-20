@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-33 cases · 0 changed · 0 invariant breach(es)
+34 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `aaae87c` — reused from cache.
+Reference: `e0c26bd` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (33)
+## Unchanged (34)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Every case matches the target branch.
 | [`comply-human-fail`](./comply-human-fail.html) | unchanged | The rules table on a failing repo: row ordering, severity badges, the error/warning tally, and exit 1. |
 | [`comply-human-warn-only`](./comply-human-warn-only.html) | unchanged | Warn and info findings are reported but do not fail the build — verdict wording plus exit 0. |
 | [`comply-json`](./comply-json.html) | unchanged | The compliance block as machine-readable output on a failing repo. |
-| [`comply-summary-file`](./comply-summary-file.html) | unchanged | The markdown a consumer pastes into a PR comment or job summary — ANSI-free, rules + flagged packages + verdict. |
+| [`comply-summary-file`](./comply-summary-file.html) | unchanged | The markdown a consumer pastes into a PR comment or job summary — ANSI-free, title, then the verdict first (the exit code is invisible in a comment), then rules + flagged packages. |
 | [`comply-release-age`](./comply-release-age.html) | unchanged | The flagged-packages table, against a recorded registry: an overdue package with no in-window target (#26), one with a real target, and one merely coming due. The react target is 19.0.2, not 19.0.1: 19.0.1 is the oldest in-window release, but once installed 19.0.2 would already be a 40-day-old patch past the 30-day threshold, so recommending it would fail the next run (#198). `rules['release-age']` names two of them at severity error, so the same three packages split across both severity tiers via the implicit `['**']` baseline for everything else — pair it with comply-release-age-unscoped, where the identical repo is checked with nothing enforced. |
 | [`comply-release-age-latest-patch`](./comply-release-age-latest-patch.html) | unchanged | `target: 'latest-patch'` (#198) on one entry: the same run as comply-release-age, but react's Minimum target is 19.0.3, the newest patch on the line the default would pick (19.0.2), and not the newer 19.1.0 minor. Every other row must match comply-release-age exactly, because the option changes which compliant release is named and never the verdict. |
 | [`scan-deprecated-packages`](./scan-deprecated-packages.html) | unchanged | `scan` with a registry-backed rule that is NOT `no-outdated-packages` — the one combination no case covered, and the cell a real bug lived in. `scan` gates the Packages table on `output.packages` rather than on any rule, so it is the only path where registry facts reach the renderer without `no-outdated-packages` being configured. The table must therefore show the plain `Version` column and the `deprecated` badge, never the Installed/Minimum target pair, which belongs to a rule this config does not enable. Every other `scan` case runs a config with no registry rules at all, and every registry case runs `comply`, whose own gate hides this path entirely. |
@@ -36,6 +36,7 @@ Every case matches the target branch.
 | [`comply-all-rule-types`](./comply-all-rule-types.html) | unchanged | Every one of the twelve rule types in one run, at three severities — the only case that renders max-file-size, require-engine-version, codeowners, both package-field shapes, release-age and no-deprecated-packages together. release-age itself never gets a Rules-table row (its display is the Packages table) — that split is what this case pins, along with the only multi-badge Status cell in the fixtures (moment is both forbidden and deprecated). |
 | [`comply-all-rule-types-json`](./comply-all-rule-types-json.html) | unchanged | The machine-readable shape of every rule type: fieldPath and actualValue on package-field hits, maxSizeBytes/oversizeFile on max-file-size, installedRange/requiredRange on require-engine-version, matchedFile on codeowners, packageName/worstLevel/scope on release-age. Also where the #95 fix is visible — the two codeowners entries now differ by `reason` ('unowned' vs 'wrong-owner'), not just matchedFile. |
 | [`comply-summary-title`](./comply-summary-title.html) | unchanged | --summary-title replaces the default heading, so a consumer embedding the markdown can name it after the policy rather than the tool. |
+| [`comply-summary-embedded`](./comply-summary-embedded.html) | unchanged | --no-summary-title and --no-summary-verdict, for a consumer that wraps the markdown in its own heading and pass/fail badge (#197): no heading, no Compliant / Not compliant line, but the violation count stays so the file still says how much failed. |
 | [`comply-exit-2`](./comply-exit-2.html) | unchanged | A pipeline failure (nothing matched `includes`) exits 2, not 1 — a consumer must be able to tell "could not run" from "not compliant". |
 | [`scan-no-files`](./scan-no-files.html) | unchanged | The same pipeline failure under `scan` reports the problem and exits 0 — the deliberate asymmetry with comply-exit-2, kept visible so it cannot drift unnoticed. |
 | [`release-age-root-scope`](./release-age-root-scope.html) | unchanged | scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. |
