@@ -374,12 +374,17 @@ export const HermexConfigSchema = z
      * above) — nothing policy-related lives here. Whether release-age runs
      * at all is decided by whether `rules['no-outdated-packages']` resolves to a
      * non-empty array for a repo, not a flag here — same as every other
-     * rule, where an empty rule list means "does nothing." Only npm is
-     * supported today, so the registry URL isn't configurable; add it back
-     * if/when a second registry is actually needed.
+     * rule, where an empty rule list means "does nothing."
+     *
+     * `registry` points lookups at an npm-compatible registry other than
+     * npmjs (an Artifactory/Verdaccio/Nexus mirror, say). It is a plain
+     * string on purpose: the config is TypeScript, so a consumer who wants
+     * the npm convention writes `process.env.NPM_CONFIG_REGISTRY` there
+     * themselves rather than hermex reading it implicitly (#205).
      */
     releaseAge: z
       .object({
+        registry: z.url().optional(),
         authToken: z.string().optional(),
         cacheTtlMs: z.number().int().positive().optional(),
         cacheDisabled: z.boolean().default(false),

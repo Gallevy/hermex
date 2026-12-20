@@ -4,17 +4,24 @@ import type { PackageReleases, ReleaseInfo, ResolvedCopy } from './types';
 import { getPackageInfo, type CacheOptions } from './cache';
 import { classifyBump } from './semver-bump';
 
+/** Where lookups go when `releaseAge.registry` is not set. */
+export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org';
+
 /**
- * Only npm is supported today — no config field exposes this URL, since a
- * second registry is speculative extensibility with no current use; add one
- * back if/when it's actually needed. `HERMEX_FIXTURE_REGISTRY` is an
+ * The registry one enrichment pass queries: `releaseAge.registry` when the
+ * config sets it, npmjs otherwise (#205). `HERMEX_FIXTURE_REGISTRY` is an
  * internal-only escape hatch (same pattern as `HERMEX_REGISTRY_CACHE_TTL_MS`/
  * `HERMEX_REGISTRY_CACHE_DISABLED` below) that lets `scripts/output-review.ts`
- * redirect fixture runs to its local mock server instead of the real
- * registry — never documented as user-facing config.
+ * redirect fixture runs to its local mock server, so it wins over config —
+ * never documented as user-facing config.
  */
-export const NPM_REGISTRY_URL =
-  process.env['HERMEX_FIXTURE_REGISTRY'] ?? 'https://registry.npmjs.org';
+export function resolveRegistryUrl(connection: ReleaseAgeConnection): string {
+  return (
+    process.env['HERMEX_FIXTURE_REGISTRY'] ??
+    connection.registry ??
+    DEFAULT_NPM_REGISTRY_URL
+  );
+}
 
 const CONCURRENCY = 8;
 
@@ -118,6 +125,8 @@ export function computePackageReleases(
 /** Connection/infra settings only — no policy. Mirrors the now-trimmed
  * `releaseAge` config block (`src/config/schema.ts`). */
 export interface ReleaseAgeConnection {
+  /** npm-compatible registry base URL; npmjs when unset. */
+  registry?: string;
   authToken?: string;
   cacheTtlMs?: number;
   cacheDisabled: boolean;
@@ -149,6 +158,7 @@ export async function enrichFromRegistry(
   packages: PackageDistribution[],
   connection: ReleaseAgeConnection,
 ): Promise<{ enriched: PackageDistribution[]; skipped: number }> {
+  const registryUrl = resolveRegistryUrl(connection);
   const authToken =
     connection.authToken ?? process.env['HERMEX_REGISTRY_AUTH_TOKEN'];
   const targets = packages.filter((p) => p.version);
@@ -171,7 +181,7 @@ export async function enrichFromRegistry(
       batch.map(async (pkg): Promise<RegistryResult> => {
         const info = await getPackageInfo(
           pkg.packageName,
-          NPM_REGISTRY_URL,
+          registryUrl,
           authToken,
           cacheOptions,
         );

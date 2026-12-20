@@ -116,6 +116,33 @@ describe('loadConfig', () => {
     );
   });
 
+  it('accepts a custom npm registry under releaseAge.registry (#205)', async () => {
+    const cwd = scratchDir();
+    const configPath = writeConfig(
+      cwd,
+      `export default { releaseAge: { registry: 'https://artifactory.example/api/npm/npm' } };`,
+    );
+    const result = await loadConfig(cwd, configPath);
+    expect(result.releaseAge.registry).toBe(
+      'https://artifactory.example/api/npm/npm',
+    );
+  });
+
+  it('rejects a releaseAge.registry that is not a URL', async () => {
+    const cwd = scratchDir();
+    const configPath = writeConfig(
+      cwd,
+      `export default { releaseAge: { registry: 'not a url' } };`,
+    );
+    await expect(loadConfig(cwd, configPath)).rejects.toThrow();
+  });
+
+  it('leaves releaseAge.registry unset by default', async () => {
+    const cwd = scratchDir();
+    const result = await loadConfig(cwd);
+    expect(result.releaseAge.registry).toBeUndefined();
+  });
+
   it('defaults parser to swc when the config does not set one', async () => {
     const cwd = scratchDir();
     const result = await loadConfig(cwd);
