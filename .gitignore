@@ -29,3 +29,9 @@ coverage/
 # Output review report and its reference-branch builds — nothing under
 # .output-review/ is a source of truth; both are rebuilt fresh every run.
 .output-review/
+
+# Claude Code: personal settings and agent worktrees stay local; the shared
+# .claude/settings.json and hooks are committed.
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

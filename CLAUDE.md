@@ -1,112 +1,57 @@
-# Project Context
+# hermex
 
-This is an open source static analysis tool for frontend code called **hermex**. Prioritize code quality, comprehensive error reporting, accurate analysis, and adherence to community standards.
+A CLI that statically analyzes how a frontend repo uses its packages and checks
+that usage against rules (`hermex scan`, `hermex comply`). It is published to
+npm, so the JSON output and the exports of `src/index.ts` are a public contract.
 
-## Package Manager
+## Commands
 
-- This project uses **pnpm** as its package manager
-- ALWAYS use pnpm commands, never npm or yarn
+- Use pnpm, never npm or yarn: the lockfile and `packageManager` are pnpm's.
+- `bash scripts/check.sh` runs every CI gate (format, lint, typecheck, tests,
+  build) and reports all failures. In cloud sessions a Stop hook runs it.
+- `pnpm run test:ci` runs the suite once. One file:
+  `pnpm vitest run tests/utils/versus.test.ts`
+- `pnpm run typecheck`, `pnpm run lint`, `pnpm run format` (writes in place)
+- `pnpm run dev:scan` builds and runs the CLI on `fixtures/`.
+- `pnpm run test:output` is the output review: the real CLI over the fixture
+  repos, diffed against `main`. It diffs against the local `main` ref, so in a
+  fresh clone run `git fetch origin main && git branch -f main origin/main`
+  first. `pnpm run test:output -- --filter <name>` runs one case.
 
-## Tech Stack
+## Gotchas
 
-- Runtime: Node.js 24
-- Language: TypeScript
-- Build tool: tsdown (Rolldown/Rust, TS7-compatible)
-- Test framework: vitest
-- Linting: oxlint
-- Formatter: oxfmt
-- Release: Changesets
-- CI/CD: GitHub Actions
+- `fixtures/` is excluded from oxfmt, oxlint and `tsc`. A syntax error in
+  `fixtures/cases.ts` only shows up in `pnpm run test:output`.
+- `tests/` is not type-checked: `tsconfig.json` includes only `src/` and
+  `scripts/`, and vitest strips types without checking them.
+- Unit tests cover logic and edge cases. Output-review cases stay few and cover
+  major user-visible behavior (see `fixtures/README.md`). A change to default
+  output that shows 0 changed cases means a fixture is missing: extend an
+  existing fixture (for example `fixtures/registry/timelines.ts`).
+- pnpm holds back versions published in the last 24 hours, so
+  `pnpm up --latest` can pick an older version than npm's `latest` tag.
+- A change users can see needs a changeset (`pnpm changeset`). Docs, CI and
+  test-only changes don't. A bot comments on every PR saying whether one is
+  there, but nothing fails without it.
 
-## Project Structure
+## Code comments
 
-- `/src` - Core analysis engine
-- `/src/commands` - Commander commands
-- `/src/swc-parser` - SWC static analysis parsing engine
-- `/src/utils` - Utility functions
-- `/docs` - Documentation
-- `/fixtures` - Code fixtures to demonstrate static analysis
-- `/tests` - All tests
+Claude Code matches the comment density of the code around it, so long
+comments breed longer ones. Keep them short:
 
-## Development Workflow
+- Say why the code is the way it is, in the present tense: a constraint, an
+  invariant, a choice a reader would otherwise undo. Don't restate the code.
+- History belongs in the commit message and PR, not the code: what an earlier
+  version did, "used to", "until #174". `git blame` leads there.
+- An issue link may follow a comment that already makes sense without it, as a
+  pointer to the full discussion:
+  `// Count files, not specifiers: a migration is done per file (#174).`
+- Exported types and functions get JSDoc, because users read it on hover.
+- An invariant that needs a paragraph to defend it needs a test instead. Name
+  the test after the invariant.
 
-### Available Commands
+## Plans
 
-```bash
-# Building
-pnpm run build          # Build with tsdown/Rolldown (fast, no type-check)
-pnpm run build:ci       # Build for CI (warnings only)
-pnpm run typecheck      # Type-check with tsc --noEmit (TS7 Go binary)
-
-# Testing
-pnpm run test           # Run tests in watch mode
-pnpm run test:ci        # Run tests once (for CI)
-
-# Linting & Formatting
-pnpm run lint           # Lint code with oxlint
-pnpm run lint:ci        # Lint for CI
-pnpm run format         # Format code with oxfmt (writes in place)
-pnpm run format:ci      # Check formatting with oxfmt
-
-# Development
-pnpm run dev:scan       # Build and run scan on fixtures
-```
-
-### Feedback Loop - IMPORTANT
-
-After making code changes, ALWAYS run the appropriate validation commands:
-
-1. **After writing code**: Run `pnpm run build` to ensure it compiles
-2. **After fixing bugs**: Run `pnpm run test` to verify tests pass
-3. **Before committing**: Run `pnpm run lint` and `pnpm run format`
-4. **To run the CLI**: Run `pnpm run dev:scan`
-
-If any command fails, FIX the issues before considering the task complete.
-
-## Code Quality Standards
-
-### TypeScript/JavaScript
-
-- Use TypeScript for type safety where applicable
-- Prefer functional programming patterns when appropriate
-- Avoid mutation; prefer immutable data structures
-- Use async/await over raw promises for better readability
-- Handle errors explicitly; don't let them fail silently
-- Write code that is easy to debug and maintain
-
-### Best Practices
-
-- Write clean, readable, and well-documented code
-- Follow existing code patterns and conventions in the repository
-- Prioritize simplicity and clarity over cleverness
-- Consider performance implications, especially for build tooling
-- Keep functions small and focused on a single responsibility
-
-## Testing
-
-- Write tests for new features and bug fixes
-- Run tests before committing: `pnpm run test:ci`
-- Ensure all tests pass before marking work as complete
-- Tests should be clear, focused, and test one thing at a time
-
-## Documentation
-
-- Update relevant documentation when making changes
-- Update README.md if user-facing features change
-- Add JSDoc comments for public APIs and complex functions
-
-## Commits
-
-- Write clear, descriptive commit messages
-- Follow conventional commit format (feat:, fix:, docs:, etc.)
-- Keep commits focused and atomic
-- Reference issue numbers where applicable
-
-## Security
-
-- Never commit secrets, tokens, or credentials
-- Sanitize user inputs
-- Validate data at boundaries
-- Never use eval() and similar dynamic code execution
-- Keep dependencies up to date for security
-- Consider security implications of dependencies
+`plans/` holds step-by-step handoffs for open work, indexed in
+`plans/README.md`. Before executing one, check that its issue is still open and
+its "Current state" still matches the code.
