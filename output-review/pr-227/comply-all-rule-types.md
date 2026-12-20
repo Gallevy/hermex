@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/cases/comply-all-rule-types.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/cases/comply-all-rule-types.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {

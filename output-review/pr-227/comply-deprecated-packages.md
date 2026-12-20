@@ -14,7 +14,7 @@ _changed_
 
 **Ran** `hermex comply --config configs/deprecated-packages.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/README.md)) · **Case** [`comply-deprecated-packages`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/cases/comply-deprecated-packages.md))
+**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/README.md)) · **Case** [`comply-deprecated-packages`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/cases/comply-deprecated-packages.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _changed_
 
 ## Config
 
-[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/789f7ec6c165f4635505259ec935978001e8421d/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/794576861e9394a1661efc44f2fb1808c0489759/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
 
 ```json
 {
