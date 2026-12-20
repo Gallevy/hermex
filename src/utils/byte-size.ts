@@ -1,12 +1,7 @@
 /**
- * File sizes are authored in `hermex.config.ts` (`max-file-size`'s
- * `maxSize`) and rendered back out in the rules table, so both halves of
- * the unit table live here — a unit accepted by {@link parseByteSize} and
- * a unit printed by {@link formatBytes} can never drift apart.
- *
- * Multiples are binary (1 KB = 1024 B), matching the `bytes` package and
- * the bundle-size tooling frontend authors already use — `kib`/`mib`/`gib`
- * are accepted as explicit spellings of the same values.
+ * Parsing and printing of file sizes share one unit table, so an accepted
+ * unit is always a printable one. Binary multiples (1 KB = 1024 B), like the
+ * `bytes` package; `kib`/`mib`/`gib` are accepted too.
  */
 const UNIT_MULTIPLIERS: Record<string, number> = {
   b: 1,
@@ -24,12 +19,9 @@ const DISPLAY_UNITS = ['B', 'KB', 'MB', 'GB'] as const;
 const SIZE_PATTERN = /^(\d+(?:\.\d+)?)\s*(b|kb|kib|mb|mib|gb|gib)?$/;
 
 /**
- * Parses a config-authored file size into whole bytes.
- *
- * Accepts a raw byte count (`204800`) or a size with a unit
- * (`'200kb'`, `'1.5 MB'`, `'500b'`); a unitless string is read as bytes.
- * Returns `null` for anything that is not a positive size, so callers can
- * report the offending value rather than silently coercing it.
+ * Parses a config file size into whole bytes: a byte count (`204800`) or a
+ * size with a unit (`'200kb'`, `'1.5 MB'`). A unitless string is bytes.
+ * Returns `null` for anything that is not a positive size.
  */
 export function parseByteSize(input: string | number): number | null {
   if (typeof input === 'number') {
@@ -57,8 +49,7 @@ export function formatBytes(bytes: number): string {
     value /= 1024;
     unit++;
   }
-  // One decimal, but only when it says something — "200 KB" reads better
-  // than "200.0 KB", and the trailing zero is noise in a table.
+  // "200 KB", not "200.0 KB".
   const rounded = Math.round(value * 10) / 10;
   return `${rounded} ${DISPLAY_UNITS[unit]}`;
 }

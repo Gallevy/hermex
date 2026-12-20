@@ -22,9 +22,8 @@ function parsePackageKey(
     return { name: parsed.name, version: parsed.version };
   }
 
-  // Legacy pnpm v5/v6 slash-separated format (e.g. "/@babel/core/7.22.5"),
-  // which @pnpm/dependency-path's `parse` — built for the newer
-  // `name@version(...)` scheme — doesn't recognize.
+  // Legacy pnpm v5/v6 format ("/@babel/core/7.22.5"), which
+  // @pnpm/dependency-path's `parse` doesn't recognize.
   const slashMatch = key.match(/^(.+?)\/(\d+\.\d+\.\d+.*)$/);
   if (slashMatch) return { name: slashMatch[1], version: slashMatch[2] };
 
@@ -32,21 +31,11 @@ function parsePackageKey(
 }
 
 /**
- * Picks the project lockfile out of the YAML documents in `pnpm-lock.yaml`.
- *
- * Since pnpm 12, a project that pins `packageManager` gets a two-document
- * lockfile: an optional leading "boot" document (pnpm's own binaries under
- * `packageManagerDependencies`, plus `configDependencies`), then the project
- * lockfile, which pnpm always writes last (https://pnpm.io/lockfile, #142).
- * Only the project lockfile describes the dependency graph hermex analyzes —
- * merging in the boot document would report pnpm itself as a dependency.
- *
- * Takes the last document that is a mapping, so a single-document lockfile
- * (every pnpm before 12, or no `packageManager`) resolves exactly as before,
- * and a stray trailing `---` (an empty, `null` document) can't hide the
- * graph. Throws when there's no mapping at all, so an empty or non-lockfile
- * YAML file is reported through `readAndParseLockfile`'s warning rather than
- * read as an empty project.
+ * Picks the project lockfile out of `pnpm-lock.yaml`. Since pnpm 12 the file
+ * can start with a "boot" document for pnpm's own binaries, and the project
+ * lockfile is always last (https://pnpm.io/lockfile, #142). Takes the last
+ * mapping document, so a trailing empty `---` doesn't hide the graph, and
+ * throws when there is none.
  */
 export function selectProjectDocument(
   documents: unknown[],
@@ -76,8 +65,7 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
         const lockData = selectProjectDocument(loadAll(content)) as any;
         const acc = createResolutionAccumulator();
 
-        // Every resolved copy anywhere in the lockfile (v6+ flat "packages"
-        // key namespace) — this is allVersions, regardless of scope.
+        // Every resolved copy anywhere in the lockfile: allVersions.
         if (lockData.packages) {
           Object.keys(lockData.packages).forEach((key) => {
             const parsed = parsePackageKey(key);
@@ -86,8 +74,7 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
           });
         }
 
-        // Root resolution: pnpm v9+ "importers" field is authoritative —
-        // the root workspace importer's own resolved version.
+        // pnpm v9+: the root importer's version is the root resolution.
         let hasImporterRoot = false;
         const rootImporter = lockData.importers?.['.'];
         if (rootImporter) {
@@ -109,10 +96,8 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
           }
         }
 
-        // Legacy pnpm v5/v6-8 lockfiles have no "importers" field at all —
-        // these formats don't retain a root/nested distinction, so whatever
-        // single resolution they produce is treated as root too (accepted
-        // gap, documented).
+        // pnpm v5–v8 have no importers and no root/nested distinction, so
+        // their single resolution is treated as root.
         if (!hasImporterRoot) {
           // pnpm v6-8 uses "packages" field
           if (lockData.packages) {

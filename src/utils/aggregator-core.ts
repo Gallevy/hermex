@@ -22,10 +22,8 @@ import type { VersusResult } from './versus';
 import { calculateVersusResults } from './versus';
 
 /**
- * What the run observed, before any rule has judged it. `aggregateReports`
- * returns this and nothing more: the package inventory is a *fact*, and the
- * rules that read it belong to the rule layer (`src/rules/run.ts`), not to
- * aggregation (#84).
+ * What the run observed, before any rule judged it. Rules live in
+ * `src/rules/run.ts`, not in aggregation (#84).
  */
 export interface AnalysisFacts {
   filesAnalyzed: number;
@@ -42,12 +40,9 @@ export interface AnalysisFacts {
   reports: UsageReport[];
 }
 
-/**
- * Facts plus every verdict reached about them. Constructed exactly once, at
- * the end of `runPipeline`, and never reassigned after (#84).
- */
+/** Facts plus every verdict. Built once at the end of `runPipeline` (#84). */
 export interface AggregatedReport extends AnalysisFacts {
-  /** Every rule hit, `no-packages` and plugin findings included (#77) — one list, no second field to remember to read. */
+  /** Every rule hit, `no-packages` and plugin findings included (#77). */
   ruleViolations: RuleViolation[];
 }
 
@@ -60,26 +55,22 @@ export function aggregateReports(
   declaredPackages: DeclaredPackages = {},
 ): AnalysisFacts {
   const componentUsageMap = new Map<string, ComponentUsage>();
-  // Package name → the scanned files importing it. A set per package, so a
-  // file pulling in five date-fns helpers counts once, and so a versus side
-  // pooling several packages can count a file importing two of them once
-  // too (#206). The inventory only needs the sizes.
+  // Package name → the files importing it. Sets, so a file counts once per
+  // package, and once per pooled versus side (#206).
   const importingFiles = new Map<string, Set<string>>();
   let totalImports = 0;
   let totalUsagePatterns = 0;
   const patternCountMap = new Map<string, number>();
 
-  // A Set, not the key array: `findComponentSource` runs once per JSX
-  // element and resolves with a single hash probe against it.
+  // A Set: `findComponentSource` probes it once per JSX element.
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
     totalImports += report.summary.totalImports;
     totalUsagePatterns += report.summary.totalUsagePatterns;
 
-    // The imported axis, counted alongside the rendered one below rather than
-    // derived from it: the two answer different questions, and for a package
-    // consumed as a function or a hook only this one has an answer (#174).
+    // The imported axis, counted separately because function-only packages
+    // render nothing (#174).
     for (const packageName of collectImportedPackages(
       report,
       availablePackages,
@@ -90,23 +81,15 @@ export function aggregateReports(
     }
 
     for (const jsx of report.patterns.usage.jsx) {
-      // Keyed by (source, name), not name alone — the same component name
-      // (e.g. `Button`) can be imported from two different packages across
-      // a repo, and a name-only key would collapse them into one entry,
-      // silently attributing every usage to whichever source was seen
-      // first.
+      // Keyed by source and name: `Button` from two packages is two components.
       const source = findComponentSource(
         jsx.component,
         report,
         availablePackages,
       );
-      // For a named/aliased import, `jsx.component` is the local JSX
-      // identifier (e.g. `ArcCard`), not the package's actual export name
-      // (e.g. `Card`) — resolve back to the canonical export so the same
-      // export used under different local aliases aggregates as one
-      // component instead of fragmenting into several. Default imports have
-      // no canonical export name (the module path is the real identity), so
-      // they never have an `aliased` entry and pass through unchanged.
+      // `jsx.component` is the local alias (`ArcCard`); resolve it to the
+      // export name (`Card`) so aliases aggregate as one component. Default
+      // imports have no export name and pass through.
       const aliasedImport = report.patterns.imports.aliased.find(
         (imp) => imp.local === jsx.component,
       );
@@ -144,8 +127,6 @@ export function aggregateReports(
     }))
     .sort((a, b) => b.count - a.count);
 
-  // Built once, here: every package rule and every reported view below
-  // reads this same list, differing only in which axis it selects.
   const packageInventory = buildPackageInventory({
     versions,
     multiVersions,
@@ -163,9 +144,7 @@ export function aggregateReports(
     config,
   );
 
-  // The inventory, not `packageDistribution`: versus selects the imported
-  // axis, and the distribution is the packages-table view — see
-  // `calculateVersusResults` for why routing through it is wrong (#174).
+  // The inventory, not `packageDistribution`: see `calculateVersusResults`.
   const versusResults = calculateVersusResults(
     packageInventory,
     config?.versus ?? [],

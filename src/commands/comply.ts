@@ -111,14 +111,9 @@ export async function executeComply(
       printJson(aggregated, config.output, compliance);
     } else {
       printRules(aggregated);
-      // Whether `no-outdated-packages` is on for this repo, asked of the
-      // *resolved* rules so a per-repo `overrides[]` entry that turns it on
-      // counts. This used to check the enriched data instead, as a proxy for
-      // the same question — valid only while release facts were themselves
-      // gated on the policy. They no longer are (#189): the registry records
-      // a timeline whenever it is consulted, including for a
-      // `no-deprecated-packages`-only run, and reading that as "the rule ran"
-      // would grow a Packages table where there was none.
+      // Ask the resolved rules, so an `overrides[]` entry counts. Release
+      // data alone isn't proof: a `no-deprecated-packages`-only run has it
+      // too (#189).
       if (rules.length > 0) {
         printPackages(aggregated, 'table', rules);
       }

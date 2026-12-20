@@ -1,12 +1,7 @@
 /**
- * Which semver tier a package is overdue on — the `no-outdated-packages`
- * verdict. It rides on the violation (`src/rules/shared.ts`) and nowhere
- * else: a tier is overdue only relative to a configured threshold, which is
- * policy, and policy never reaches the facts below (#189).
- *
- * A breached *patch* tier reports `'minor'`. There is no `'patch'` member on
- * purpose — the tier names how far the upgrade moves you, and patch and
- * minor are the same answer to "is this breaking".
+ * Which semver tier a package is overdue on: the `no-outdated-packages`
+ * verdict, carried only on the violation (#189). A breached patch tier
+ * reports 'minor': the tier says whether the upgrade is breaking.
  */
 export type OverdueTier = 'minor' | 'major';
 
@@ -22,40 +17,24 @@ export interface ReleaseInfo {
 }
 
 /**
- * One installed copy of a package, with everything published after it.
- *
- * Every resolved copy is listed, root and nested alike, with no judgment
- * about which ones *count* — that is the `scope` decision, and it belongs to
- * the rule (#189). A consumer reading this sees the same thing whether the
- * repo enforces `root`, `tree`, or nothing at all.
+ * One installed copy of a package, root or nested, with everything published
+ * after it. Which copies count is the rule's `scope` (#189).
  */
 export interface ResolvedCopy {
   version: string;
   /** Whether this is the version the root/direct dependency resolved to.
    * `false` for a nested duplicate reachable only transitively (#62). */
   isRoot: boolean;
-  /**
-   * Every published release newer than `version`, oldest-first.
-   *
-   * Prereleases are excluded — not as policy, but because they are not
-   * upgrade candidates by npm convention, the same reason `semver.gt`
-   * ordering alone would not be enough here.
-   */
+  /** Every published release newer than `version`, oldest first, without
+   * prereleases. */
   newer: ReleaseInfo[];
 }
 
 /**
- * What the registry says about one package, measured against what is
- * installed. **Facts only, and policy-free in the strict sense**: this
- * object is byte-identical whatever the repo's thresholds, severity or
- * scope say, because none of them are inputs to producing it (#189).
- *
- * It is absent entirely when no registry-backed rule ran, since nothing
- * fetched it — absent or present is the only way config can affect it. The
- * verdict derived from it lives on the violation; the arithmetic that gets
- * there is `assessPackage` in `src/rules/no-outdated-packages.ts`, and both
- * the rule and the Packages table call that one function rather than
- * caching its answer here.
+ * What the registry says about one package relative to what is installed.
+ * Policy-free: identical whatever the thresholds, severity or scope (#189).
+ * Absent when no registry-backed rule ran. `assessPackage` derives the
+ * verdict from it.
  */
 export interface PackageReleases {
   /** Every distinct installed copy, the root one first when there is one. */

@@ -8,12 +8,9 @@ import { classifyBump } from './semver-bump';
 export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org';
 
 /**
- * The registry one enrichment pass queries: `releaseAge.registry` when the
- * config sets it, npmjs otherwise (#205). `HERMEX_FIXTURE_REGISTRY` is an
- * internal-only escape hatch (same pattern as `HERMEX_REGISTRY_CACHE_TTL_MS`/
- * `HERMEX_REGISTRY_CACHE_DISABLED` below) that lets `scripts/output-review.ts`
- * redirect fixture runs to its local mock server, so it wins over config —
- * never documented as user-facing config.
+ * The registry to query: `releaseAge.registry`, else npmjs (#205).
+ * `HERMEX_FIXTURE_REGISTRY` is internal and undocumented: it points the
+ * output review at its mock server, so it wins over config.
  */
 export function resolveRegistryUrl(connection: ReleaseAgeConnection): string {
   return (
@@ -31,13 +28,9 @@ function daysSince(dateStr: string): number {
 }
 
 /**
- * Every published release newer than `installedVersion`, oldest-first.
- *
- * No thresholds, no scope, no severity: which of these count as "overdue"
- * is the rule's question, and asking it here is what used to let a verdict
- * leak onto the packages payload (#189). Prereleases are dropped because
- * they are not upgrade candidates by npm convention — a fact about npm, not
- * a policy of this repo's.
+ * Every published release newer than `installedVersion`, oldest first. No
+ * policy: which ones are overdue is the rule's question (#189). Prereleases
+ * are dropped because npm doesn't treat them as upgrade candidates.
  */
 function releasesNewerThan(
   installedVersion: string,
@@ -63,20 +56,14 @@ function releasesNewerThan(
     });
   }
 
-  // Oldest first: every consumer of this list walks it looking for the
-  // longest-waiting release, so the order it wants is the order it gets.
+  // Oldest first: consumers look for the longest-waiting release.
   return newer.sort((a, b) => b.releasedDaysAgo - a.releasedDaysAgo);
 }
 
 /**
- * The facts for one package: every resolved copy, and what was published
- * after each.
- *
- * Both the root copy and any nested duplicates are listed, flagged but
- * unranked. Choosing which of them the verdict is measured against is the
- * `scope` decision and belongs to the rule — collapsing them here, as this
- * used to, meant the packages payload already encoded a policy answer (#57,
- * #189).
+ * The facts for one package: every resolved copy, root and nested, and what
+ * was published after each. Choosing which copy counts is the rule's `scope`
+ * (#189).
  */
 export function computePackageReleases(
   installedVersion: string,
@@ -94,10 +81,8 @@ export function computePackageReleases(
   const latestVersion = distTags?.['latest'];
   const latestEntry = latestVersion ? timeMap[latestVersion] : undefined;
 
-  // `undefined` (never populated — e.g. a hand-built PackageDistribution in
-  // a test) means "unknown, assume root"; only an explicit `null`, set by
-  // the lockfile layer, marks a package as definitively not a direct
-  // dependency (#62).
+  // `undefined` means unknown, assume root; only an explicit `null` from
+  // the lockfile layer means not a direct dependency (#62).
   const isRootCopy = (version: string) =>
     rootVersion === null
       ? false
@@ -111,8 +96,7 @@ export function computePackageReleases(
     newer: releasesNewerThan(version, timeMap, latestVersion),
   }));
 
-  // Root first when there is one, so a reader meets the copy they declared
-  // before any nested duplicate.
+  // Root first, so a reader meets the copy they declared first.
   resolved.sort((a, b) => Number(b.isRoot) - Number(a.isRoot));
 
   return {
@@ -122,8 +106,7 @@ export function computePackageReleases(
   };
 }
 
-/** Connection/infra settings only — no policy. Mirrors the now-trimmed
- * `releaseAge` config block (`src/config/schema.ts`). */
+/** Connection settings for the registry, mirroring the `releaseAge` config block. */
 export interface ReleaseAgeConnection {
   /** npm-compatible registry base URL; npmjs when unset. */
   registry?: string;
@@ -132,9 +115,8 @@ export interface ReleaseAgeConnection {
   cacheDisabled: boolean;
 }
 
-/** What one package's registry lookup produced. `found` records whether the
- * fetch itself succeeded, which is deliberately separate from whether
- * release facts were computed — see the merge loop below. */
+/** One package's lookup. `found` is whether the fetch succeeded, which is
+ * separate from whether release facts were computed. */
 interface RegistryResult {
   pkg: PackageDistribution;
   found: boolean;
@@ -143,16 +125,10 @@ interface RegistryResult {
 }
 
 /**
- * One registry pass, two outputs, neither of them a judgment. Deprecation
- * is an inventory fact; `PackageReleases` is the release timeline. Both
- * registry-backed rules read this same pass, so they cost one request per
- * installed package between them, not one each (#107).
- *
- * Takes no policy at all any more — no thresholds, no scope, no severity.
- * Whether to call this is the gate (`needsRegistry`); what the answer
- * *means* is the rule's, via `assessPackage`. That split is what keeps
- * `packages[]` identical across two repos with different thresholds and the
- * same lockfile (#189).
+ * One registry pass that records two facts and no verdicts: the deprecation
+ * notice and the release timeline. Both registry-backed rules read it, so
+ * they cost one request per package between them (#107), and `packages[]`
+ * is the same whatever the thresholds (#189).
  */
 export async function enrichFromRegistry(
   packages: PackageDistribution[],
@@ -208,9 +184,8 @@ export async function enrichFromRegistry(
       }),
     );
 
-    // Keyed on whether the FETCH succeeded: a package the registry did not
-    // answer for records nothing, while one it did records both facts, even
-    // if no rule ends up judging either (#107).
+    // A package the registry answered for records both facts, even if no
+    // rule judges either (#107).
     for (const result of results) {
       if (!result.found) continue;
       const idx = enriched.findIndex(

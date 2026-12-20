@@ -1,6 +1,5 @@
-// Library entry point — safe to import from `hermex.config.ts` without
-// pulling in any CLI runtime code (parsing, SWC, registry calls, etc.).
-// `defineConfig` is the one runtime export; everything else is type-only.
+// Library entry point, safe to import from `hermex.config.ts`: `defineConfig`
+// is the only runtime export, and it pulls in no CLI code.
 
 export type {
   HermexConfig,
@@ -24,22 +23,18 @@ export type {
 import type { HermexConfigInput } from './config/types';
 
 /**
- * Identity helper for authoring `hermex.config.ts` with full type inference
- * and autocomplete — mirrors the same `defineConfig` convention used by
- * Vite, ESLint's flat config, and Vitest. Returns its argument unchanged;
- * `loadConfig` (`src/config/loader.ts`) accepts a plain object default
- * export either way, so this is purely a DX affordance, not a requirement.
+ * Returns its argument unchanged, for type inference and autocomplete in
+ * `hermex.config.ts`, like Vite's and Vitest's `defineConfig`. Optional: a
+ * plain object default export works too.
  */
 export function defineConfig(config: HermexConfigInput): HermexConfigInput {
   return config;
 }
 
 /**
- * The plugin surface (#102). A plugin is inert data — a plain object with a
- * canonical `name` and a `hooks` envelope — so it can be declared inline in
- * `hermex.config.ts` with no import at all, which is what keeps a config
- * loadable under `npx` in a repo that has not installed anything: only
- * `node:` builtins and `import type` resolve there.
+ * The plugin surface (#102). A plugin is a plain object, so it can be
+ * declared inline in `hermex.config.ts` with no import, which keeps the
+ * config loadable under `npx` in a repo with nothing installed.
  */
 export type {
   HermexPlugin,
@@ -69,12 +64,9 @@ export interface HermexScanComponent extends Omit<
 }
 
 /**
- * Shape of the JSON emitted by `hermex scan --format json` (see `printJson`).
- *
- * The optional fields are the ones `output.*` can switch off (#63, #91): a
- * disabled section is omitted from the payload entirely rather than emitted
- * empty, so narrow the field before reading it. They are all present under
- * the default config — only an explicit `output.<section>: false` removes one.
+ * Shape of the JSON emitted by `hermex scan --format json`. The optional
+ * fields are present by default and omitted, not emptied, when an
+ * `output.*` toggle switches them off (#63, #91).
  */
 export interface HermexScanResult {
   version: string;
@@ -84,51 +76,39 @@ export interface HermexScanResult {
     totalComponents: number;
     totalUsagePatterns: number;
     /**
-     * `totalUsagePatterns` broken down by pattern type — aggregate counts,
-     * not per-item records (#80). Omitted only when `output.patterns` **and**
-     * `output.details` are both false: the Patterns and Details sections
-     * render this same array, so either one being on keeps it.
+     * `totalUsagePatterns` broken down by pattern type (#80). Omitted only
+     * when `output.patterns` and `output.details` are both false.
      */
     patternCounts?: import('./utils/pattern-counter').PatternCount[];
   };
   /**
-   * Every package this repo owns — declared in `package.json`, a direct
-   * dependency in the lockfile, and/or imported by scanned source (#78).
-   * Purely transitive dependencies are excluded.
-   *
-   * Two independent usage axes, and they are not interchangeable:
-   * `usageCount` is component usage, so a package used only as a function
-   * reads 0 while still being a real dependency; `importingFileCount` is how
-   * many scanned files import it, which stays meaningful for exactly those
-   * packages (#174). Omitted when `output.packages: false`.
+   * Every package this repo owns: declared in `package.json`, a direct
+   * dependency in the lockfile, or imported by scanned source (#78). Purely
+   * transitive packages are excluded. `usageCount` counts component renders,
+   * so it reads 0 for a function-only package; `importingFileCount` counts
+   * the files importing it (#174). Omitted when `output.packages: false`.
    */
   packages?: import('./utils/package-distribution').PackageDistribution[];
   /**
-   * Every component found, with the package it came from. The one place
-   * component names live — `packages[]` carries only `componentCount` (#79).
-   * Omitted when `output.components: false`.
+   * Every component found, with the package it came from (#79). Omitted
+   * when `output.components: false`.
    */
   components?: HermexScanComponent[];
   /**
-   * Each configured versus group's split. `count` — the field the
-   * percentages are computed from — is how many scanned files import the
-   * package (`importingFileCount`); `renderCount` carries the JSX render
-   * count (`usageCount`) alongside it, since files measure how much of a
-   * migration is done and renders measure how much editing is left. See
+   * Each versus group's split. `count`, which the percentages use, is the
+   * number of files importing a side; `renderCount` is its JSX renders. See
    * `VersusEntry` (#174). Omitted when `output.versus: false`.
    */
   versus?: import('./utils/versus').VersusResult[];
   /**
-   * Every rule hit, in one list — filter on `type` to single out a rule.
-   * Always present: it is part of the compliance verdict, so no `output.*`
-   * toggle (`output.rules` included) removes it.
+   * Every rule hit, in one list; filter on `ruleId`. Always present, since
+   * it is part of the verdict.
    */
   ruleViolations: import('./rules/evaluator').RuleViolation[];
   /**
-   * The official compliance verdict — read `status` instead of re-deriving
-   * one from `packages`/`ruleViolations` (#55). `compliant` mirrors the
-   * `comply` exit code; `status: 'warning'` (a warn-severity rule violation)
-   * does not change it.
+   * The compliance verdict; read `status` rather than re-deriving it (#55).
+   * `compliant` mirrors the `comply` exit code; `status: 'warning'` doesn't
+   * change it.
    */
   compliance: {
     status: import('./utils/compliance').ComplianceStatus;

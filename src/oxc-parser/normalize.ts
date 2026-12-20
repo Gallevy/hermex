@@ -1,38 +1,19 @@
 /**
  * Normalizes oxc-parser's ESTree AST into the SWC node vocabulary that
- * hermex's analyzers already speak.
+ * hermex's analyzers read, so both parsers share one implementation of the
+ * analysis. `tests/oxc-parser/parity.test.ts` checks the result against SWC
+ * over the fixture corpus.
  *
- * hermex has exactly one implementation of the analysis itself — the visitor
- * in `src/swc-parser/core` plus every module under `src/swc-parser/patterns`.
- * Those modules read SWC-shaped nodes (`Identifier.value`, `StringLiteral`,
- * `CallExpression.arguments[i].expression`, `node.span.start`, ...). Rather
- * than fork them for a second dialect — which is how two parsers silently
- * drift apart — the experimental oxc front-end translates its ESTree output
- * into that same vocabulary and hands it to the same analyzers. Parity is
- * therefore a property of this translation, and `tests/oxc-parser/parity.test.ts`
- * asserts it report-for-report against SWC over the whole fixture corpus.
+ * Faithful to SWC rather than ESTree:
  *
- * The translation is deliberately faithful to SWC rather than to ESTree in
- * three ways:
+ *  - Where SWC loses information (no `.value` on a computed member, a
+ *    shorthand property collapsed to an `Identifier`), the loss is mirrored.
+ *  - Key order is preserved, because `visitChildren` walks with `for...in`
+ *    and some analyzers keep the first entry per component, others the last.
+ *  - Positions are converted to SWC's coordinates (`createPositionMapper`).
  *
- *  - Where SWC loses information (a computed member access exposes no
- *    `.value`, a shorthand object property collapses to a bare `Identifier`),
- *    this mirrors the loss so both parsers reach the same conclusions.
- *  - Key *order* is preserved, because `visitChildren` walks nodes with
- *    `for (const key in node)`. Several analyzers are order-sensitive —
- *    `jsxUsage` keeps the first entry per component while `propsAnalysis`
- *    keeps the last — so renamed keys are renamed in place rather than
- *    re-appended at the end.
- *  - Positions are converted to SWC's coordinate system (see
- *    `createPositionMapper`).
- *
- * Cost: this is an eager deep copy, and it is what makes `oxc-experimental`
- * slower end to end than the default front-end despite oxc parsing faster.
- * On the fixture corpus the clone costs ~7.0 ms/pass against a ~4.0 ms parse
- * saving, and the copy it produces carries more fields than SWC's native AST
- * (63.3k vs 51.9k), which costs the `visitChildren` walk a further ~1.3 ms.
- * Closing that gap means teaching the analyzers to read oxc's AST directly
- * rather than making this function cheaper.
+ * The eager deep copy is why `oxc-experimental` is slower end to end than
+ * SWC even though oxc parses faster.
  */
 
 type AnyNode = Record<string, unknown> & { type: string };
@@ -69,11 +50,8 @@ function isNode(value: unknown): value is AnyNode {
 }
 
 /**
- * oxc reports UTF-16 offsets (plain JS string indices); SWC reports 1-based
- * UTF-8 byte offsets. For an all-ASCII source the two differ by exactly one,
- * but each non-ASCII character shifts everything after it by the extra bytes
- * it occupies — one em-dash in a comment is enough to move every subsequent
- * `line` by two.
+ * oxc reports UTF-16 offsets; SWC reports 1-based UTF-8 byte offsets. Each
+ * non-ASCII character shifts every later position by its extra bytes.
  */
 function createPositionMapper(code: string): PositionMapper {
   if (Buffer.byteLength(code, 'utf8') === code.length) {
@@ -319,12 +297,9 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
       return out;
     }
 
-    // SWC keeps a class method's function in an *untyped* `function` object,
-    // which `visitChildren` skips over — so nothing inside a class method body
-    // is analyzed on the SWC path today (a constructor, whose `body` SWC does
-    // type, is the exception). Mirroring the blind spot keeps the two
-    // front-ends in lockstep; widening it is a change to the analysis itself,
-    // not to a parser, and belongs in its own change.
+    // SWC keeps a class method's function in an untyped object that
+    // `visitChildren` skips, so method bodies aren't analyzed on the SWC path.
+    // Mirrored here to keep the parsers in step.
     case 'MethodDefinition': {
       const fn = normalizeValue(node['value'], pos);
 

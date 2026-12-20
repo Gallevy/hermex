@@ -30,7 +30,7 @@ run in CI on every pull request — run them locally before submitting.
 
 - **Test Coverage**: All new features and bug fixes must include appropriate test coverage.
 - **Documentation**: Update relevant documentation for any changes that affect public APIs, functionality, or user-facing behavior.
-- **Code Comments**: Add comments for complex logic or non-obvious implementation decisions.
+- **Code Comments**: Explain why, not what, and keep it short. History belongs in the commit message, not the code. The full policy is in `CLAUDE.md`.
 
 ## Project Structure
 

@@ -22,12 +22,9 @@ function isDeclarationFile(filePath: string): boolean {
 }
 
 /**
- * The report, plus the config the run actually resolved against.
- *
- * Callers need the resolved rules, not the authored ones: the Packages
- * table recomputes each row's recommendation from facts plus the entry
- * that governs it, and only the resolved config has `overrides[]` applied
- * (#189).
+ * The report, plus the resolved config: the Packages table recomputes each
+ * row's recommendation from the governing entry, which only the resolved
+ * config has, with `overrides[]` applied (#189).
  */
 export interface PipelineResult {
   aggregated: AggregatedReport;
@@ -44,10 +41,8 @@ export async function runPipeline(
   spinner: Ora,
   isJson: boolean,
 ): Promise<PipelineResult | null> {
-  // Repo-scoped rule overrides are resolved here, against the repo actually
-  // being analyzed (process.cwd()) — not in the loader, which only knows
-  // where the config file itself came from and may be pointed elsewhere via
-  // `--config`.
+  // Overrides resolve against the repo being analyzed (cwd), not the config
+  // file's location, which `--config` can point elsewhere.
   const resolvedConfig = applyOverrides(config, process.cwd());
 
   const lockfileResult = findAndParseLockfile(process.cwd());
@@ -79,9 +74,7 @@ export async function runPipeline(
 
   const parser = await getParser(resolvedConfig.parser);
 
-  // Only announced when it is not the default: an experimental front-end
-  // should never be a silent property of a run, but the supported one adds
-  // nothing to say.
+  // Announce only a non-default parser.
   if (parser.name !== 'swc') {
     spinner.info(
       chalk.yellow(`Using experimental parser: ${parser.name} (opt-in)`),
@@ -125,9 +118,8 @@ export async function runPipeline(
     declaredPackages,
   );
 
-  // Every rule hermex ships, evaluated in one place against one set of facts.
-  // The spinner lines stay here; the rule layer reports progress through
-  // callbacks rather than importing ora (#84).
+  // The rule layer reports progress through callbacks, so the spinner stays
+  // here (#84).
   const { violations, packages } = await runRules({
     repoPath: process.cwd(),
     config: resolvedConfig,
@@ -153,8 +145,6 @@ export async function runPipeline(
     },
   });
 
-  // Registry enrichment replaces the package list; everything else is as
-  // aggregation left it.
   const facts: AnalysisFacts = { ...analysis, packageDistribution: packages };
 
   const pluginViolations = await runPluginPhase(
@@ -166,15 +156,9 @@ export async function runPipeline(
     isJson,
   );
 
-  // The one place an AggregatedReport is built. Nothing reassigns a field on
-  // it afterwards, so no caller can observe a partial violation list (#84).
-  //
-  // Sorted here, once, rather than by each renderer at render time (#147):
-  // `ruleViolations` has a single order, and a consumer added later inherits
-  // it instead of having to remember a helper. Plugin findings are appended
-  // before the sort, so they interleave by severity like any other violation
-  // — a plugin's own `error` is not ranked below hermex's `info` merely for
-  // having been produced last.
+  // Built once and never mutated, so no caller sees a partial violation list
+  // (#84). Sorted once here (#147), with plugin findings included, so they
+  // interleave by severity.
   return {
     aggregated: {
       ...facts,
@@ -188,12 +172,9 @@ export async function runPipeline(
 }
 
 /**
- * Plugins run last, once everything hermex computes itself is finished, so a
- * plugin sees the complete picture — and still before rendering, so what it
- * contributes reaches the rules table and the verdict (#102).
- *
- * Inert when no plugins are configured, which is the default: an unconfigured
- * run prints exactly what it printed before.
+ * Plugins run after everything hermex computes and before rendering, so they
+ * see the whole picture and their findings reach the verdict (#102). A no-op
+ * when none are configured.
  */
 async function runPluginPhase(
   resolvedConfig: ResolvedHermexConfig,
@@ -217,10 +198,8 @@ async function runPluginPhase(
     quiet: isJson,
   });
 
-  // Attribution: third-party code just executed in the user's repo, so name
-  // it. hermex does not sandbox plugins — the config that imports them already
-  // runs as arbitrary code — which makes visibility the obligation instead
-  // (#102).
+  // Name the third-party code that just ran. hermex doesn't sandbox plugins
+  // (the config is already arbitrary code), so it makes them visible (#102).
   spinner.succeed(
     chalk.blue(
       `Ran ${resolvedConfig.plugins.length} plugin(s): ${resolvedConfig.plugins.map((p) => p.name).join(', ')}` +

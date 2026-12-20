@@ -30,10 +30,8 @@ export function severityColor(
 }
 
 /**
- * Resolves an explicit color-on/off override from CLI flags or the NO_COLOR
- * convention (https://no-color.org). Returns `undefined` when there's no
- * explicit signal, meaning chalk's own auto-detection should be left alone
- * (including its GitHub-Actions-aware detection of non-TTY streams).
+ * An explicit color override from the CLI flag or NO_COLOR
+ * (https://no-color.org). `undefined` leaves chalk's auto-detection alone.
  */
 export function resolveColorLevel(opts: {
   colorFlag?: boolean;
@@ -65,11 +63,8 @@ function stripAnsiWrites(stream: NodeJS.WriteStream): void {
 }
 
 /**
- * Beyond setting chalk's own level, this strips ANSI codes at the stream
- * boundary when color is explicitly disabled. hermex also prints through
- * cli-table3 and ora (whose spinner symbols come from log-symbols/yoctocolors)
- * — neither shares hermex's chalk instance or honors chalk.level, so mutating
- * chalk alone can't make NO_COLOR/--no-color hold for their output too.
+ * Sets chalk's level and, when color is off, strips ANSI at the stream:
+ * cli-table3 and ora color their output without going through hermex's chalk.
  */
 export function applyColorLevel(level: 0 | 1 | undefined): void {
   if (level === undefined) return;
@@ -87,18 +82,9 @@ const SEVERITY_RANK: Record<RuleViolation['severity'], number> = {
 };
 
 /**
- * Sorts rule violations by severity descending (error → warn → info), with
- * detection order as the tiebreak so runs stay deterministic and diffable
- * (#87).
- *
- * Called once, by `runPipeline`, on the way into `AggregatedReport` — not by
- * each renderer at render time (#147). `ruleViolations` therefore has one
- * order, and the terminal table, `--summary-file` and `--format json` cannot
- * drift from each other because none of them decides an order at all. A
- * consumer added later inherits it instead of having to remember this helper.
- *
- * Kept exported for the rare caller that assembles its own list; anything
- * reading `aggregated.ruleViolations` is already sorted.
+ * Sorts violations error → warn → info, keeping detection order within a
+ * severity so runs are diffable (#87). The pipeline calls it once (#147), so
+ * anything reading `aggregated.ruleViolations` is already sorted.
  */
 export function sortViolationsBySeverity<T extends RuleViolation>(
   violations: T[],
@@ -114,16 +100,9 @@ export function sortViolationsBySeverity<T extends RuleViolation>(
 }
 
 /**
- * Buckets items by severity in one pass — the single place that knows how
- * to partition a severity-bearing array, so `printRules`, `--summary-file`,
- * and `computeCompliance`'s error/warn buckets all derive from the same
- * grouping instead of each re-filtering independently (#88). Generic over
- * anything with a `severity` field, not just `RuleViolation` — `printRules`
- * and `buildRulesSection` (`write-summary-file.ts`) tally `Row[]` (what
- * actually got rendered) rather than the raw, pre-grouping violation list,
- * since `no-outdated-packages` violations count toward compliance but never render
- * as a Rules-table row (their display is the Packages table) — tallying the
- * raw list would disagree with the table above it (#88's own invariant).
+ * Buckets items by severity: the one partition the rules table,
+ * `--summary-file` and the verdict all use (#88). Works on rendered rows as
+ * well as violations.
  */
 export function groupBySeverity<
   T extends { severity: RuleViolation['severity'] },
@@ -138,13 +117,8 @@ export function groupBySeverity<
 }
 
 /**
- * Renders the colored, pluralized "N error(s), N warning(s)[, N info]" tally
- * line shared by `printRules` and `--summary-file`. Built on
- * `groupBySeverity` so the count under a table always matches the rows
- * above it — `printRules` shows every severity and passes
- * `includeInfo: true` accordingly; `--summary-file` filters `info` out of
- * its rows before calling this (per #31) and leaves `includeInfo` off, so
- * its tally stays untouched (#88).
+ * The colored "N errors, N warnings[, N info]" line under a table. Pass the
+ * rows actually rendered so the count matches them (#88).
  */
 export function formatSeverityTally(
   violations: { severity: RuleViolation['severity'] }[],

@@ -1,10 +1,5 @@
-// The plugin surface. See #102 for the decisions these types encode.
-//
-// Every import here is type-only on purpose: `hermex.config.ts` declares
-// plugins inline as plain objects, so nothing in this module may pull runtime
-// code into the config-loading path. It also keeps the deliberate type cycle
-// with `rules/shared` (RuleViolation includes PluginViolation, and
-// PluginInventoryView exposes RuleViolation) erased at runtime.
+// The plugin surface (#102). Imports are type-only so loading a config with
+// inline plugins pulls in no runtime code.
 
 import type { ResolvedHermexConfig } from '../config/overrides';
 import type { RuleViolation } from '../rules/shared';
@@ -15,11 +10,8 @@ import type {
 import type { VersusResult } from '../utils/versus';
 
 /**
- * Every hook hermex knows about. Adding one is additive — a plugin written
- * against an older hermex keeps working, and `plugins` in the config schema
- * rejects any key that is *not* in here rather than ignoring it, so a plugin
- * written against a *newer* hermex fails loudly instead of half-running.
- * Silent no-ops are the failure mode this list exists to prevent.
+ * Every hook hermex knows. The config schema rejects any other key, so a
+ * plugin written for a newer hermex fails loudly instead of half-running.
  */
 export const KNOWN_HOOKS = ['onRunComplete'] as const;
 
@@ -36,9 +28,8 @@ export interface HermexPluginHooks {
 }
 
 /**
- * A plugin is inert data — a plain object, declarable inline in
- * `hermex.config.ts`, with no factory call and no load-time side effects.
- * The `hooks` envelope is what lets the API grow without a breaking change.
+ * A plugin is a plain object, declarable inline in `hermex.config.ts`. The
+ * `hooks` envelope lets the API grow without a breaking change.
  */
 export interface HermexPlugin {
   /**
@@ -58,18 +49,14 @@ export interface PluginViolationLocation {
 }
 
 /**
- * A finding contributed by a plugin. Structurally uniform — unlike hermex's
- * own violations, which carry rule-specific fields — because hermex does not
- * model the wrapped tool's domain.
- *
- * `plugin` is the discriminant that separates these from hermex's own
- * violations in the `RuleViolation` union; narrow with `'plugin' in v`.
+ * A finding contributed by a plugin. Uniform in shape, since hermex doesn't
+ * model the wrapped tool's domain. `plugin` separates these from hermex's
+ * own violations; narrow with `'plugin' in v`.
  */
 export interface PluginViolation {
   /**
-   * Namespaced `${plugin.name}/${foreignRuleId}`. hermex does not parse or
-   * validate the second half — it is the wrapped tool's id space, and
-   * `hermex.config.ts` deliberately cannot address it (#102).
+   * `${plugin.name}/${foreignRuleId}`. The second half is the wrapped tool's
+   * id, which hermex neither parses nor lets the config address (#102).
    */
   ruleId: string;
   severity: 'error' | 'warn' | 'info';
@@ -84,12 +71,8 @@ export interface PluginViolation {
 export type PluginViolationInput = Omit<PluginViolation, 'plugin'>;
 
 /**
- * The read-only view of the run handed to a plugin.
- *
- * Deliberately *not* `AggregatedReport`. Keeping the pipeline's internal
- * state out of the plugin surface is what leaves the public API and the JSON
- * contract free to change (#104, #115) — it was the main reason
- * plugin-as-pipeline-stage was rejected.
+ * The read-only view of the run handed to a plugin. Not `AggregatedReport`,
+ * so the pipeline's internals stay free to change (#104, #115).
  */
 export interface PluginInventoryView {
   readonly summary: {
@@ -101,19 +84,14 @@ export interface PluginInventoryView {
   readonly packages: readonly PackageDistribution[];
   readonly components: readonly ComponentUsage[];
   readonly versus: readonly VersusResult[];
-  /**
-   * Everything found so far — hermex's own violations plus anything earlier
-   * plugins contributed. This is what a reporter plugin (SARIF, Slack, a
-   * dashboard) reads.
-   */
+  /** Everything found so far: hermex's violations plus earlier plugins'. */
   readonly violations: readonly RuleViolation[];
 }
 
 /**
- * Read-only data plus write channels. There are no host capabilities here —
- * no `resolve()`, no `emitFile()` — a deliberate divergence from the Rollup
- * prior art, whose capability argument assumed plugins re-enter the host
- * pipeline. With one terminal hook there is nothing to re-enter (#102).
+ * Read-only data plus write channels. No host capabilities such as
+ * `resolve()` or `emitFile()`: the one hook runs last, so there is nothing
+ * to re-enter (#102).
  */
 export interface PluginContext {
   readonly cwd: string;
@@ -124,20 +102,15 @@ export interface PluginContext {
 
   readonly violations: {
     /**
-     * Contribute a finding. Granularity is the plugin's decision: one
-     * aggregated row or three thousand line-level ones are both valid —
-     * the plugin author knows the wrapped tool and hermex does not (#102).
-     *
-     * An `error` severity fails the run through the ordinary compliance
-     * path; there is no separate verdict channel.
+     * Contribute a finding, at whatever granularity suits the wrapped tool.
+     * An `error` fails the run through the ordinary compliance verdict.
      */
     add(violation: PluginViolationInput): void;
   };
 
   /**
-   * A scratch channel shared across plugins for one run, so a plugin can
-   * pass structured data to a later one without a global. Not yet surfaced
-   * in the JSON output — that is #115.
+   * Scratch space shared across plugins for one run. Not in the JSON output
+   * yet (#115).
    */
   readonly meta: {
     set(key: string, value: unknown): void;

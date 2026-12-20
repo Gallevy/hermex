@@ -4,7 +4,7 @@ import { glob } from 'glob';
 /**
  * Find files matching a glob pattern
  * @param pattern - Glob pattern
- * @param ignorePatterns - Glob pattenrs to ignore
+ * @param ignorePatterns - Glob patterns to ignore
  * @returns Array of file paths
  */
 export async function findFiles(

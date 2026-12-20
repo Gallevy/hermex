@@ -1,20 +1,13 @@
 /**
- * Config keys that hermex still accepts but no longer documents.
- *
- * A deprecated key is migrated onto its replacement *before* the Zod schema
- * ever sees the config, which is what lets `HermexConfigSchema` stay
- * `.strict()`: the schema describes only the current vocabulary, and this
- * module is the single place that knows about the old one. Removing a
- * deprecation is then a one-line deletion here, not a schema change.
+ * Config keys hermex still accepts but no longer documents. They are migrated
+ * before the schema sees the config, so `HermexConfigSchema` stays
+ * `.strict()` and describes only current keys.
  */
 
 /** Legacy rule key → the rule id that replaced it. */
 const RENAMED_RULES: Record<string, string> = {
-  // Renamed because `release-age` was the only rule id that named the thing
-  // being measured rather than the policy, and because `minimumReleaseAge`
-  // (Renovate, pnpm) means the *opposite* check — don't install anything
-  // younger than N days — so the old name inverted the polarity for anyone
-  // arriving from those tools.
+  // `minimumReleaseAge` in Renovate and pnpm means the opposite check, so
+  // the old name inverted the meaning for people coming from those tools.
   'release-age': 'no-outdated-packages',
 };
 
@@ -23,14 +16,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Rewrites one `rules` object, returning it unchanged (same reference) when
- * it holds no deprecated keys — so a current config allocates nothing here.
- *
- * Authoring both spellings is an error rather than a silent precedence
- * rule: the two would resolve to one governing entry per package, and
- * quietly picking a winner is exactly the kind of invisible policy decision
- * `resolveReleaseAgeRule`'s last-match-wins ordering exists to make
- * explicit.
+ * Rewrites one `rules` object, returning the same reference when nothing is
+ * deprecated. Authoring both spellings is an error rather than a silent
+ * precedence choice.
  */
 function migrateRules(
   rules: Record<string, unknown>,
@@ -60,13 +48,9 @@ function migrateRules(
 }
 
 /**
- * Applies every rule-key rename to a raw (unparsed) config, covering both
- * the base `rules` block and each `overrides[].rules` block.
- *
- * Returns the input untouched when nothing is deprecated, including for
- * shapes this doesn't understand — anything malformed is the schema's
- * problem to report, not this module's, so a non-object config falls
- * straight through to Zod and gets a real validation error.
+ * Applies the renames to a raw config's `rules` and every
+ * `overrides[].rules`. Anything malformed passes through untouched, for the
+ * schema to report.
  */
 export function migrateDeprecatedConfig(config: unknown): {
   config: unknown;

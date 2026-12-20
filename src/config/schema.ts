@@ -5,12 +5,8 @@ import { parseByteSize } from '../utils/byte-size';
 
 // ── Sub-schemas ────────────────────────────────────────────────────────────────
 
-// 'off' disables a rule — same as ESLint/oxlint. It's meaningful anywhere a
-// rule is authored (not just inside `overrides`): a rule reaching a repo's
-// final config with severity 'off' is dropped before evaluators ever see
-// it (see `resolveRules` in ./overrides), so a future shared/extends-style
-// base config could ship a rule that individual repos turn off, the same
-// way an override cancels an org-wide rule for specific repos today.
+// 'off' disables a rule anywhere it is authored, as in ESLint. `resolveRules`
+// drops it before any evaluator runs.
 const RuleSeveritySchema = z.enum(['error', 'warn', 'info', 'off']);
 
 const RuleConfigSchema = z
@@ -37,10 +33,8 @@ const PackageFieldRuleOrArraySchema = z.union([
 ]);
 
 /**
- * A file size ceiling, authored either as a raw byte count (`204800`) or as
- * a string with a unit (`'200kb'`, `'1.5mb'`) — both normalize to whole
- * bytes here, so everything downstream only ever sees a number. Units are
- * binary (1 KB = 1024 B); see src/utils/byte-size.ts.
+ * A file size: a byte count (`204800`) or a string with a binary unit
+ * (`'200kb'`, `'1.5mb'`, 1 KB = 1024 B). Normalizes to whole bytes.
  */
 const ByteSizeSchema = z
   .union([z.number(), z.string()])
@@ -88,14 +82,9 @@ const CodeownersRuleSchema = z
 const ThresholdSchema = z.union([z.number(), z.literal(false)]);
 
 /**
- * A release-age policy for the packages matching `patterns` — same shape
- * family as every other rule (severity/patterns/message from
- * `RuleConfigSchema`), extended with the age-check knobs. Each entry is
- * fully self-contained (its own defaulted `thresholds`/`scope`) rather than
- * falling back to a separate global default, so there's exactly one place
- * to look for a given package's policy. See `resolveReleaseAgeRule` in
- * `src/config/overrides.ts` for how multiple entries resolve to one
- * governing entry per package (last-match-wins).
+ * A release-age policy for the packages matching `patterns`. Each entry
+ * carries its own defaulted `thresholds` and `scope`; when several match a
+ * package, the last one wins (`resolveReleaseAgeRule`).
  */
 const ReleaseAgeRuleConfigSchema = RuleConfigSchema.extend({
   thresholds: z
@@ -106,15 +95,12 @@ const ReleaseAgeRuleConfigSchema = RuleConfigSchema.extend({
     })
     .strict()
     .default(() => ({ patch: 30, minor: 45, major: 60 })),
-  // 'root' checks only the package's direct/root-installed version; 'tree'
-  // checks every resolved copy in the lockfile, failing if any is overdue.
-  // Nested duplicates are always visible as advisory data regardless of
-  // scope — this only decides what's mandatory (#57).
+  // 'root' checks only the direct dependency's version; 'tree' checks every
+  // resolved copy. Either way nested copies stay visible as advisory data.
   scope: z.enum(['root', 'tree']).default('root'),
-  // Which compliant release the Minimum target names. 'oldest' is the most
-  // battle-tested one that clears the breach (#21); 'latest-patch' keeps
-  // that same major.minor line but takes its newest patch, so the target
-  // carries every bug fix already published on it (#198).
+  // Which compliant release the Minimum target names: 'oldest' is the most
+  // battle-tested one that clears the breach (#21); 'latest-patch' takes the
+  // newest patch on that same line (#198).
   target: z.enum(['oldest', 'latest-patch']).default('oldest'),
 }).strict();
 
@@ -124,20 +110,13 @@ const ReleaseAgeRuleOrArraySchema = z.union([
 ]);
 
 /**
- * Which AST front-end analyzes source files.
- *
- * 'swc' is the default and the supported one. 'oxc-experimental' swaps
- * @swc/core for oxc-parser — a smaller install and a different native binding
- * — and is opt-in while it proves itself. Both front-ends run the identical
- * visitor, pattern analyzers and report generator (oxc's ESTree AST is
- * normalized into SWC's node vocabulary first), so the analysis is the same
- * either way; only the parse step differs.
+ * Which parser analyzes source files. 'swc' is the default and supported
+ * one. 'oxc-experimental' uses oxc-parser, normalized to SWC's AST, so only
+ * the parse step differs.
  */
 const ParserSchema = z.enum(['swc', 'oxc-experimental']);
 
-// Overrides use the same rule schemas as the base `rules` below (severity
-// 'off' included) — an override rule is resolved into the base the same
-// way `resolveRules` resolves the base config against itself.
+// The same rule schemas as base `rules`, 'off' included.
 const OverrideRulesSchema = z
   .object({
     'no-files': RuleConfigOrArraySchema.optional(),
@@ -168,10 +147,8 @@ const OverrideSchema = z
 
 // ── Plugins ────────────────────────────────────────────────────────────────────
 
-// A plugin holds functions, so it can't be described structurally the way
-// every other branch of this schema is — `z.custom` carries the type and the
-// refinement below does the checking by hand. Note this makes a config that
-// declares plugins non-JSON-serializable, which is inherent: hooks are code.
+// A plugin holds functions, so `z.custom` carries the type and the refinement
+// checks it by hand. Such a config is not JSON-serializable.
 const PluginSchema = z.custom<HermexPlugin>().superRefine((value, ctx) => {
   const fail = (message: string, path: (string | number)[] = []) =>
     ctx.addIssue({ code: 'custom', message, path });
@@ -200,9 +177,8 @@ const PluginSchema = z.custom<HermexPlugin>().superRefine((value, ctx) => {
   const declared = Object.keys(hooks);
 
   for (const key of declared) {
-    // Rejected rather than ignored on purpose: a plugin built against a
-    // newer hermex must fail loudly, not half-run. A hook that silently
-    // never fires is the failure mode this check exists to prevent.
+    // Rejected, not ignored: a plugin built for a newer hermex must fail
+    // loudly rather than half-run.
     if (!(KNOWN_HOOKS as readonly string[]).includes(key)) {
       fail(
         `Unknown hook \`${key}\`. This version of hermex supports: ${KNOWN_HOOKS.join(', ')}. ` +
@@ -225,11 +201,8 @@ const PluginSchema = z.custom<HermexPlugin>().superRefine((value, ctx) => {
   }
 });
 
-// Identity is the plugin's own `name` — never a namespace the config author
-// assigns. ESLint handed naming to the config layer and had to retrofit
-// `meta.namespace` to recover identity; de-duplicating by declared name here
-// avoids that, and makes a duplicate a config error rather than two
-// silently-merged sources of the same finding.
+// A plugin's identity is its own `name`, so a duplicate is a config error
+// rather than two merged sources of the same finding.
 const PluginsSchema = z.array(PluginSchema).superRefine((plugins, ctx) => {
   const seen = new Set<string>();
   plugins.forEach((plugin, index) => {
@@ -285,28 +258,18 @@ export const HermexConfigSchema = z
       .default([]),
 
     /**
-     * Repo-scoped rule adjustments: when the current repo's package.json "name"
-     * matches an entry's `match` patterns, its `rules` are upserted into the
-     * base `rules` below, keyed by identity (a rule's `patterns`, or `range`
-     * for require-engine-version) — a rule with new patterns is added, one
-     * whose patterns match an existing base rule replaces it, and severity
-     * 'off' replaces it with nothing (like ESLint's per-rule 'off'). Lets one
-     * shared config both add rules to a subset of repos (a mandatory
-     * dependency for 30 of 150 apps) and loosen/cancel an org-wide rule for
-     * specific repos.
+     * Repo-scoped rule adjustments. When the repo's package.json "name"
+     * matches `match`, its `rules` are upserted into the base `rules`, keyed
+     * by `patterns` (or `range` for require-engine-version): new patterns add
+     * a rule, matching ones replace it, and severity 'off' removes it.
      */
     overrides: z.array(OverrideSchema).default([]),
 
     /**
-     * Plugins run other tools and fold their findings into this run — hermex
-     * orchestrates, it never reimplements (#102). Each is a plain object with
-     * a canonical `name` and a `hooks` envelope; declare them inline to keep
-     * the config importable under `npx` with no `node_modules`, since only
-     * `node:` builtins and `import type` resolve there.
-     *
-     * hermex owns the channel and nothing else: granularity and severity are
-     * the plugin's, configured in the plugin's own idiom, so `rules` below
-     * stays exclusively hermex's own.
+     * Plugins run other tools and fold their findings into this run (#102).
+     * Each is a plain object with a `name` and `hooks`. Declare them inline
+     * so the config still loads under `npx` with no `node_modules`.
+     * Granularity and severity are configured in the plugin itself.
      */
     plugins: PluginsSchema.default([]),
 
@@ -317,15 +280,10 @@ export const HermexConfigSchema = z
         'max-file-size': MaxFileSizeRuleOrArraySchema.default([]),
         'no-packages': RuleConfigOrArraySchema.default([]),
         /**
-         * Judges the deprecation notice registry enrichment records on each
-         * package. `patterns` match package names, like `no-packages`.
-         *
-         * Governed the way `no-outdated-packages` is — one winning entry per package
-         * against an implicit `['**']` baseline at severity 'info' (see
-         * `resolveDeprecatedPackagesRule`, ./overrides) — so 'off' exempts a
-         * package rather than being dropped. That baseline sets severity,
-         * not enablement: leaving this empty with release-age also empty
-         * means the registry is never consulted at all.
+         * Judges each package's registry deprecation notice. `patterns`
+         * match package names. One entry governs each package, last match
+         * wins, over an implicit `['**']` entry at severity 'info', so 'off'
+         * exempts a package.
          */
         'no-deprecated-packages': RuleConfigOrArraySchema.default([]),
         'require-packages': RuleConfigOrArraySchema.default([]),
@@ -382,17 +340,10 @@ export const HermexConfigSchema = z
       })),
 
     /**
-     * Connection/infra settings for the `no-outdated-packages` rule (`rules['no-outdated-packages']`
-     * above) — nothing policy-related lives here. Whether release-age runs
-     * at all is decided by whether `rules['no-outdated-packages']` resolves to a
-     * non-empty array for a repo, not a flag here — same as every other
-     * rule, where an empty rule list means "does nothing."
-     *
-     * `registry` points lookups at an npm-compatible registry other than
-     * npmjs (an Artifactory/Verdaccio/Nexus mirror, say). It is a plain
-     * string on purpose: the config is TypeScript, so a consumer who wants
-     * the npm convention writes `process.env.NPM_CONFIG_REGISTRY` there
-     * themselves rather than hermex reading it implicitly (#205).
+     * Connection settings for `no-outdated-packages` and
+     * `no-deprecated-packages`. Whether they run is decided by `rules`.
+     * `registry` points lookups at an npm-compatible mirror. hermex doesn't
+     * read `NPM_CONFIG_REGISTRY` itself; pass it here from the config (#205).
      */
     releaseAge: z
       .object({

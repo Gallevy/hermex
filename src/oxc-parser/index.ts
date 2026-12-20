@@ -8,21 +8,15 @@ import { generateReport } from '../swc-parser/core/report';
 import { normalizeProgram } from './normalize';
 
 /**
- * Experimental oxc-parser front-end (`parser: 'oxc-experimental'`).
- *
- * Only the parse step differs from the default SWC front-end: the ESTree AST
- * oxc produces is normalized into SWC's node vocabulary (see ./normalize.ts)
- * and then walked by the same visitor, the same pattern analyzers and the same
- * report generator. There is no second copy of the analysis to keep in sync.
+ * Experimental oxc-parser front-end (`parser: 'oxc-experimental'`). Its AST
+ * is normalized to SWC's (./normalize.ts) and analyzed by the same code.
  */
 
 type OxcLang = 'ts' | 'tsx' | 'jsx';
 
 /**
- * Mirrors `swcOptionsForFile` exactly, including its treatment of every
- * non-`.ts`/`.tsx` extension as JSX-enabled ECMAScript. oxc does *not* enable
- * JSX for `.js` by default, so the language has to be stated explicitly for
- * `.js` files containing JSX to parse the way they do under SWC.
+ * Mirrors `swcOptionsForFile`, which treats every non-`.ts`/`.tsx` file as
+ * JSX. oxc doesn't enable JSX for `.js` by default, so it is set explicitly.
  */
 function oxcLangForFile(filePath: string): OxcLang {
   const ext = path.extname(filePath).toLowerCase();

@@ -27,15 +27,9 @@ const ROOT_DEPENDENCY_FIELDS = [
 ];
 
 /**
- * The names the root manifest actually declares, read from the lockfile's
- * own `packages[""]` entry.
- *
- * Depth in `packages` cannot answer this. npm hoists: a transitive
- * dependency with no version conflict is installed at
- * `node_modules/<name>`, exactly where a direct dependency lives, so
- * "depth 1" describes where a package ended up, not whether this repo
- * asked for it. Returns null when the lockfile records no root manifest —
- * then depth is the only signal there is.
+ * The names the root manifest declares, from the lockfile's `packages[""]`.
+ * Depth can't tell: npm hoists transitive packages to `node_modules/<name>`,
+ * where direct ones live. `null` when the lockfile records no root manifest.
  */
 function declaredRootNames(lockData: {
   packages?: Record<string, unknown>;
@@ -70,10 +64,8 @@ export class NpmLockfileAdapter implements LockfileAdapter {
         const acc = createResolutionAccumulator();
         let sawPackages = false;
 
-        // npm v7+ uses "packages" field (lockfileVersion 2, 3). Every entry
-        // (any depth) contributes to allVersions; only depth-1 entries (no
-        // nested "node_modules/" in the path) are the root/direct
-        // dependency's resolution.
+        // npm v7+ (lockfileVersion 2, 3): every entry feeds allVersions; only
+        // depth-1 entries can be the root resolution.
         if (lockData.packages) {
           const declared = declaredRootNames(lockData);
 
@@ -90,15 +82,11 @@ export class NpmLockfileAdapter implements LockfileAdapter {
               const atTopLevel = pkgPath.split('node_modules/').length <= 2;
               if (!atTopLevel) return;
 
-              // A workspace entry ("packages/app") is part of the project
-              // itself, not something hoisted into it, so it is root
-              // regardless of what the manifest declares.
+              // A workspace entry is part of the project, so it is root.
               const isWorkspace = !pkgPath.includes('node_modules/');
               // Without a declared set, depth is all there is (#94). With
-              // one, it decides: npm's hoisting puts transitive packages at
-              // the same depth as direct ones, and treating those as direct
-              // made a repo look like it owned — and could be told to
-              // remove — packages it never asked for.
+              // one, it decides, because hoisting puts transitive packages at
+              // depth 1 too.
               const isRoot =
                 isWorkspace || declared === null || declared.has(pkgName);
               if (isRoot) acc.setRoot(pkgName, version);
@@ -106,9 +94,8 @@ export class NpmLockfileAdapter implements LockfileAdapter {
           );
         }
 
-        // npm v6 uses "dependencies" field (fallback). Keyed strictly by
-        // real package name (not a depth-prefixed compound key) so nested
-        // copies of the same package share one allVersions entry.
+        // npm v6 fallback. Keyed by package name so nested copies share one
+        // allVersions entry.
         if (lockData.dependencies && !sawPackages) {
           function extractVersions(deps: any, depth = 0): void {
             Object.entries(deps).forEach(([name, data]: [string, any]) => {
