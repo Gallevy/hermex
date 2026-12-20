@@ -847,17 +847,22 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
     {
       "version": "18.3.1",
       "isRoot": true,
-      "newer": [
-        { "version": "19.0.0", "releasedDaysAgo": 400, "semverBump": "major" },
-        { "version": "19.1.0", "releasedDaysAgo": 10, "semverBump": "major", "isLatest": true }
-      ]
+      "tiers": {
+        "major": {
+          "count": 2,
+          "oldest": { "version": "19.0.0", "releasedDaysAgo": 400 },
+          "newest": { "version": "19.1.0", "releasedDaysAgo": 10 }
+        }
+      }
     },
-    { "version": "17.0.2", "isRoot": false, "newer": [ /* … */ ] }
+    { "version": "17.0.2", "isRoot": false, "tiers": { /* … */ } }
   ],
   "latestVersion": "19.1.0",
   "latestReleasedDaysAgo": 10
 }
 ```
+
+`tiers` groups everything published after a copy by its semver bump relative to that copy (`patch`, `minor`, `major`; a tier with nothing newer is absent). `oldest` is what a release-age threshold is measured against, `newest` is what upgrading within the tier moves you to. That is enough to re-apply any thresholds yourself. For every individual release, set `output.releases: 'full'`: each copy then also carries `newer`, the full list oldest first, each entry with `version`, `releasedDaysAgo`, `semverBump` and `isLatest` when it is the `latest` tag. It is off by default because on a repo with many outdated packages it is most of the payload.
 
 Every resolved copy is listed, root and nested alike, flagged but unranked. **This object does not depend on your config.** Two repos with the same lockfile get the same `releases` whatever their thresholds, severities or scope say, because none of those are inputs to producing it. The one way config affects it: it is absent entirely when no registry-backed rule ran, since nothing fetched it.
 
@@ -871,11 +876,13 @@ Every resolved copy is listed, root and nested alike, flagged but unranked. **Th
   "measuredVersion": "2.29.4",
   "overdueTier": "minor",
   "daysOverdue": 946,
+  "target": { "version": "2.30.1", "semverBump": "minor", "releasedDaysAgo": 600 },
+  "targetClearsBreach": true,
   "scope": "root"
 }
 ```
 
-`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is.
+`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy, and `targetClearsBreach` says whether adopting it makes the package compliant (it is `false` when no release inside its window would, and `target` is then the breached tier's newest).
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 
@@ -901,6 +908,7 @@ export default defineConfig({
 | `output.components: false` | omits `components` |
 | `output.versus: false` | omits `versus` |
 | `output.patterns: false` **and** `output.details: false` | omits `summary.patternCounts` |
+| `output.releases: 'full'` | adds `newer[]`, every newer release, to each `packages[].releases.resolved[]` (JSON only; default `'summary'`) |
 | `output.rules`, `output.summary` | **no effect** — see below |
 
 `patternCounts` is the one field that answers to two toggles, because both human sections render that same array — the Patterns section as a table/chart, the Details section as a flat list. It therefore only drops when *both* are off; gating on `output.patterns` alone would strip it from the JSON while the terminal still printed it under Details. (`output.details` has no other effect on JSON — despite the name, that section prints pattern totals, not per-file records.)
@@ -986,6 +994,7 @@ export default defineConfig({
     details: false, // hide per-file details
     versus: true, // show versus section
     rules: true, // show compliance section
+    releases: 'summary', // JSON only: 'summary' | 'full' (every newer release)
   },
 });
 ```

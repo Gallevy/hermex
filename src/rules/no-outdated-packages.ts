@@ -410,7 +410,8 @@ export function evaluateOutdatedPackages(
     if (rule.severity === 'off') continue;
 
     const assessment = assessPackage(pkg.releases, rule);
-    if (assessment.overdueTier === null) continue;
+    // A breach always yields a target: at worst the breached tier's newest.
+    if (assessment.overdueTier === null || !assessment.target) continue;
 
     violations.push({
       ruleId: 'no-outdated-packages',
@@ -421,6 +422,8 @@ export function evaluateOutdatedPackages(
       measuredVersion: assessment.measuredVersion,
       overdueTier: assessment.overdueTier,
       daysOverdue: assessment.daysOverdue,
+      target: assessment.target,
+      targetClearsBreach: assessment.targetClearsBreach,
       scope: rule.scope,
     });
   }

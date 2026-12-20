@@ -4,6 +4,7 @@ import type { OutputConfig } from '../config/types';
 import type { HermexScanResult } from '../index';
 import { computeCompliance } from './compliance';
 import { getVersion } from './version';
+import { toReleasesReport } from '../npm-registry/release-report';
 
 /**
  * Emits the scan/comply JSON. `compliance` is the official verdict (#55);
@@ -31,7 +32,18 @@ export function printJson(
         ? { patternCounts: aggregated.patternCounts }
         : {}),
     },
-    ...(output.packages ? { packages: aggregated.packageDistribution } : {}),
+    ...(output.packages
+      ? {
+          packages: aggregated.packageDistribution.map(
+            ({ releases, ...pkg }) => ({
+              ...pkg,
+              ...(releases
+                ? { releases: toReleasesReport(releases, output.releases) }
+                : {}),
+            }),
+          ),
+        }
+      : {}),
     ...(output.components
       ? {
           components: aggregated.topComponents.map((c) => ({
