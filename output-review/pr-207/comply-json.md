@@ -8,19 +8,19 @@ title: "comply-json — Output Review"
 
 # `comply-json`
 
-_changed_
+_unchanged_
 
 **Asserts** — The compliance block as machine-readable output on a failing repo.
 
 **Ran** `hermex comply --format json` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/README.md)) · **Case** [`comply-json`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases/comply-json.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/README.md)) · **Case** [`comply-json`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases/comply-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-json`</sub>
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -122,65 +122,6 @@ _changed_
     "patterns": false
   }
 }
-```
-
-## Diff against the target branch
-
-<sub>Diffs are unified format: `-` is the target branch, `+` is this run. `@@ -12,7 +12,9 @@` is a hunk header — unchanged lines were skipped, and the hunk below covers 7 lines from line 12 of the target branch and 9 lines from line 12 of this run.</sub>
-
-```diff
---- target/stdout.json
-+++ current/stdout.json
-@@ -435,6 +435,12 @@
-       "entries": [
-         {
-           "packageName": "@design-system/foundation",
-+          "patterns": [
-+            "@design-system/foundation"
-+          ],
-+          "matchedPackages": [
-+            "@design-system/foundation"
-+          ],
-           "count": 8,
-           "renderCount": 33,
-           "percentage": 100,
-@@ -442,6 +448,10 @@
-         },
-         {
-           "packageName": "@new-system/arc",
-+          "patterns": [
-+            "@new-system/arc"
-+          ],
-+          "matchedPackages": [],
-           "count": 0,
-           "renderCount": 0,
-           "percentage": 0,
-@@ -459,6 +469,12 @@
-       "entries": [
-         {
-           "packageName": "lodash",
-+          "patterns": [
-+            "lodash"
-+          ],
-+          "matchedPackages": [
-+            "lodash"
-+          ],
-           "count": 3,
-           "renderCount": 0,
-           "percentage": 75,
-@@ -466,6 +482,12 @@
-         },
-         {
-           "packageName": "es-toolkit",
-+          "patterns": [
-+            "es-toolkit"
-+          ],
-+          "matchedPackages": [
-+            "es-toolkit"
-+          ],
-           "count": 1,
-           "renderCount": 0,
-           "percentage": 25,
 ```
 
 ## Full output
@@ -588,7 +529,7 @@ _changed_
       "count": 1,
       "files": [
         "patterns/09-jsx-in-attributes.tsx"
-… 141 more line(s) — re-run locally for the full text.
+… 119 more line(s) — re-run locally for the full text.
 ```
 
 </details>

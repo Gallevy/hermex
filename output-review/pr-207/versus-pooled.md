@@ -10,17 +10,17 @@ title: "versus-pooled — Output Review"
 
 _no baseline_
 
-**Asserts** — A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with the matched packages listed under the bar; a negation drops @acme/icons from the third group.
+**Asserts** — A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group.
 
 **Ran** `hermex scan` in `fixtures/repos/versus-pooled` → exit 0, as asserted
 
-**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases/versus-pooled.md))
+**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases/versus-pooled.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter versus-pooled`</sub>
 
 ## Config
 
-[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -71,7 +71,7 @@ This is what a config key the target branch's schema does not recognise looks li
 The reference build's stderr:
 
 ```text
-fixtures/repos/versus-pooled does not exist at f9459c7 — this case is new in this branch.
+fixtures/repos/versus-pooled does not exist at 3a91eb4 — this case is new in this branch.
 ```
 
 ## Diff against the target branch
@@ -87,7 +87,7 @@ fixtures/repos/versus-pooled does not exist at f9459c7 — this case is new in t
 
 --- target/stdout.txt
 +++ current/stdout.txt
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,60 @@
 +hermex v<version>
 +- Parsing lockfile...
 +✔ Found pnpm lockfile (supports: v5, v6, v9) - 5 packages
@@ -99,18 +99,24 @@ fixtures/repos/versus-pooled does not exist at f9459c7 — this case is new in t
 +  Design system (array)
 +  ──────────────────────────────────────────────────
 +  @acme/ui, @acme/core, @acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
++    ↳ @acme/ui     (2 files, 3 renders)
++    ↳ @acme/core   (1 file)
++    ↳ @acme/icons  (1 file, 1 render)
 +  @new/ds                            ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 +
 +  Design system (glob)
 +  ──────────────────────────────────────────────────
 +  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
-+           ↳ @acme/core, @acme/icons, @acme/ui
++    ↳ @acme/ui     (2 files, 3 renders)
++    ↳ @acme/core   (1 file)
++    ↳ @acme/icons  (1 file, 1 render)
 +  @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 +
 +  Design system (glob, icons excluded)
 +  ──────────────────────────────────────────────────
 +  @acme/*, !@acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
-+                         ↳ @acme/core, @acme/ui
++    ↳ @acme/ui    (2 files, 3 renders)
++    ↳ @acme/core  (1 file)
 +  @new/ds                ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 +
 +
@@ -162,18 +168,24 @@ hermex v<version>
   Design system (array)
   ──────────────────────────────────────────────────
   @acme/ui, @acme/core, @acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+    ↳ @acme/ui     (2 files, 3 renders)
+    ↳ @acme/core   (1 file)
+    ↳ @acme/icons  (1 file, 1 render)
   @new/ds                            ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
   Design system (glob)
   ──────────────────────────────────────────────────
   @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
-           ↳ @acme/core, @acme/icons, @acme/ui
+    ↳ @acme/ui     (2 files, 3 renders)
+    ↳ @acme/core   (1 file)
+    ↳ @acme/icons  (1 file, 1 render)
   @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
   Design system (glob, icons excluded)
   ──────────────────────────────────────────────────
   @acme/*, !@acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
-                         ↳ @acme/core, @acme/ui
+    ↳ @acme/ui    (2 files, 3 renders)
+    ↳ @acme/core  (1 file)
   @new/ds                ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
 

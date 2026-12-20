@@ -8,13 +8,13 @@ title: "comply-release-age-json — Output Review"
 
 # `comply-release-age-json`
 
-_changed_
+_unchanged_
 
 **Asserts** — The machine-readable shape of hermex's most consequential rule, against the same recorded registry as comply-release-age — which until #189 no case pinned at all, since the only JSON case that reached this rule (comply-all-rule-types-json) covers a single package on a single path. Here the whole surface is visible at once: `packages[].releases` as policy-free facts (every resolved copy, what was published after each, `latest`) and `ruleViolations[]` as the verdict (`overdueTier`, `daysOverdue`, `measuredVersion`, `scope`). Between them these packages cover an overdue package with no in-window target (#26), one with a real cross-tier target (#57), one merely coming due, one at an 'off' entry that carries full facts and no violation, and a version conflict whose nested copy is overdue but out of scope. The split is the thing to read: identical `releases` would be produced under any thresholds, and every threshold-derived answer sits on the violation instead.
 
 **Ran** `hermex comply --format json --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/cases/comply-release-age-json.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/cases/comply-release-age-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _changed_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/4f22a469579476a6377e5940f1eabe31bc110556/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/9e548ad83339c5991c75f0a3d2ee1ae323479292/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -136,65 +136,6 @@ _changed_
     "cacheDisabled": true
   }
 }
-```
-
-## Diff against the target branch
-
-<sub>Diffs are unified format: `-` is the target branch, `+` is this run. `@@ -12,7 +12,9 @@` is a hunk header — unchanged lines were skipped, and the hunk below covers 7 lines from line 12 of the target branch and 9 lines from line 12 of this run.</sub>
-
-```diff
---- target/stdout.json
-+++ current/stdout.json
-@@ -510,6 +510,12 @@
-       "entries": [
-         {
-           "packageName": "@design-system/foundation",
-+          "patterns": [
-+            "@design-system/foundation"
-+          ],
-+          "matchedPackages": [
-+            "@design-system/foundation"
-+          ],
-           "count": 8,
-           "renderCount": 33,
-           "percentage": 100,
-@@ -517,6 +523,10 @@
-         },
-         {
-           "packageName": "@new-system/arc",
-+          "patterns": [
-+            "@new-system/arc"
-+          ],
-+          "matchedPackages": [],
-           "count": 0,
-           "renderCount": 0,
-           "percentage": 0,
-@@ -534,6 +544,12 @@
-       "entries": [
-         {
-           "packageName": "lodash",
-+          "patterns": [
-+            "lodash"
-+          ],
-+          "matchedPackages": [
-+            "lodash"
-+          ],
-           "count": 3,
-           "renderCount": 0,
-           "percentage": 75,
-@@ -541,6 +557,12 @@
-         },
-         {
-           "packageName": "es-toolkit",
-+          "patterns": [
-+            "es-toolkit"
-+          ],
-+          "matchedPackages": [
-+            "es-toolkit"
-+          ],
-           "count": 1,
-           "renderCount": 0,
-           "percentage": 25,
 ```
 
 ## Full output
@@ -602,7 +543,7 @@ _changed_
     {
       "name": "Modal",
       "source": "@design-system/foundation",
-… 250 more line(s) — re-run locally for the full text.
+… 228 more line(s) — re-run locally for the full text.
 ```
 
 </details>
