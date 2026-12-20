@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/charts.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/charts.config.ts`](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures/configs/charts.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures/README.md)) · **Case** [`scan-human-charts`](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures/cases/scan-human-charts.md))
+**Config** [`fixtures/configs/charts.config.ts`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/configs/charts.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/README.md)) · **Case** [`scan-human-charts`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/cases/scan-human-charts.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-human-charts`</sub>
 
 ## Config
 
-[`fixtures/configs/charts.config.ts`](https://github.com/Gallevy/hermex/blob/f816999a014dba7d6506e00b794d13d9293d09d6/fixtures/configs/charts.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/charts.config.ts`](https://github.com/Gallevy/hermex/blob/77dc9d7ddd698e2fa74219f172bc870f01560656/fixtures/configs/charts.config.ts) — resolved, as the loader sees it
 
 ```json
 {
