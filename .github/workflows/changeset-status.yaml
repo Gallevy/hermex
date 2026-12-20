@@ -8,13 +8,14 @@
 # changeset never fails CI. The comment exists so neither the author nor the
 # reviewer has to notice the absence of a file.
 #
-# Runs on pull_request_target so PRs from forks get the comment too. It only
-# checks out and reads the head ref; it never executes code from the fork, and
-# no build or test step may be added here.
+# Runs on pull_request, not pull_request_target: GitHub blocks the latter on
+# public repos by default. Fork PRs get a read-only token that can't comment,
+# so they are skipped. This job never executes code from the PR, and no build
+# or test step may be added here.
 name: Changeset status
 
 on:
-  pull_request_target:
+  pull_request:
 
 # Reset permissions; every job grants only what it needs.
 permissions: {}
@@ -26,7 +27,9 @@ jobs:
   pr-status:
     # The Version Packages PR consumes changesets rather than adding one, so
     # commenting on it would always report a false negative.
-    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    if: >-
+      ${{ !startsWith(github.head_ref, 'changeset-release/') &&
+      github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
 
     permissions:
@@ -36,11 +39,10 @@ jobs:
       comment-body: ${{ steps.pr-status.outputs.comment-body }}
 
     steps:
-      # Deliberately a plain checkout: on pull_request_target this lands on the
-      # base ref, and pr-status fetches the PR head into a detached worktree
-      # itself, which needs the credentials checkout persists. Do not add
-      # `persist-credentials: false` here, and do not install dependencies —
-      # this job must never execute code from the PR.
+      # Deliberately a plain checkout: pr-status fetches the PR head into a
+      # detached worktree itself, which needs the credentials checkout
+      # persists. Do not add `persist-credentials: false` here, and do not
+      # install dependencies: this job must never execute code from the PR.
       - name: Checkout repository
         uses: actions/checkout@v7
 
