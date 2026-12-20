@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-pnpm` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/lockfile-pnpm) ([overview](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/lockfile-pnpm/README.md)) · **Case** [`lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases/lockfile-pnpm.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/lockfile-pnpm) ([overview](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/lockfile-pnpm/README.md)) · **Case** [`lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases/lockfile-pnpm.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-pnpm`</sub>
 

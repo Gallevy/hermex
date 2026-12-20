@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan` in `fixtures/repos/versus-pooled` → exit 0, as asserted
 
-**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases/versus-pooled.md))
+**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases/versus-pooled.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter versus-pooled`</sub>
 
 ## Config
 
-[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {

@@ -14,7 +14,7 @@ _changed_
 
 **Ran** `hermex comply --format json` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types-json`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/cases/comply-all-rule-types-json.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types-json`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/cases/comply-all-rule-types-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _changed_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cd17d88c55f303716924d2ae2246a6e17f3570ef/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d24d68d31adbab38a3a15e91a2ce3696024add69/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
