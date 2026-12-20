@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { RegistryPackageInfo } from '../../src/npm-registry/types';
 
 vi.mock('../../src/npm-registry/client', () => ({
@@ -10,6 +10,7 @@ vi.mock('../../src/npm-registry/client', () => ({
 
 import { fetchPackageInfo } from '../../src/npm-registry/client';
 import {
+  cachePathFor,
   getPackageInfo,
   readCache,
   writeCache,
@@ -67,7 +68,7 @@ describe('readCache / writeCache', () => {
     const info = makeInfo('lodash');
     await writeCache(REGISTRY, 'lodash', info, { cacheDir });
 
-    const path = join(cacheDir, 'registry.npmjs.org', 'lodash.json');
+    const path = cachePathFor(REGISTRY, 'lodash', { cacheDir });
     await writeFile(path, 'not valid json {{{', 'utf8');
 
     const result = await readCache(REGISTRY, 'lodash', { cacheDir });
@@ -81,7 +82,7 @@ describe('readCache / writeCache', () => {
     await writeCache('https://registry.npmjs.org', 'react', info, {
       cacheDir,
     });
-    const path = join(cacheDir, 'registry.npmjs.org', 'react.json');
+    const path = cachePathFor(REGISTRY, 'react', { cacheDir });
     await writeFile(
       path,
       JSON.stringify({
@@ -95,6 +96,35 @@ describe('readCache / writeCache', () => {
 
     const result = await readCache(REGISTRY, 'react', { cacheDir });
     expect(result).toBeNull();
+  });
+
+  it('keeps registries on the same host in separate folders (#210)', async () => {
+    const remote = 'https://artifactory.example/api/npm/npm-remote';
+    const internal = 'https://artifactory.example/api/npm/npm-internal';
+    await writeCache(remote, 'react', makeInfo('react-remote'), { cacheDir });
+    await writeCache(internal, 'react', makeInfo('react-internal'), {
+      cacheDir,
+    });
+
+    expect(cachePathFor(remote, 'react', { cacheDir })).not.toBe(
+      cachePathFor(internal, 'react', { cacheDir }),
+    );
+    expect((await readCache(remote, 'react', { cacheDir }))?.name).toBe(
+      'react-remote',
+    );
+    expect((await readCache(internal, 'react', { cacheDir }))?.name).toBe(
+      'react-internal',
+    );
+  });
+
+  it('names the folder with only path-safe characters, whatever the URL holds', () => {
+    const path = cachePathFor(
+      'https://mirror.example:8443/npm/repo?x=1',
+      'react',
+      { cacheDir },
+    );
+    const folder = basename(dirname(path));
+    expect(folder).toMatch(/^mirror\.example_8443-[0-9a-f]{12}$/);
   });
 
   it('returns null once the entry is past its TTL', async () => {
