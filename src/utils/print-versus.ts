@@ -5,8 +5,8 @@ import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
  * The versus bars: each group's split across the packages it names.
  *
  * The number behind every bar is how many scanned *files import* each
- * package, not how many times it is rendered — see `VersusEntry.count` for
- * why that changed in #174.
+ * side's packages, not how many times they are rendered — see
+ * `VersusEntry.count` for why that changed in #174.
  */
 const BAR_WIDTH = 30;
 
@@ -21,13 +21,36 @@ const BAR_WIDTH = 30;
  * which is every function-only package, rather than printing a `0 renders`
  * that reads as a finding instead of as "not applicable".
  */
-function describeEntry(entry: VersusEntry): string {
+function describeEntry(
+  entry: Pick<VersusEntry, 'count' | 'renderCount'>,
+): string {
   const files = `${entry.count} ${entry.count === 1 ? 'file' : 'files'}`;
   if (entry.renderCount === 0) return `(${files})`;
   const renders = `${entry.renderCount} ${
     entry.renderCount === 1 ? 'render' : 'renders'
   }`;
   return `(${files}, ${renders})`;
+}
+
+/**
+ * A pooled side's breakdown (#206), one gray row per package under its bar:
+ * the side's total says how far the migration has got, these say which of
+ * the old packages are holding it back.
+ *
+ * Counts only, no bars or percentages: a file importing two members counts
+ * for both rows but once for the side, so the rows need not add up to it.
+ */
+function printMembers(entry: VersusEntry): void {
+  const members = entry.members ?? [];
+  if (members.length === 0) return;
+  const width = Math.max(...members.map((m) => m.packageName.length));
+  for (const member of members) {
+    console.log(
+      chalk.gray(
+        `    ↳ ${member.packageName.padEnd(width)}  ${describeEntry(member)}`,
+      ),
+    );
+  }
 }
 
 function renderBar(percentage: number): string {
@@ -57,6 +80,8 @@ function printVersusResult(result: VersusResult) {
       : '(not found in this repo)';
 
     console.log(`  ${name}  ${bar} ${pct} ${chalk.gray(detail)}`);
+
+    printMembers(entry);
   }
 
   if (result.totalCount === 0) {

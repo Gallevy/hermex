@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateVersusResults } from '../../src/utils/versus';
 import type { VersusConfig } from '../../src/config/types';
+import type { VersusEntry } from '../../src/utils/versus';
 import { createMockInventoryEntry } from '../helpers/mock-reports';
 
 describe('calculateVersusResults', () => {
@@ -228,5 +229,165 @@ describe('calculateVersusResults', () => {
       expect(entry.count).toBe(0);
       expect(entry.present).toBe(false);
     }
+  });
+
+  // #206: a migration away from a family of packages, not one package.
+  describe('a side that pools several packages', () => {
+    const memberNames = (entry: VersusEntry) =>
+      (entry.members ?? []).map((m) => m.packageName);
+
+    const family = [
+      createMockInventoryEntry('@acme/ui', {
+        usageCount: 10,
+        importingFileCount: 3,
+      }),
+      createMockInventoryEntry('@acme/core', {
+        usageCount: 0,
+        importingFileCount: 2,
+      }),
+      createMockInventoryEntry('@acme/blabla', {
+        usageCount: 4,
+        importingFileCount: 1,
+      }),
+      createMockInventoryEntry('@new/ds', {
+        usageCount: 6,
+        importingFileCount: 2,
+      }),
+    ];
+    // a.tsx imports both @acme/ui and @acme/core: one file for the family.
+    const files = new Map([
+      ['@acme/ui', new Set(['a.tsx', 'b.tsx', 'c.tsx'])],
+      ['@acme/core', new Set(['a.tsx', 'd.ts'])],
+      ['@acme/blabla', new Set(['e.tsx'])],
+      ['@new/ds', new Set(['f.tsx', 'g.tsx'])],
+    ]);
+
+    it('counts an array side as one entry over the distinct files importing any of its packages', () => {
+      const [result] = calculateVersusResults(
+        family,
+        [
+          {
+            name: 'Design system',
+            packages: [['@acme/ui', '@acme/core', '@acme/blabla'], '@new/ds'],
+          },
+        ],
+        files,
+      );
+
+      expect(result.entries).toHaveLength(2);
+      const [old, next] = result.entries;
+      expect(old).toMatchObject({
+        packageName: '@acme/ui, @acme/core, @acme/blabla',
+        // a, b, c, d, e — not 3 + 2 + 1.
+        count: 5,
+        renderCount: 14,
+        present: true,
+      });
+      expect(old.percentage).toBeCloseTo((5 / 7) * 100);
+      // The breakdown, by count: members overlap (a.tsx imports two), so
+      // they sum to 6 against the side's 5.
+      expect(old.members).toEqual([
+        { packageName: '@acme/ui', count: 3, renderCount: 10 },
+        { packageName: '@acme/core', count: 2, renderCount: 0 },
+        { packageName: '@acme/blabla', count: 1, renderCount: 4 },
+      ]);
+      expect(next).toMatchObject({ packageName: '@new/ds', count: 2 });
+      // A plain side has no breakdown: it would only repeat the entry.
+      expect(next).not.toHaveProperty('members');
+      expect(result.packages).toEqual([
+        '@acme/ui, @acme/core, @acme/blabla',
+        '@new/ds',
+      ]);
+    });
+
+    it('matches a glob side against the inventory', () => {
+      const [result] = calculateVersusResults(
+        family,
+        [{ name: 'Design system', packages: ['@acme/*', '@new/ds'] }],
+        files,
+      );
+
+      expect(result.entries[0]).toMatchObject({
+        packageName: '@acme/*',
+        count: 5,
+      });
+    });
+
+    it('honours negations inside an array side', () => {
+      const [result] = calculateVersusResults(
+        family,
+        [
+          {
+            name: 'Design system',
+            packages: [['@acme/*', '!@acme/core'], '@new/ds'],
+          },
+        ],
+        files,
+      );
+
+      expect(memberNames(result.entries[0])).toEqual([
+        '@acme/ui',
+        '@acme/blabla',
+      ]);
+      expect(result.entries[0]).toMatchObject({
+        // a, b, c, e
+        count: 4,
+        renderCount: 14,
+      });
+    });
+
+    it('does not let a glob pull in a package under packages.ignore', () => {
+      const withIgnored = [
+        ...family,
+        createMockInventoryEntry('@acme/legacy', {
+          ignored: true,
+          importingFileCount: 50,
+        }),
+      ];
+      const [result] = calculateVersusResults(
+        withIgnored,
+        [{ name: 'Design system', packages: ['@acme/*', '@new/ds'] }],
+        new Map([...files, ['@acme/legacy', new Set(['z.tsx'])]]),
+      );
+
+      expect(memberNames(result.entries[0])).not.toContain('@acme/legacy');
+      expect(result.entries[0].count).toBe(5);
+    });
+
+    it('counts a pooled package nobody imports yet as present, adding no files', () => {
+      const unimported = ['@acme/forms', '@acme/a11y'].map((name) =>
+        createMockInventoryEntry(name, {
+          usageCount: 0,
+          importingFileCount: 0,
+        }),
+      );
+      const [result] = calculateVersusResults(
+        [...family, ...unimported],
+        [{ name: 'Design system', packages: ['@acme/*', '@new/ds'] }],
+        files,
+      );
+
+      expect(memberNames(result.entries[0])).toEqual([
+        '@acme/ui',
+        '@acme/core',
+        '@acme/blabla',
+        // Tied at 0 files: by name.
+        '@acme/a11y',
+        '@acme/forms',
+      ]);
+      expect(result.entries[0].count).toBe(5);
+    });
+
+    it('reports a glob that matches nothing as absent', () => {
+      const [result] = calculateVersusResults(
+        family,
+        [{ name: 'Design system', packages: ['@nope/*', '@new/ds'] }],
+        files,
+      );
+
+      expect(
+        result.entries.find((e) => e.packageName === '@nope/*'),
+      ).toMatchObject({ count: 0, members: [], present: false });
+    });
   });
 });

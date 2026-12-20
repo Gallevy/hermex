@@ -1,0 +1,15 @@
+{
+  "name": "hermex-fixture-versus-pooled",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A design-system migration away from a family of packages (@acme/ui, @acme/core, @acme/icons) to one replacement (@new/ds) — versus sides that pool several packages, by array and by glob (#206).",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@acme/core": "^3.0.0",
+    "@acme/icons": "^3.0.0",
+    "@acme/ui": "^3.0.0",
+    "@new/ds": "^1.0.0",
+    "react": "^18.3.0"
+  }
+}
