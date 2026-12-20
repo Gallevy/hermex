@@ -1979,6 +1979,50 @@ describe('printVersus', () => {
     expect(output).not.toContain('None of these packages');
   });
 
+  // #206: the side's total says how far the migration has got; the
+  // breakdown says which of the old packages are holding it back.
+  it('prints a row per package under a pooled side, and none under a plain one', () => {
+    printVersus(
+      makeAggregated({
+        versusResults: [
+          {
+            name: 'Design system',
+            packages: ['@acme/*', '@new/ds'],
+            entries: [
+              {
+                packageName: '@acme/*',
+                members: [
+                  { packageName: '@acme/ui', count: 3, renderCount: 7 },
+                  { packageName: '@acme/core', count: 1, renderCount: 0 },
+                ],
+                count: 3,
+                renderCount: 7,
+                percentage: 75,
+                present: true,
+              },
+              {
+                packageName: '@new/ds',
+                count: 1,
+                renderCount: 0,
+                percentage: 25,
+                present: true,
+              },
+            ],
+            totalCount: 4,
+          },
+        ],
+      }),
+    );
+    const rows = consoleSpy.mock.calls
+      .map((call) => call.join(' '))
+      .filter((l) => l.includes('↳'));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain('@acme/ui');
+    expect(rows[0]).toContain('(3 files, 7 renders)');
+    expect(rows[1]).toContain('@acme/core');
+    expect(rows[1]).toContain('(1 file)');
+  });
+
   it('prints the header with a single space after the emoji, matching every other section header', () => {
     printVersus(
       makeAggregated({
@@ -1992,6 +2036,7 @@ describe('printVersus', () => {
                 count: 1,
                 renderCount: 2,
                 percentage: 100,
+                present: true,
               },
             ],
             totalCount: 1,

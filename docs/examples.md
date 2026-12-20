@@ -121,6 +121,45 @@ export default defineConfig({
 });
 ```
 
+**One side, many packages.** Each item of `packages` is one *side* of the comparison, and a side
+can pool several packages — so a migration away from a whole family reads as the family against
+its replacement, not as an N-way split:
+
+```ts
+export default defineConfig({
+  versus: [
+    {
+      name: 'Design System Migration',
+      // an array pools names (or globs) into one side
+      packages: [['@acme/ui', '@acme/core', '@acme/forms'], '@new/ds'],
+    },
+    {
+      name: 'Design System Migration (glob)',
+      // a glob is one side too; negations work inside an array
+      packages: [['@acme/*', '!@acme/icons'], '@new/ds'],
+    },
+  ],
+});
+```
+
+A pooled side counts **distinct files** importing any of its packages — a file importing both
+`@acme/ui` and `@acme/core` counts once — and sums their renders. A glob only matches packages
+hermex found in this repo (and never one under `packages.ignore`).
+
+Under a pooled side (an array or a glob), each package it matched gets its own row, so you see both
+the family against its replacement and which of the old packages is holding the migration back:
+
+```
+  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+    ↳ @acme/ui     (2 files, 3 renders)
+    ↳ @acme/core   (1 file)
+    ↳ @acme/icons  (1 file, 1 render)
+  @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
+```
+
+The rows have no percentages on purpose: a file importing two of the family counts on both rows but
+once for the side, so the rows can add up to more than the side's total.
+
 Output shows a neutral bar split per group — no directional assumption, just the share each
 package holds.
 
@@ -166,7 +205,9 @@ call for opposite reactions:
 ```
 
 In `--format json`, the same split is under `versus[].entries[]` as `count`, `renderCount`,
-`percentage` and `present`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
+`percentage` and `present` (`packageName` is the side's label). A pooled side also carries
+`members[]` — `packageName`, `count` and `renderCount` for each package it matched; a side that is
+one exact name has no `members`, so existing configs produce the same JSON as before. The per-package count is also on every row of `packages[]` as `importingFileCount`,
 beside `usageCount` — the first is imports, the second is JSX renders, and for a package used
 only as a function the second is always 0.
 

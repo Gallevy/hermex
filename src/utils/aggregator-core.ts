@@ -60,9 +60,11 @@ export function aggregateReports(
   declaredPackages: DeclaredPackages = {},
 ): AnalysisFacts {
   const componentUsageMap = new Map<string, ComponentUsage>();
-  // Package name → how many scanned files import it. One increment per file
-  // per package, so a file pulling in five date-fns helpers counts once.
-  const importingFileCounts = new Map<string, number>();
+  // Package name → the scanned files importing it. A set per package, so a
+  // file pulling in five date-fns helpers counts once, and so a versus side
+  // pooling several packages can count a file importing two of them once
+  // too (#206). The inventory only needs the sizes.
+  const importingFiles = new Map<string, Set<string>>();
   let totalImports = 0;
   let totalUsagePatterns = 0;
   const patternCountMap = new Map<string, number>();
@@ -82,10 +84,9 @@ export function aggregateReports(
       report,
       availablePackages,
     )) {
-      importingFileCounts.set(
-        packageName,
-        (importingFileCounts.get(packageName) ?? 0) + 1,
-      );
+      const files = importingFiles.get(packageName);
+      if (files) files.add(report.filePath);
+      else importingFiles.set(packageName, new Set([report.filePath]));
     }
 
     for (const jsx of report.patterns.usage.jsx) {
@@ -151,7 +152,9 @@ export function aggregateReports(
     resolutions,
     declared: declaredPackages,
     componentUsage: componentUsageMap,
-    importingFiles: importingFileCounts,
+    importingFiles: new Map(
+      Array.from(importingFiles, ([name, files]) => [name, files.size]),
+    ),
     config,
   });
 
@@ -166,6 +169,7 @@ export function aggregateReports(
   const versusResults = calculateVersusResults(
     packageInventory,
     config?.versus ?? [],
+    importingFiles,
   );
 
   return {

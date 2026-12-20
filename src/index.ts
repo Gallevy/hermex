@@ -56,7 +56,7 @@ export type {
   ComponentUsage,
   PackageDistribution,
 } from './utils/package-distribution';
-export type { VersusResult, VersusEntry } from './utils/versus';
+export type { VersusResult, VersusEntry, VersusMember } from './utils/versus';
 export type { RuleViolation } from './rules/evaluator';
 export type { ComplianceStatus } from './utils/compliance';
 
