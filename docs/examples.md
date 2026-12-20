@@ -707,6 +707,8 @@ rules: {
 },
 ```
 
+**An `error` entry on `['**']` is expensive.** An `error` pattern also pulls matching transitive packages into the table and looks each one up, so `['**']` at `error` checks the whole lockfile: about 900 lookups instead of 100 on a small Next.js app, and a JSON report five times larger. Under the default `scope: 'root'` none of those transitive packages can fail `comply`, so the verdict is the same as naming your direct dependencies. Name the packages that must block instead ([#219](https://github.com/Gallevy/hermex/issues/219)).
+
 `severity: 'off'` genuinely exempts the packages it matches — unlike other rules, an `'off'` no-outdated-packages entry is never silently dropped, since dropping it would just hand those packages back to a broader entry or the baseline instead of exempting them.
 
 Per-entry `thresholds` and `scope` override the schema defaults (`{ patch: 30, minor: 45, major: 60 }`, `scope: 'root'`) for just the packages that entry governs:
