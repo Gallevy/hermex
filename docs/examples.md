@@ -933,12 +933,25 @@ Component **names** are not on these rows — they live in `components[]`, keyed
 
 ### CI Job Summary / PR Comment
 
-`--summary-file <path>` writes a concise, ANSI-free markdown summary (title, rules, flagged packages, verdict) to `<path>`, suitable for posting as a GitHub Actions job summary or a PR comment — the same file can be reused verbatim for both surfaces, no need to generate it twice:
+`--summary-file <path>` writes a concise, ANSI-free markdown summary (title, verdict, rules, flagged packages) to `<path>`, suitable for posting as a GitHub Actions job summary or a PR comment — the same file can be reused verbatim for both surfaces, no need to generate it twice. The verdict comes first, since a reader of a comment can't see the exit code:
 
 ```bash
 hermex comply --summary-file summary.md
 hermex comply --summary-file summary.md --summary-title "Custom Heading"  # default: "Hermex Compliance Report"
 ```
+
+If you embed the file under your own heading and pass/fail badge, drop hermex's:
+
+```bash
+hermex comply --summary-file summary.md --no-summary-title --no-summary-verdict
+```
+
+| Flag | Removes | Keeps |
+|---|---|---|
+| `--no-summary-title` | the `# Hermex Compliance Report` heading | everything else |
+| `--no-summary-verdict` | the `🟢 Compliant` / `🔴 Not compliant` heading | the `N mandatory violations found` count, the Rules and Packages tables |
+
+With both flags, a compliant run writes an empty file. An empty `--summary-title ""` is rejected; use `--no-summary-title` instead.
 
 Because `hermex comply` exits non-zero on violations, and GitHub Actions `run:` steps default to `bash -eo pipefail` (errexit is already on), a step that's expected to sometimes fail will otherwise kill the job before later steps (like posting the comment) can run. Rather than wrapping the command in `set +e` / `set -e` and manually capturing `exit_code=$?`, use `continue-on-error` and read the step's `outcome` later:
 

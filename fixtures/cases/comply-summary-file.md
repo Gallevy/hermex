@@ -3,7 +3,7 @@
 
 # `comply-summary-file`
 
-The markdown a consumer pastes into a PR comment or job summary — ANSI-free, rules + flagged packages + verdict.
+The markdown a consumer pastes into a PR comment or job summary — ANSI-free, title, then the verdict first (the exit code is invisible in a comment), then rules + flagged packages.
 
 ## What runs
 

@@ -477,6 +477,44 @@ describe('comply command', () => {
     }
   });
 
+  // The embedding case (#197): a caller with its own heading and pass/fail
+  // badge drops both, and the violation count still says how much failed.
+  it('--no-summary-title and --no-summary-verdict leave only the detail and the count', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'hermex-summary-e2e-'));
+    try {
+      const summaryPath = join(tempDir, 'summary.md');
+      const configPath = join(
+        ROOT,
+        'tests',
+        'e2e',
+        'hermex-comply-fail.config.ts',
+      );
+      const result = run([
+        'comply',
+        '--config',
+        configPath,
+        '--summary-file',
+        summaryPath,
+        '--no-summary-title',
+        '--no-summary-verdict',
+      ]);
+      expect(result.status).toBe(1);
+      expect(result.stdout).toMatch(/Not compliant/); // terminal verdict unchanged
+      const content = readFileSync(summaryPath, 'utf8');
+      expect(content).not.toMatch(/^# /m);
+      expect(content).not.toMatch(/Not compliant/);
+      expect(content).toMatch(/mandatory violations? found/);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects an empty --summary-title and points at --no-summary-title', () => {
+    const result = run(['comply', '--summary-title', '']);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('--no-summary-title');
+  });
+
   it('--summary-file still writes the file when the primary format is json', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'hermex-summary-e2e-'));
     try {

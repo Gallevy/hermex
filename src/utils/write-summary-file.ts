@@ -30,8 +30,8 @@ function buildRulesSection(aggregated: AggregatedReport): string {
   );
 
   // Nothing to report — omit the section entirely, matching
-  // buildPackagesSection below. The verdict section always states pass/fail
-  // clearly; a "### Rules / All rule checks passed" block with zero rows
+  // buildPackagesSection below. The verdict section states pass/fail; a
+  // "### Rules / All rule checks passed" block with zero rows
   // is boilerplate indistinguishable from "no rules were ever configured."
   if (ruleViolations.length === 0) {
     return '';
@@ -130,36 +130,61 @@ function buildPackagesSection(
   return lines.join('\n') + '\n';
 }
 
-function buildVerdictSection(compliance: ComplianceResult): string {
+// The verdict leads the file: in a PR comment or job summary the exit code
+// isn't visible, so pass/fail is the first thing a reader needs. The count
+// survives `verdict: false` — a caller that shows its own pass/fail badge
+// still wants to know how much failed, just not to be told twice that it did.
+function buildVerdictSection(
+  compliance: ComplianceResult,
+  showVerdict: boolean,
+): string {
   if (compliance.compliant) {
-    return `### ${severityIcon('success')} Compliant\n`;
+    return showVerdict ? `### ${severityIcon('success')} Compliant\n` : '';
   }
 
   const mandatoryCount = countMandatoryViolations(compliance);
+  const count = `${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found\n`;
 
-  return `### ${severityIcon('error')} Not compliant\n\n${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found\n`;
+  return showVerdict
+    ? `### ${severityIcon('error')} Not compliant\n\n${count}`
+    : count;
 }
 
 export const DEFAULT_SUMMARY_TITLE = 'Hermex Compliance Report';
 
+export interface SummaryFileOptions {
+  /** Heading text, or `false` to omit the heading (default: {@link DEFAULT_SUMMARY_TITLE}). */
+  title?: string | false;
+  /** Whether to write the Compliant / Not compliant heading (default: `true`). */
+  verdict?: boolean;
+  rules?: ResolvedReleaseAgeRuleConfig[];
+}
+
 /**
- * Writes a concise, ANSI-free markdown summary (title, rules, mandatory
- * package violations, verdict) for CI surfaces that can't render the full
+ * Writes a concise, ANSI-free markdown summary (title, verdict, rules,
+ * mandatory package violations) for CI surfaces that can't render the full
  * human report — a sticky PR comment or job summary (#31). Omits Versus and
  * progress chrome by construction; never touches ora or the Versus renderer.
+ *
+ * `title: false` and `verdict: false` are for callers that embed the file
+ * under their own heading and pass/fail badge. With both off, a compliant
+ * run writes an empty file.
  */
 export function writeSummaryFile(
   path: string,
   aggregated: AggregatedReport,
   compliance: ComplianceResult,
-  title: string = DEFAULT_SUMMARY_TITLE,
-  rules: ResolvedReleaseAgeRuleConfig[] = [],
+  {
+    title = DEFAULT_SUMMARY_TITLE,
+    verdict = true,
+    rules = [],
+  }: SummaryFileOptions = {},
 ): void {
   const sections = [
-    `# ${title}\n`,
+    title === false ? '' : `# ${title}\n`,
+    buildVerdictSection(compliance, verdict),
     buildRulesSection(aggregated),
     buildPackagesSection(aggregated, rules),
-    buildVerdictSection(compliance),
   ].filter((section) => section.length > 0);
 
   writeFileSync(path, stripAnsi(sections.join('\n')));
