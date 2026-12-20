@@ -42,7 +42,7 @@ All contributions must adhere to the following directory structure:
 | `/src/commands`      | CLI command implementations           |
 | `/src/config`        | Config loading and zod schema         |
 | `/src/rules`         | Compliance rules engine               |
-| `/src/swc-parser`    | SWC-based AST parsing engine          |
+| `/src/swc-parser`    | AST analyzers (SWC node shape)        |
 | `/src/npm-registry`  | Registry client, cache, release-age enrichment (`no-outdated-packages`, `no-deprecated-packages`) |
 | `/src/lock-parser`   | npm/yarn/pnpm lockfile adapters       |
 | `/src/utils`         | Shared utilities and output formatting |

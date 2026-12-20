@@ -61,6 +61,17 @@ export function migrateDeprecatedConfig(config: unknown): {
   const warnings: string[] = [];
   let next = config;
 
+  // Every value is dropped: oxc-parser is the only parser, so `'swc'` and
+  // `'oxc-experimental'` both scan the same way now (#218).
+  if ('parser' in config) {
+    const { parser: _parser, ...rest } = config;
+    next = rest;
+    warnings.push(
+      '`parser` is deprecated — hermex always parses with oxc-parser now, so remove the key. ' +
+        'It is ignored for now and will be rejected in a later release.',
+    );
+  }
+
   if (isRecord(config['rules'])) {
     const rules = migrateRules(config['rules'], 'rules', warnings);
     if (rules !== config['rules']) next = { ...next, rules };

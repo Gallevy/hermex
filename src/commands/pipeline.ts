@@ -1,6 +1,6 @@
 import type { Ora } from 'ora';
 import chalk from 'chalk';
-import { getParser } from '../parser';
+import { parseFile } from '../oxc-parser';
 import type { UsageReport, ParseError } from '../swc-parser/types';
 import { aggregateReports } from '../utils/aggregator';
 import type { AggregatedReport, AnalysisFacts } from '../utils/aggregator';
@@ -72,15 +72,6 @@ export async function runPipeline(
 
   spinner.succeed(chalk.green(`Found ${files.length} files`));
 
-  const parser = await getParser(resolvedConfig.parser);
-
-  // Announce only a non-default parser.
-  if (parser.name !== 'swc') {
-    spinner.info(
-      chalk.yellow(`Using experimental parser: ${parser.name} (opt-in)`),
-    );
-  }
-
   if (spinner.isEnabled) spinner.start('Analyzing files...');
   const reports: UsageReport[] = [];
   const parseErrors: ParseError[] = [];
@@ -91,7 +82,7 @@ export async function runPipeline(
       spinner.text = `Analyzing files... (${i + 1}/${files.length})`;
 
     try {
-      const report = parser.parseFile(file);
+      const report = parseFile(file);
       if (report) {
         reports.push(report);
       }

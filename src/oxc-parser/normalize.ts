@@ -1,8 +1,6 @@
 /**
  * Normalizes oxc-parser's ESTree AST into the SWC node vocabulary that
- * hermex's analyzers read, so both parsers share one implementation of the
- * analysis. `tests/oxc-parser/parity.test.ts` checks the result against SWC
- * over the fixture corpus.
+ * hermex's analyzers were written against. Reading ESTree directly is #220.
  *
  * Faithful to SWC rather than ESTree:
  *
@@ -11,9 +9,6 @@
  *  - Key order is preserved, because `visitChildren` walks with `for...in`
  *    and some analyzers keep the first entry per component, others the last.
  *  - Positions are converted to SWC's coordinates (`createPositionMapper`).
- *
- * The eager deep copy is why `oxc-experimental` is slower end to end than
- * SWC even though oxc parses faster.
  */
 
 type AnyNode = Record<string, unknown> & { type: string };
@@ -113,14 +108,23 @@ function normalizeValue(value: unknown, pos: PositionMapper): unknown {
 /**
  * Copies every key across in its original position, applying the type/key
  * renames and swapping oxc's `start`/`end` offsets for an SWC-style `span`.
+ *
+ * `replaced` names the field the caller normalizes itself: its key is kept
+ * in place so visit order is unchanged, but its subtree is not walked here.
+ * Walking it twice doubles the work at every nesting level.
  */
-function generic(node: AnyNode, pos: PositionMapper): AnyNode {
+function generic(
+  node: AnyNode,
+  pos: PositionMapper,
+  replaced?: string,
+): AnyNode {
   const keyRenames = KEY_RENAMES[node.type];
   const out = { type: TYPE_RENAMES[node.type] ?? node.type } as AnyNode;
 
   for (const [key, value] of Object.entries(node)) {
     if (key === 'type' || key === 'start' || key === 'end') continue;
-    out[keyRenames?.[key] ?? key] = normalizeValue(value, pos);
+    out[keyRenames?.[key] ?? key] =
+      key === replaced ? undefined : normalizeValue(value, pos);
   }
 
   out['span'] = spanOf(node, pos);
@@ -248,7 +252,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
 
     case 'CallExpression':
     case 'NewExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'arguments');
       const args = node['arguments'];
       out['arguments'] = Array.isArray(args)
         ? args.filter(isNode).map((arg) => toExprOrSpread(arg, pos))
@@ -257,7 +261,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ArrayExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'elements');
       const elements = node['elements'];
       out['elements'] = Array.isArray(elements)
         ? elements.map((el) =>
@@ -268,7 +272,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ObjectExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'properties');
       const properties = node['properties'];
       out['properties'] = Array.isArray(properties)
         ? properties.map((prop) => normalizeObjectProperty(prop, pos))
@@ -277,7 +281,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ObjectPattern': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'properties');
       const properties = node['properties'];
       out['properties'] = Array.isArray(properties)
         ? properties.map((prop) => normalizePatternProperty(prop, pos))
@@ -297,9 +301,9 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
       return out;
     }
 
-    // SWC keeps a class method's function in an untyped object that
-    // `visitChildren` skips, so method bodies aren't analyzed on the SWC path.
-    // Mirrored here to keep the parsers in step.
+    // The method's function goes in an untyped object that `visitChildren`
+    // skips, so method bodies aren't analyzed. That matches SWC, and widening
+    // it is a change to the analysis, not to parsing.
     case 'MethodDefinition': {
       const fn = normalizeValue(node['value'], pos);
 

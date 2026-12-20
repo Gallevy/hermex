@@ -16,7 +16,7 @@ Comprehensive reference for all React component usage patterns detected by <!-- 
 
 ## Overview
 
-<!-- @package name --> uses SWC's AST parser to detect over 10 distinct React component usage patterns. This guide documents all detectable patterns with code examples.
+<!-- @package name --> uses oxc's AST parser to detect over 10 distinct React component usage patterns. This guide documents all detectable patterns with code examples.
 
 **Why Pattern Detection Matters:**
 

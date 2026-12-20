@@ -2,16 +2,14 @@ import { describe, test, expect } from 'vitest';
 import { parseCode } from '../../src/oxc-parser';
 
 /**
- * `parity.test.ts` proves the oxc front-end agrees with SWC. On its own that
- * is satisfiable by two parsers that both find nothing, so this file asserts
- * the analysis positively: run through oxc, every pattern category still comes
- * out with the values it is supposed to have. These mirror the assertions in
- * `tests/swc-parser/patterns/*`.
+ * One end-to-end check per pattern category, through oxc and normalize: each
+ * still comes out with the values it is supposed to have. The per-analyzer
+ * cases live in `tests/swc-parser/patterns/*`.
  */
 
 const IMPORTS = `import { Button, Card } from '@ui/components';\n`;
 
-describe('oxc-experimental — imports', () => {
+describe('oxc — imports', () => {
   test('named imports are tracked with their source', () => {
     const report = parseCode(`${IMPORTS}const B = Button;`, 'file.tsx');
 
@@ -64,7 +62,7 @@ describe('oxc-experimental — imports', () => {
   });
 });
 
-describe('oxc-experimental — JSX usage', () => {
+describe('oxc — JSX usage', () => {
   test('a known component element is tracked', () => {
     const report = parseCode(
       `${IMPORTS}function App() { return <Button />; }`,
@@ -116,7 +114,7 @@ describe('oxc-experimental — JSX usage', () => {
   });
 });
 
-describe('oxc-experimental — props analysis', () => {
+describe('oxc — props analysis', () => {
   test('named props are captured with their inferred types', () => {
     const report = parseCode(
       `${IMPORTS}function App() { return <Button label="hi" count={2} open={true} onClick={() => {}} data={{ a: 1 }} items={[1]} ref={x} />; }`,
@@ -165,7 +163,7 @@ describe('oxc-experimental — props analysis', () => {
   });
 });
 
-describe('oxc-experimental — variables, conditionals and collections', () => {
+describe('oxc — variables, conditionals and collections', () => {
   test('a component assigned to a variable is tracked', () => {
     const report = parseCode(`${IMPORTS}const Btn = Button;`, 'file.tsx');
 
@@ -234,7 +232,7 @@ describe('oxc-experimental — variables, conditionals and collections', () => {
   });
 });
 
-describe('oxc-experimental — advanced patterns', () => {
+describe('oxc — advanced patterns', () => {
   test('React.lazy(() => import(...)) records the source', () => {
     const report = parseCode(
       `const B = React.lazy(() => import('./Button'));`,
@@ -294,7 +292,7 @@ describe('oxc-experimental — advanced patterns', () => {
   });
 });
 
-describe('oxc-experimental — file extensions', () => {
+describe('oxc — file extensions', () => {
   test.each(['file.tsx', 'file.jsx', 'file.js', 'file.mjs', 'file.cjs'])(
     'JSX parses in %s',
     (file) => {
@@ -319,7 +317,7 @@ describe('oxc-experimental — file extensions', () => {
   });
 });
 
-describe('oxc-experimental — parse errors', () => {
+describe('oxc — parse errors', () => {
   test('a syntax error throws rather than returning an empty report', () => {
     expect(() =>
       parseCode(`export const Broken = ( : : :;`, 'file.tsx'),
@@ -330,5 +328,11 @@ describe('oxc-experimental — parse errors', () => {
     expect(() => parseCode(`const = ;`, 'file.tsx')).toThrow(
       /expect|unexpected/i,
     );
+  });
+
+  test('the thrown message points at the offending line and column', () => {
+    expect(() =>
+      parseCode(`export const Broken = ( : : :;`, 'src/Broken.tsx'),
+    ).toThrow(/\[src\/Broken\.tsx:1:25\][\s\S]*export const Broken/);
   });
 });

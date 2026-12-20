@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - imports', () => {
   test('named import is tracked in patterns.imports.named', () => {

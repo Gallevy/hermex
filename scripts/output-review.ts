@@ -546,7 +546,7 @@ function buildReference(ref: string): Reference {
   // Not `existsSync(cli)` alone, because this directory can now arrive from
   // a cache rather than from a build this machine performed. `dist/cli.mjs`
   // is not self-contained — tsdown externalises everything in
-  // `dependencies`, so it resolves `commander`, `@swc/core` and the rest at
+  // `dependencies`, so it resolves `commander`, `oxc-parser` and the rest at
   // runtime — and Node resolution walks *up* from the worktree, reaching
   // `<ROOT>/node_modules`: this branch's tree. A restore that lost
   // `node_modules` therefore does not fail. It runs the target branch's

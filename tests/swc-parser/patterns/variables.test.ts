@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - variable assignments and destructuring', () => {
   test('assigning a known component to a variable is tracked in patterns.usage.variables', () => {

@@ -2,21 +2,19 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 import { globSync } from 'glob';
-import { parseCode as parseWithSwc } from '../../src/swc-parser';
-import { parseCode as parseWithOxc } from '../../src/oxc-parser';
+import { parseCode } from '../../src/oxc-parser';
 import { aggregateReports } from '../../src/utils/aggregator';
 
 const ROOT = resolve(__dirname, '../..');
 
 /**
- * The experimental oxc front-end is only defensible if it reaches the same
- * conclusions as SWC, so the proof is differential: parse the same source with
- * both and require the two `UsageReport`s to be identical — every import,
- * every JSX usage, every prop detail, every advanced pattern, and the `line`
- * offsets attached to them.
+ * The snapshots were recorded with `@swc/core` before it was removed, and the
+ * oxc front-end matched them report for report (#218). They pin that the
+ * normalized AST still reaches SWC's conclusions: every import, JSX usage,
+ * prop detail, advanced pattern, and the `line` offsets attached to them.
  */
-function expectParity(code: string, filePath: string): void {
-  expect(parseWithOxc(code, filePath)).toEqual(parseWithSwc(code, filePath));
+function expectBaseline(code: string, filePath: string): void {
+  expect(parseCode(code, filePath)).toMatchSnapshot();
 }
 
 // ── Corpus 1: every real source file in fixtures/ ─────────────────────────────
@@ -26,19 +24,18 @@ const FIXTURE_FILES = globSync('fixtures/**/*.{tsx,jsx,ts,js,mjs,cjs}', {
   ignore: ['**/node_modules/**', '**/*.d.ts'],
   posix: true,
 })
-  // The broken fixture exists to fail parsing; parity for it is asserted
-  // separately, below, as "both front-ends throw".
+  // The broken fixture exists to fail parsing; that is asserted below.
   .filter((file) => !file.includes('fixtures/broken/'))
   .sort();
 
-describe('oxc-experimental parity — fixture corpus', () => {
+describe('swc baseline — fixture corpus', () => {
   test('the corpus is non-empty (a bad glob must not vacuously pass)', () => {
     expect(FIXTURE_FILES.length).toBeGreaterThan(20);
   });
 
-  test.each(FIXTURE_FILES)('%s produces an identical report', (file) => {
+  test.each(FIXTURE_FILES)('%s matches the swc baseline', (file) => {
     const absolute = resolve(ROOT, file);
-    expectParity(readFileSync(absolute, 'utf8'), relative(ROOT, absolute));
+    expectBaseline(readFileSync(absolute, 'utf8'), relative(ROOT, absolute));
   });
 });
 
@@ -110,11 +107,8 @@ const PATTERN_SNIPPETS: Record<string, string> = {
   'namespace computed member access': `import * as UI from '@ui/components';\nconst el = UI['Button'];`,
   'optional chaining member access': `import * as UI from '@ui/components';\nconst el = UI?.Button;`,
 
-  // SWC's `ClassMethod` stores its function in an untyped `function` object
-  // that `visitChildren` skips, so class method bodies go unanalyzed on the
-  // SWC path. The oxc front-end reproduces that rather than quietly seeing
-  // more than the default parser does — these snippets pin the behaviour so a
-  // future fix has to move both front-ends together.
+  // Class method bodies go unanalyzed, as they did under SWC (see the
+  // `MethodDefinition` case in normalize.ts). These pin that behaviour.
   'class method body': `${IMPORTS}class W extends React.Component { render() { return <Button variant="a" />; } }`,
   'class getter body': `${IMPORTS}class W { get el() { return <Button />; } }`,
   'class constructor body': `${IMPORTS}class W { constructor() { this.el = <Button variant="a" />; } }`,
@@ -141,22 +135,21 @@ const NON_ASCII_SNIPPETS: Record<string, string> = {
   'mixed widths before every pattern': `// — ß 🎉\n${IMPORTS}const Btn = Button;\nconst map = { a: Card };\nconst L = React.lazy(() => import('./x'));\nfunction App() { return <Button variant="—" />; }`,
 };
 
-describe('oxc-experimental parity — per-analyzer snippets', () => {
+describe('swc baseline — per-analyzer snippets', () => {
   test.each(Object.entries(PATTERN_SNIPPETS))('%s', (_name, code) => {
-    expectParity(code, 'snippet.tsx');
+    expectBaseline(code, 'snippet.tsx');
   });
 });
 
-describe('oxc-experimental parity — non-ASCII positions', () => {
+describe('swc baseline — non-ASCII positions', () => {
   test.each(Object.entries(NON_ASCII_SNIPPETS))('%s', (_name, code) => {
-    expectParity(code, 'snippet.tsx');
+    expectBaseline(code, 'snippet.tsx');
   });
 
   test('the conversion is doing real work (offsets are not simply equal)', () => {
-    // Guards the guard: if oxc ever started reporting byte offsets itself,
-    // the parity tests above would still pass while the mapper rotted.
+    // If oxc ever reported byte offsets itself, the mapper would double-count.
     const code = `// —\nimport { Button } from '@ui/c';\nconst B = Button;`;
-    const report = parseWithOxc(code, 'snippet.tsx');
+    const report = parseCode(code, 'snippet.tsx');
     const line = report.patterns.imports.named[0].line ?? 0;
     expect(line).toBe(code.indexOf('import') + 2 + 1);
   });
@@ -164,22 +157,22 @@ describe('oxc-experimental parity — non-ASCII positions', () => {
 
 // ── Corpus 3: per-extension parse configuration ───────────────────────────────
 
-describe('oxc-experimental parity — file extensions', () => {
+describe('swc baseline — file extensions', () => {
   const JSX_IN_JS = `${IMPORTS}export function App() { return <Button />; }`;
 
   test.each(['file.tsx', 'file.jsx', 'file.js', 'file.mjs', 'file.cjs'])(
-    'JSX in %s parses under both front-ends',
+    'JSX in %s parses',
     (file) => {
-      expectParity(JSX_IN_JS, file);
+      expectBaseline(JSX_IN_JS, file);
     },
   );
 
-  test('.ts is parsed without JSX by both front-ends', () => {
+  test('.ts is parsed without JSX', () => {
     const code = `${IMPORTS}const widen = <T,>(v: T): T => v;\nconst B = Button;`;
-    expectParity(code, 'file.ts');
+    expectBaseline(code, 'file.ts');
   });
 
-  test('TypeScript-only syntax parses identically', () => {
+  test('TypeScript-only syntax parses', () => {
     const code = [
       IMPORTS,
       `enum Kind { A, B }`,
@@ -190,48 +183,36 @@ describe('oxc-experimental parity — file extensions', () => {
       `const nonNull = Button!;`,
       `abstract class Base<T extends object = {}> { abstract render(): T; }`,
     ].join('\n');
-    expectParity(code, 'file.ts');
+    expectBaseline(code, 'file.ts');
   });
 });
 
 // ── Parse failures ────────────────────────────────────────────────────────────
 
-describe('oxc-experimental parity — parse failures', () => {
-  // The pipeline tells an unparseable file from a parsed one by the throw, so
-  // the two front-ends have to agree on *that*, not on the message text.
+describe('swc baseline — parse failures', () => {
+  // The pipeline tells an unparseable file from a parsed one by the throw.
   const BROKEN = readFileSync(
     resolve(ROOT, 'fixtures/broken/unparseable.tsx'),
     'utf8',
   );
 
-  test('both front-ends throw on the broken fixture', () => {
-    expect(() => parseWithSwc(BROKEN, 'unparseable.tsx')).toThrow();
-    expect(() => parseWithOxc(BROKEN, 'unparseable.tsx')).toThrow();
+  test('the broken fixture throws', () => {
+    expect(() => parseCode(BROKEN, 'unparseable.tsx')).toThrow();
   });
 
-  test('JSX in a .ts file is a syntax error for both front-ends', () => {
+  test('JSX in a .ts file is a syntax error', () => {
     const code = `export const El = <Button />;`;
-    expect(() => parseWithSwc(code, 'file.ts')).toThrow();
-    expect(() => parseWithOxc(code, 'file.ts')).toThrow();
+    expect(() => parseCode(code, 'file.ts')).toThrow();
   });
 });
 
 // ── Derived axes ──────────────────────────────────────────────────────────────
 
 /**
- * Report parity is the premise, not the conclusion. Everything hermex counts
- * is derived from a `UsageReport`, so identical reports *should* mean
- * identical counts — but "should" is what a differential test is for, and a
- * derivation that reads a field the two front-ends happen to order
- * differently would slip through the report comparison above (which is
- * order-sensitive per key) only to diverge here.
- *
- * The imported axis (#174) is the one worth pinning, because it is the only
- * count that reads the *advanced* patterns — `lazy` and `dynamic` — rather
- * than the import and JSX collections everything else uses, and those are the
- * ones oxc reconstructs rather than renames (see `normalize.ts`).
+ * The imported axis (#174) is the only count that reads the advanced patterns
+ * (`lazy` and `dynamic`), which normalize reconstructs rather than renames.
  */
-describe('oxc-experimental parity — derived counts', () => {
+describe('swc baseline — derived counts', () => {
   const FUNCTION_ONLY = [
     'fixtures/versus/03-function-only-lodash.ts',
     'fixtures/versus/04-function-only-lodash-subpath.ts',
@@ -240,46 +221,36 @@ describe('oxc-experimental parity — derived counts', () => {
   ];
   const VERSIONS = { lodash: '4.17.21', 'es-toolkit': '1.39.10' };
 
-  function aggregateWith(parse: typeof parseWithSwc, files: string[]) {
+  function aggregate(files: string[]) {
     return aggregateReports(
       files.map((file) =>
-        parse(readFileSync(resolve(ROOT, file), 'utf8'), file),
+        parseCode(readFileSync(resolve(ROOT, file), 'utf8'), file),
       ),
       VERSIONS,
     );
   }
 
-  test('importingFileCount is identical across both front-ends', () => {
-    const axisOf = (parse: typeof parseWithSwc) =>
-      aggregateWith(parse, FUNCTION_ONLY).packageInventory.map((e) => [
+  test('importingFileCount matches the swc baseline', () => {
+    expect(
+      aggregate(FUNCTION_ONLY).packageInventory.map((e) => [
         e.packageName,
         e.importingFileCount,
-      ]);
-
-    // Pinned, not just compared: two front-ends that both returned nothing
-    // would agree perfectly and prove nothing.
-    expect(axisOf(parseWithSwc)).toEqual([
+      ]),
+    ).toEqual([
       ['lodash', 3],
       ['es-toolkit', 1],
     ]);
-    expect(axisOf(parseWithOxc)).toEqual(axisOf(parseWithSwc));
   });
 
-  test('a dynamic import counts under both front-ends', () => {
-    // The path only oxc has to reconstruct: `import()` is a CallExpression
-    // with an `Import` callee in SWC's vocabulary, and ESTree spells it
-    // ImportExpression.
+  test('a dynamic import counts', () => {
     const only = ['fixtures/versus/06-function-only-dynamic.ts'];
-    const countFor = (parse: typeof parseWithSwc) =>
-      aggregateWith(parse, only).packageInventory.find(
-        (e) => e.packageName === 'lodash',
-      )?.importingFileCount;
-
-    expect(countFor(parseWithSwc)).toBe(1);
-    expect(countFor(parseWithOxc)).toBe(1);
+    expect(
+      aggregate(only).packageInventory.find((e) => e.packageName === 'lodash')
+        ?.importingFileCount,
+    ).toBe(1);
   });
 
-  test('a React.lazy import counts under both front-ends', () => {
+  test('a React.lazy import counts', () => {
     const code = [
       `import { lazy } from 'react';`,
       `const Card = lazy(() => import('@ui/components/card'));`,
@@ -287,14 +258,12 @@ describe('oxc-experimental parity — derived counts', () => {
     ].join('\n');
     const versions = { '@ui/components': '1.0.0', react: '18.0.0' };
 
-    const countFor = (parse: typeof parseWithSwc) =>
+    expect(
       aggregateReports(
-        [parse(code, 'lazy.ts')],
+        [parseCode(code, 'lazy.ts')],
         versions,
       ).packageInventory.find((e) => e.packageName === '@ui/components')
-        ?.importingFileCount;
-
-    expect(countFor(parseWithSwc)).toBe(1);
-    expect(countFor(parseWithOxc)).toBe(1);
+        ?.importingFileCount,
+    ).toBe(1);
   });
 });
