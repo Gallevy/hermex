@@ -10,6 +10,7 @@ import {
   writeSummaryFile,
   DEFAULT_SUMMARY_TITLE,
 } from '../../src/utils/write-summary-file';
+import type { SummaryFileOptions } from '../../src/utils/write-summary-file';
 import { describeMinimumTarget } from '../../src/utils/print-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import {
@@ -84,16 +85,22 @@ describe('writeSummaryFile', () => {
     },
   ];
 
-  function write(aggregated: AggregatedReport, title?: string): string {
-    writeSummaryFile(
-      summaryPath,
-      aggregated,
-      computeCompliance(aggregated),
-      title,
-      OUTDATED_RULES,
-    );
+  function write(
+    aggregated: AggregatedReport,
+    options: Omit<SummaryFileOptions, 'rules'> = {},
+  ): string {
+    writeSummaryFile(summaryPath, aggregated, computeCompliance(aggregated), {
+      ...options,
+      rules: OUTDATED_RULES,
+    });
     return readFileSync(summaryPath, 'utf8');
   }
+
+  const MISSING_FILE: RuleViolation = {
+    ruleId: 'require-files',
+    severity: 'error',
+    patterns: ['.nvmrc'],
+  };
 
   describe('title', () => {
     it('defaults to DEFAULT_SUMMARY_TITLE when no title is passed', () => {
@@ -102,9 +109,53 @@ describe('writeSummaryFile', () => {
     });
 
     it('uses a custom title when one is passed', () => {
-      const content = write(makeAggregated(), 'Custom Compliance Report');
+      const content = write(makeAggregated(), {
+        title: 'Custom Compliance Report',
+      });
       expect(content).toContain('# Custom Compliance Report');
       expect(content).not.toContain(DEFAULT_SUMMARY_TITLE);
+    });
+
+    it('omits the heading when title is false, and keeps the verdict', () => {
+      const content = write(makeAggregated(), { title: false });
+      expect(content).not.toMatch(/^# /m);
+      expect(content).toBe('### 🟢 Compliant\n');
+    });
+  });
+
+  describe('verdict', () => {
+    // In a PR comment the exit code isn't visible, so pass/fail comes
+    // before the detail it summarizes.
+    it('comes right after the title, before the Rules section', () => {
+      const content = write(makeAggregated({ ruleViolations: [MISSING_FILE] }));
+      expect(content.indexOf('# ' + DEFAULT_SUMMARY_TITLE)).toBe(0);
+      expect(content.indexOf('Not compliant')).toBeLessThan(
+        content.indexOf('### Rules'),
+      );
+    });
+
+    it('drops the Not compliant heading but keeps the count when verdict is false', () => {
+      const content = write(
+        makeAggregated({ ruleViolations: [MISSING_FILE] }),
+        {
+          verdict: false,
+        },
+      );
+      expect(content).not.toContain('Not compliant');
+      expect(content).toContain('1 mandatory violation found');
+      expect(content).toContain('### Rules');
+    });
+
+    it('drops the Compliant heading when verdict is false', () => {
+      const content = write(makeAggregated(), { verdict: false });
+      expect(content).toBe(`# ${DEFAULT_SUMMARY_TITLE}\n`);
+    });
+
+    // The embedding case: the caller supplies its own heading and badge, so
+    // a clean run has nothing left to say.
+    it('writes an empty file on a clean run when both title and verdict are off', () => {
+      const content = write(makeAggregated(), { title: false, verdict: false });
+      expect(content).toBe('');
     });
   });
 

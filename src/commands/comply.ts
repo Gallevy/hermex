@@ -1,4 +1,4 @@
-import { Command, Option } from 'commander';
+import { Command, InvalidArgumentError, Option } from 'commander';
 import chalk from 'chalk';
 import { printJson } from '../utils/print-json';
 import { printRules } from '../utils/print-rules';
@@ -10,6 +10,7 @@ import {
   writeSummaryFile,
   DEFAULT_SUMMARY_TITLE,
 } from '../utils/write-summary-file';
+import type { SummaryFileOptions } from '../utils/write-summary-file';
 import { loadConfig } from '../config/loader';
 import { runPipeline } from './pipeline';
 import { createCommandContext } from './command-context';
@@ -35,12 +36,21 @@ export function registerComplyCommand(program: Command) {
     .option('--no-color', 'Disable colored output (see also NO_COLOR env var)')
     .option(
       '--summary-file <path>',
-      'Write a concise, ANSI-free markdown summary (rules, flagged packages, verdict) to this path, for a CI job summary or PR comment',
+      'Write a concise, ANSI-free markdown summary (verdict, rules, flagged packages) to this path, for a CI job summary or PR comment',
     )
     .option(
       '--summary-title <text>',
       'Title/heading for the --summary-file markdown output',
+      parseSummaryTitle,
       DEFAULT_SUMMARY_TITLE,
+    )
+    .option(
+      '--no-summary-title',
+      'Omit the heading from the --summary-file markdown output',
+    )
+    .option(
+      '--no-summary-verdict',
+      'Omit the Compliant / Not compliant heading from the --summary-file markdown output (the violation count stays)',
     )
     .action(
       async (options: {
@@ -48,7 +58,8 @@ export function registerComplyCommand(program: Command) {
         format?: 'human' | 'json';
         color?: boolean;
         summaryFile?: string;
-        summaryTitle: string;
+        summaryTitle: string | false;
+        summaryVerdict: boolean;
       }) => {
         const config = await loadConfig(process.cwd(), options.config);
         await executeComply(
@@ -58,17 +69,28 @@ export function registerComplyCommand(program: Command) {
             color: options.color,
           },
           options.summaryFile,
-          options.summaryTitle,
+          { title: options.summaryTitle, verdict: options.summaryVerdict },
         );
       },
     );
+}
+
+// An empty title would write a bare `# ` heading. Asking for no heading is
+// what `--no-summary-title` is for, so say so instead of guessing.
+function parseSummaryTitle(value: string): string {
+  if (value.trim() === '') {
+    throw new InvalidArgumentError(
+      'must not be empty. Use --no-summary-title to omit the heading.',
+    );
+  }
+  return value;
 }
 
 export async function executeComply(
   config: HermexConfig,
   contextOptions: CommandContextOptions = {},
   summaryFile?: string,
-  summaryTitle: string = DEFAULT_SUMMARY_TITLE,
+  summaryOptions: Omit<SummaryFileOptions, 'rules'> = {},
 ) {
   const { isJson, spinner } = createCommandContext(config, contextOptions);
 
@@ -107,13 +129,10 @@ export async function executeComply(
     }
 
     if (summaryFile) {
-      writeSummaryFile(
-        summaryFile,
-        aggregated,
-        compliance,
-        summaryTitle,
+      writeSummaryFile(summaryFile, aggregated, compliance, {
+        ...summaryOptions,
         rules,
-      );
+      });
     }
 
     process.exitCode = compliance.compliant ? 0 : 1;

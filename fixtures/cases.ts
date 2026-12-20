@@ -105,7 +105,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'comply-summary-file',
     proves:
-      'The markdown a consumer pastes into a PR comment or job summary — ANSI-free, rules + flagged packages + verdict.',
+      'The markdown a consumer pastes into a PR comment or job summary — ANSI-free, title, then the verdict first (the exit code is invisible in a comment), then rules + flagged packages.',
     cwd: '.',
     args: ['comply', '--summary-file', '{OUT}/summary.md'],
     writes: ['summary.md'],
@@ -200,6 +200,21 @@ export const cases: FixtureCase[] = [
       '{OUT}/summary.md',
       '--summary-title',
       'Design System Compliance',
+    ],
+    writes: ['summary.md'],
+    expectExit: 1,
+  },
+  {
+    name: 'comply-summary-embedded',
+    proves:
+      '--no-summary-title and --no-summary-verdict, for a consumer that wraps the markdown in its own heading and pass/fail badge (#197): no heading, no Compliant / Not compliant line, but the violation count stays so the file still says how much failed.',
+    cwd: '.',
+    args: [
+      'comply',
+      '--summary-file',
+      '{OUT}/summary.md',
+      '--no-summary-title',
+      '--no-summary-verdict',
     ],
     writes: ['summary.md'],
     expectExit: 1,
