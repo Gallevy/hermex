@@ -1,0 +1,60 @@
+# .github/workflows/benchmark.yaml
+#
+# Runs scripts/benchmark.ts and publishes report.md as the job summary and
+# an artifact. Opt-in because a full run takes about 20 minutes and hits the
+# npm registry: start it by hand, or add the `benchmark` label to a PR to
+# compare that PR against the published versions.
+name: Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 'Comma-separated npm versions, plus `local` for this checkout'
+        default: '2.11.1,beta,local'
+      repos:
+        description: 'small, medium and/or large'
+        default: 'small,medium,large'
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'benchmark'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm CLI
+        uses: pnpm/setup@v2
+        with:
+          runtime: node@26
+          cache: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run benchmark
+        env:
+          VERSIONS: ${{ inputs.versions || '2.11.1,beta,local' }}
+          REPOS: ${{ inputs.repos || 'small,medium,large' }}
+        run: pnpm run bench --versions "$VERSIONS" --repos "$REPOS" --out "$RUNNER_TEMP/benchmark"
+
+      - name: Publish report
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/benchmark/report.md" ]; then
+            cat "$RUNNER_TEMP/benchmark/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark
+          path: ${{ runner.temp }}/benchmark

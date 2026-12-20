@@ -35,3 +35,6 @@ coverage/
 .claude/settings.local.json
 .claude/worktrees/
 CLAUDE.local.md
+
+# Benchmark runs (scripts/benchmark.ts)
+/.benchmark/
