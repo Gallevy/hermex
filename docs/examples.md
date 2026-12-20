@@ -707,7 +707,7 @@ rules: {
 },
 ```
 
-**An `error` entry on `['**']` is expensive.** An `error` pattern also pulls matching transitive packages into the table and looks each one up, so `['**']` at `error` checks the whole lockfile: about 900 lookups instead of 100 on a small Next.js app, and a JSON report five times larger. Under the default `scope: 'root'` none of those transitive packages can fail `comply`, so the verdict is the same as naming your direct dependencies. Name the packages that must block instead ([#219](https://github.com/Gallevy/hermex/issues/219)).
+**`['**']` at `error` makes every package you own mandatory**, the way an empty `enforceOn` did in 2.x. Under the default `scope: 'root'` it looks up the same packages as the implicit baseline, because a purely transitive package can't fail `comply` there. Only under `scope: 'tree'` does an `error` entry pull matching transitive packages into the table, and then `['**']` means the whole lockfile: about 900 lookups instead of 100 on a small Next.js app ([#219](https://github.com/Gallevy/hermex/issues/219)).
 
 `severity: 'off'` genuinely exempts the packages it matches — unlike other rules, an `'off'` no-outdated-packages entry is never silently dropped, since dropping it would just hand those packages back to a broader entry or the baseline instead of exempting them.
 
@@ -749,11 +749,11 @@ drop out of view, and they can't make the target overdue. One caveat: the newest
 published today, so a package manager cooldown such as pnpm's `minimumReleaseAge` can refuse to install it
 for a while ([#198](https://github.com/Gallevy/hermex/issues/198)).
 
-Rule-entry patterns are checked against the lockfile directly, not just packages hermex found imported as components — so a CSS-only or side-effect-only dependency (e.g. `import '@my-org/styles/button.css'`) still gets checked and can still fail `hermex comply`, even though it never shows up in component usage.
+Every package the repo declares is checked, not just packages hermex found imported as components, so a CSS-only or side-effect-only dependency (e.g. `import '@my-org/styles/button.css'`) still gets checked and can still fail `hermex comply`, even though it never shows up in component usage. Under `scope: 'tree'`, an `error` entry's patterns are also matched against the lockfile directly, so a purely transitive package it names gets a row too.
 
 Which entry governs a package decides *severity, thresholds, scope and target* — never *whether the package is checked*, once the rule is on for the repo at all. Every package in the packages table with an installed version gets its release age looked up, so a dependency imported purely as functions or hooks (`@my-org/toolkit`) shows a Minimum target like any other — advisory 🟡 under the baseline, mandatory 🔴 when a specific entry names it `error`. Before v3 that lookup was gated on JSX component usage, which had nothing to do with whether an installed version is stale and silently exempted every function-only dependency ([#171](https://github.com/Gallevy/hermex/issues/171)). The cost is one registry request per installed dependency rather than per rendered one.
 
-Severity only decides mandatory vs. advisory for a package that's already being enforced under its governing entry's `scope` — it doesn't override `scope` itself. Under `scope: 'root'` (the default), a package matched by an `error` entry that's only ever pulled in transitively (never a direct dependency in your `package.json`) still can't fail `comply` — there's no root copy to hold accountable. It still shows up as advisory context (see below), it just doesn't block the build.
+Severity only decides mandatory vs. advisory for a package that's already being enforced under its governing entry's `scope` — it doesn't override `scope` itself. Under `scope: 'root'` (the default), a package matched by an `error` entry that's only ever pulled in transitively (never a direct dependency in your `package.json`) can't fail `comply`: there's no root copy to hold accountable, so it isn't added to the table or looked up. Nested copies of a package you do own still show up as advisory context (see below).
 
 ### Rules-table display: none — see the Packages table instead
 

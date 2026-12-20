@@ -96,4 +96,14 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
       '2.1.0': { daysAgo: 20 },
     },
   },
+  // Transitive only, under `@hermex/legacy-widget` in repos/version-conflict,
+  // and overdue: an `error` entry fails on it under scope 'tree' and leaves
+  // it out of the table under scope 'root', where it can't fail (#219).
+  '@hermex/widget-runtime': {
+    latest: '1.2.0',
+    releases: {
+      '1.0.0': { daysAgo: 800 },
+      '1.2.0': { daysAgo: 200 },
+    },
+  },
 };

@@ -5,7 +5,9 @@ export default {
     cacheDisabled: true,
   },
   rules: {
-    'no-outdated-packages': [{ severity: 'error', patterns: ['react'], scope: 'root' }],
+    'no-outdated-packages': [
+      { severity: 'error', patterns: ['react', '@hermex/widget-runtime'], scope: 'root' },
+    ],
   },
   output: {
     components: false,

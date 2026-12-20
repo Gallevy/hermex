@@ -16,6 +16,6 @@ rules: {
 }
 ```
 
-Avoid `patterns: ['**']` at `error` as a stand-in for the old default. An `error` entry also pulls every matching transitive package into `packages[]` and looks each one up, and under the default `scope: 'root'` none of them can fail `comply`: on a 100-package app that is about 900 lookups and a 1 MB JSON report for the same verdict (#219). Use `['**']`, not `['*']`, when you do want a catch-all: these are micromatch globs and a single `*` stops at the `/` in a scoped name.
+To make every package you own mandatory, as the 2.x default did, use `patterns: ['**']` (#219). Use `['**']`, not `['*']`: these are micromatch globs and a single `*` stops at the `/` in a scoped name.
 
 `isReleaseAgeTarget` is removed from the public API; the target set is now every entry in `packages[]` with a non-null `version`.

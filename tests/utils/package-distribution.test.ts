@@ -511,12 +511,60 @@ describe('calculatePackageDistribution', () => {
 });
 
 describe('calculatePackageDistribution — lockfile-only release-age rule matches', () => {
+  // A transitive package can only fail comply under scope 'tree', so only
+  // a governing error entry with that scope pulls it in (#219).
+  it('leaves transitive packages out under scope root, even for an error catch-all', () => {
+    const config = createConfig({
+      rules: {
+        'no-outdated-packages': [{ severity: 'error', patterns: ['**'] }],
+      },
+    });
+
+    const distribution = buildDistribution(
+      new Map(),
+      { '@acme-ui/pulse-styles': '2.1.0', lodash: '4.17.21' },
+      config,
+    );
+
+    expect(distribution).toEqual([]);
+  });
+
+  it('pulls in a transitive package only when its governing entry is error with scope tree', () => {
+    const config = createConfig({
+      rules: {
+        'no-outdated-packages': [
+          { severity: 'error', patterns: ['**'], scope: 'tree' },
+          { severity: 'warn', patterns: ['lodash'], scope: 'tree' },
+          { severity: 'error', patterns: ['left-pad'], scope: 'root' },
+        ],
+      },
+    });
+
+    const distribution = buildDistribution(
+      new Map(),
+      {
+        '@acme-ui/pulse-styles': '2.1.0',
+        lodash: '4.17.21',
+        'left-pad': '1.3.0',
+      },
+      config,
+    );
+
+    expect(distribution.map((p) => p.packageName)).toEqual([
+      '@acme-ui/pulse-styles',
+    ]);
+  });
+
   it('surfaces a lockfile package with zero usage when it matches an authored release-age rule', () => {
     const componentUsageMap = new Map<string, ComponentUsage>();
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
@@ -546,7 +594,9 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const componentUsageMap = new Map<string, ComponentUsage>();
     const config = createConfig({
       rules: {
-        'no-outdated-packages': [{ severity: 'error', patterns: ['eslint'] }],
+        'no-outdated-packages': [
+          { severity: 'error', patterns: ['eslint'], scope: 'tree' },
+        ],
       },
     });
 
@@ -586,7 +636,7 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['unrelated-package'] },
+          { severity: 'error', patterns: ['unrelated-package'], scope: 'tree' },
         ],
       },
     });
@@ -607,7 +657,11 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
@@ -629,7 +683,11 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
       packages: { ignore: ['@acme-ui/pulse-styles'] },
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
@@ -648,7 +706,11 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
@@ -676,7 +738,7 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/dio'] },
+          { severity: 'error', patterns: ['@acme-ui/dio'], scope: 'tree' },
         ],
       },
     });
@@ -698,7 +760,7 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/dio'] },
+          { severity: 'error', patterns: ['@acme-ui/dio'], scope: 'tree' },
         ],
       },
     });
@@ -719,7 +781,11 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
@@ -742,7 +808,11 @@ describe('calculatePackageDistribution — lockfile-only release-age rule matche
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });

@@ -243,7 +243,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'release-age-root-scope',
     proves:
-      'scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it.',
+      'scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219).',
     cwd: 'repos/version-conflict',
     args: ['comply'],
     registry: true,
@@ -252,7 +252,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'release-age-tree-scope',
     proves:
-      'scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it.',
+      'scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219).',
     cwd: 'repos/version-conflict',
     args: ['comply', '--config', 'tree.config.ts'],
     registry: true,

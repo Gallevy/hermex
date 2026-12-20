@@ -264,7 +264,11 @@ describe('aggregateReports — package distribution', () => {
     const config = createConfig({
       rules: {
         'no-outdated-packages': [
-          { severity: 'error', patterns: ['@acme-ui/pulse-styles'] },
+          {
+            severity: 'error',
+            patterns: ['@acme-ui/pulse-styles'],
+            scope: 'tree',
+          },
         ],
       },
     });
