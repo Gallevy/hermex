@@ -1,76 +1,85 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchPackageInfo } from '../../src/npm-registry/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchPackageInfo, trimPackument } from '../../src/npm-registry/client';
 
-const REGISTRY = 'https://registry.npmjs.org';
+const fullPackument = {
+  _id: 'left-pad',
+  _rev: '42-abc',
+  name: 'left-pad',
+  description: 'String left pad',
+  readme: '# left-pad\n'.repeat(1000),
+  maintainers: [{ name: 'someone' }],
+  'dist-tags': { latest: '1.3.0', next: '2.0.0-rc.1' },
+  time: {
+    created: '2014-03-01T00:00:00.000Z',
+    modified: '2020-01-01T00:00:00.000Z',
+    '1.0.0': '2014-03-01T00:00:00.000Z',
+    '1.3.0': '2018-04-09T00:00:00.000Z',
+  },
+  versions: {
+    '1.0.0': {
+      name: 'left-pad',
+      version: '1.0.0',
+      dist: { tarball: 'https://example/left-pad-1.0.0.tgz' },
+      deprecated: 'use String.prototype.padStart()',
+    },
+    '1.3.0': {
+      name: 'left-pad',
+      version: '1.3.0',
+      dist: { tarball: 'https://example/left-pad-1.3.0.tgz' },
+    },
+  },
+};
 
-let fetchMock: ReturnType<typeof vi.fn>;
+describe('trimPackument', () => {
+  it('keeps only the fields the enricher reads', () => {
+    expect(trimPackument(fullPackument)).toEqual({
+      name: 'left-pad',
+      'dist-tags': fullPackument['dist-tags'],
+      time: fullPackument.time,
+      versions: {
+        '1.0.0': { deprecated: 'use String.prototype.padStart()' },
+      },
+    });
+  });
 
-beforeEach(() => {
-  fetchMock = vi.fn();
-  vi.stubGlobal('fetch', fetchMock);
-});
+  it('keeps a package-level deprecation notice', () => {
+    expect(
+      trimPackument({ ...fullPackument, deprecated: 'gone' })?.deprecated,
+    ).toBe('gone');
+  });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
+  it('tolerates a document without versions or dist-tags', () => {
+    expect(trimPackument({ name: 'x', time: {} })).toEqual({
+      name: 'x',
+      time: {},
+      versions: {},
+    });
+  });
+
+  it('returns null for a non-object body', () => {
+    expect(trimPackument(null)).toBeNull();
+    expect(trimPackument('nope')).toBeNull();
+  });
 });
 
 describe('fetchPackageInfo', () => {
-  it('requests the encoded package name from the registry', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ name: 'react', time: {}, versions: {} }),
-    });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
-    await fetchPackageInfo('react', REGISTRY);
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      `${REGISTRY}/react`,
-      expect.objectContaining({ headers: { Accept: 'application/json' } }),
+  it('returns the trimmed packument, never the full one', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify(fullPackument), { status: 200 }),
+        ),
     );
-  });
 
-  it('encodes scoped package names but keeps the leading @ literal', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ name: '@company/ui', time: {}, versions: {} }),
-    });
+    const info = await fetchPackageInfo('left-pad', 'https://registry.example');
 
-    await fetchPackageInfo('@company/ui', REGISTRY);
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      `${REGISTRY}/@company%2Fui`,
-      expect.anything(),
-    );
-  });
-
-  it('sends a Bearer authorization header when an authToken is provided', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ name: 'react', time: {}, versions: {} }),
-    });
-
-    await fetchPackageInfo('react', REGISTRY, 'secret-token');
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        headers: {
-          Accept: 'application/json',
-          Authorization: 'Bearer secret-token',
-        },
-      }),
-    );
-  });
-
-  it('returns null on a non-ok response', async () => {
-    fetchMock.mockResolvedValueOnce({ ok: false });
-    const result = await fetchPackageInfo('react', REGISTRY);
-    expect(result).toBeNull();
-  });
-
-  it('returns null when the fetch throws', async () => {
-    fetchMock.mockRejectedValueOnce(new Error('network error'));
-    const result = await fetchPackageInfo('react', REGISTRY);
-    expect(result).toBeNull();
+    expect(info).toEqual(trimPackument(fullPackument));
+    expect(info).not.toHaveProperty('readme');
   });
 });

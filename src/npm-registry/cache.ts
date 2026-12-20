@@ -17,7 +17,11 @@ export interface CacheOptions {
   disabled?: boolean;
 }
 
+/** Bump when the shape of `data` changes, so older entries are refetched. */
+const CACHE_FORMAT = 2;
+
 interface CacheEntry {
+  format: number;
   cachedAt: number;
   registryUrl: string;
   packageName: string;
@@ -58,6 +62,7 @@ export async function readCache(
     const entry = JSON.parse(raw) as CacheEntry;
 
     if (
+      entry.format !== CACHE_FORMAT ||
       entry.registryUrl !== registryUrl ||
       entry.packageName !== packageName
     ) {
@@ -83,6 +88,7 @@ export async function writeCache(
   try {
     await mkdir(dirname(finalPath), { recursive: true });
     const entry: CacheEntry = {
+      format: CACHE_FORMAT,
       cachedAt: Date.now(),
       registryUrl,
       packageName,
