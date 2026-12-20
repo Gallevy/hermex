@@ -427,6 +427,52 @@ describe('enrichFromRegistry â€” batching', () => {
     expect(skipped).toBe(0);
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps package order when a slow lookup finishes last', async () => {
+    const packages = ['slow', 'fast-a', 'fast-b'].map((name) =>
+      createMockPackage(name, { version: '1.0.0' }),
+    );
+    mockFetch.mockImplementation(async (name: string) => {
+      if (name === 'slow') await new Promise((r) => setTimeout(r, 20));
+      return {
+        name,
+        time: { '1.0.0': daysAgo(500), '1.0.1': daysAgo(100) },
+        versions: {},
+      };
+    });
+    const { enriched } = await callEnrich(packages, BASE_CONFIG, {
+      cacheDisabled: false,
+      concurrency: 2,
+    });
+    expect(enriched.map((p) => p.packageName)).toEqual([
+      'slow',
+      'fast-a',
+      'fast-b',
+    ]);
+    expect(enriched.every((p) => p.releases)).toBe(true);
+    mockFetch.mockReset();
+  });
+
+  it('never has more lookups in flight than releaseAge.concurrency', async () => {
+    const packages = Array.from({ length: 10 }, (_, i) =>
+      createMockPackage(`pkg-${i}`, { version: '1.0.0' }),
+    );
+    let inFlight = 0;
+    let peak = 0;
+    mockFetch.mockImplementation(async () => {
+      peak = Math.max(peak, ++inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight--;
+      return { name: 'pkg', time: { '1.0.0': daysAgo(10) }, versions: {} };
+    });
+    await callEnrich(packages, BASE_CONFIG, {
+      cacheDisabled: false,
+      concurrency: 3,
+    });
+    expect(peak).toBe(3);
+    expect(mockFetch).toHaveBeenCalledTimes(10);
+    mockFetch.mockReset();
+  });
 });
 
 describe('enrichFromRegistry â€” latest version reporting (#14)', () => {

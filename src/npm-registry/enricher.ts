@@ -3,6 +3,7 @@ import type { PackageDistribution } from '../utils/aggregator';
 import type { PackageReleases, ReleaseInfo, ResolvedCopy } from './types';
 import { getPackageInfo, type CacheOptions } from './cache';
 import { classifyBump } from './semver-bump';
+import { mapPool } from '../utils/pool';
 
 /** Where lookups go when `releaseAge.registry` is not set. */
 export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org';
@@ -20,7 +21,8 @@ export function resolveRegistryUrl(connection: ReleaseAgeConnection): string {
   );
 }
 
-const CONCURRENCY = 8;
+/** Requests in flight when `releaseAge.concurrency` is not set. */
+export const DEFAULT_REGISTRY_CONCURRENCY = 16;
 
 function daysSince(dateStr: string): number {
   const ms = Date.now() - new Date(dateStr).getTime();
@@ -113,6 +115,8 @@ export interface ReleaseAgeConnection {
   authToken?: string;
   cacheTtlMs?: number;
   cacheDisabled: boolean;
+  /** Registry requests in flight at once; {@link DEFAULT_REGISTRY_CONCURRENCY} when unset. */
+  concurrency?: number;
 }
 
 /** One package's lookup. `found` is whether the fetch succeeded, which is
@@ -150,56 +154,57 @@ export async function enrichFromRegistry(
       connection.cacheDisabled === true,
   };
 
-  // Process in batches of CONCURRENCY
-  for (let i = 0; i < targets.length; i += CONCURRENCY) {
-    const batch = targets.slice(i, i + CONCURRENCY);
-    const results: RegistryResult[] = await Promise.all(
-      batch.map(async (pkg): Promise<RegistryResult> => {
-        const info = await getPackageInfo(
-          pkg.packageName,
-          registryUrl,
-          authToken,
-          cacheOptions,
-        );
-        if (!info || !info.time) {
-          skipped++;
-          return { pkg, found: false };
-        }
-
-        const deprecated =
-          info.versions?.[pkg.version!]?.deprecated ?? info.deprecated;
-
-        return {
-          pkg,
-          found: true,
-          deprecated: typeof deprecated === 'string' ? deprecated : undefined,
-          releases: computePackageReleases(
-            pkg.version!,
-            pkg.allVersions,
-            pkg.rootVersion,
-            info.time,
-            info['dist-tags'],
-          ),
-        };
-      }),
-    );
-
-    // A package the registry answered for records both facts, even if no
-    // rule judges either (#107).
-    for (const result of results) {
-      if (!result.found) continue;
-      const idx = enriched.findIndex(
-        (p) => p.packageName === result.pkg.packageName,
+  const results = await mapPool(
+    targets,
+    connection.concurrency ?? DEFAULT_REGISTRY_CONCURRENCY,
+    async (pkg): Promise<RegistryResult> => {
+      const info = await getPackageInfo(
+        pkg.packageName,
+        registryUrl,
+        authToken,
+        cacheOptions,
       );
-      if (idx === -1) continue;
-      enriched[idx] = {
-        ...enriched[idx],
-        ...(result.deprecated !== undefined
-          ? { deprecated: result.deprecated }
-          : {}),
-        ...(result.releases ? { releases: result.releases } : {}),
+      if (!info || !info.time) {
+        skipped++;
+        return { pkg, found: false };
+      }
+
+      const deprecated =
+        info.versions?.[pkg.version!]?.deprecated ?? info.deprecated;
+
+      return {
+        pkg,
+        found: true,
+        deprecated: typeof deprecated === 'string' ? deprecated : undefined,
+        releases: computePackageReleases(
+          pkg.version!,
+          pkg.allVersions,
+          pkg.rootVersion,
+          info.time,
+          info['dist-tags'],
+        ),
       };
-    }
+    },
+  );
+
+  const indexByName = new Map<string, number>();
+  packages.forEach((p, i) => {
+    if (!indexByName.has(p.packageName)) indexByName.set(p.packageName, i);
+  });
+
+  // A package the registry answered for records both facts, even if no
+  // rule judges either (#107).
+  for (const result of results) {
+    if (!result.found) continue;
+    const idx = indexByName.get(result.pkg.packageName);
+    if (idx === undefined) continue;
+    enriched[idx] = {
+      ...enriched[idx],
+      ...(result.deprecated !== undefined
+        ? { deprecated: result.deprecated }
+        : {}),
+      ...(result.releases ? { releases: result.releases } : {}),
+    };
   }
 
   return { enriched, skipped };

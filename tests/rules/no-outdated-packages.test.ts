@@ -45,8 +45,14 @@ describe('releaseAgeConnection', () => {
         authToken: 'tok',
         cacheTtlMs: 1000,
         cacheDisabled: true,
+        concurrency: 16,
       }),
-    ).toEqual({ authToken: 'tok', cacheTtlMs: 1000, cacheDisabled: true });
+    ).toEqual({
+      authToken: 'tok',
+      cacheTtlMs: 1000,
+      cacheDisabled: true,
+      concurrency: 16,
+    });
   });
 
   it('leaves the optional fields undefined when the block omits them', () => {
