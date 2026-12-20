@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types-json`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/cases/comply-all-rule-types-json.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types-json`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/cases/comply-all-rule-types-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -177,34 +177,19 @@ _unchanged_
           {
             "version": "18.3.1",
             "isRoot": true,
-            "newer": [
-              {
-                "version": "19.0.0",
-                "releasedDaysAgo": 400,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.1",
-                "releasedDaysAgo": 50,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.2",
-                "releasedDaysAgo": 40,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.3",
-                "releasedDaysAgo": 15,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.1.0",
-                "releasedDaysAgo": 10,
-                "semverBump": "major",
-                "isLatest": true
+            "tiers": {
+              "major": {
+                "count": 5,
+                "oldest": {
+                  "version": "19.0.0",
+                  "releasedDaysAgo": 400
+                },
+                "newest": {
+                  "version": "19.1.0",
+                  "releasedDaysAgo": 10
+                }
               }
-            ]
+            }
           }
         ],
         "latestVersion": "19.1.0",
@@ -232,14 +217,19 @@ _unchanged_
           {
             "version": "2.29.4",
             "isRoot": true,
-            "newer": [
-              {
-                "version": "2.30.1",
-                "releasedDaysAgo": 500,
-                "semverBump": "minor",
-                "isLatest": true
+            "tiers": {
+              "minor": {
+                "count": 1,
+                "oldest": {
+                  "version": "2.30.1",
+                  "releasedDaysAgo": 500
+                },
+                "newest": {
+                  "version": "2.30.1",
+                  "releasedDaysAgo": 500
+                }
               }
-            ]
+            }
           }
         ],
         "latestVersion": "2.30.1",
@@ -319,6 +309,12 @@ _unchanged_
       "measuredVersion": "18.3.1",
       "overdueTier": "major",
       "daysOverdue": 340,
+      "target": {
+        "version": "19.0.2",
+        "semverBump": "major",
+        "releasedDaysAgo": 40
+      },
+      "targetClearsBreach": true,
       "scope": "root"
     },
     {
@@ -361,6 +357,12 @@ _unchanged_
       "measuredVersion": "2.29.4",
       "overdueTier": "minor",
       "daysOverdue": 455,
+      "target": {
+        "version": "2.30.1",
+        "semverBump": "minor",
+        "releasedDaysAgo": 500
+      },
+      "targetClearsBreach": false,
       "scope": "root"
     },
     {

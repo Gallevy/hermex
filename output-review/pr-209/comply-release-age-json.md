@@ -10,11 +10,11 @@ title: "comply-release-age-json — Output Review"
 
 _unchanged_
 
-**Asserts** — The machine-readable shape of hermex's most consequential rule, against the same recorded registry as comply-release-age — which until #189 no case pinned at all, since the only JSON case that reached this rule (comply-all-rule-types-json) covers a single package on a single path. Here the whole surface is visible at once: `packages[].releases` as policy-free facts (every resolved copy, what was published after each, `latest`) and `ruleViolations[]` as the verdict (`overdueTier`, `daysOverdue`, `measuredVersion`, `scope`). Between them these packages cover an overdue package with no in-window target (#26), one with a real cross-tier target (#57), one merely coming due, one at an 'off' entry that carries full facts and no violation, and a version conflict whose nested copy is overdue but out of scope. The split is the thing to read: identical `releases` would be produced under any thresholds, and every threshold-derived answer sits on the violation instead.
+**Asserts** — The machine-readable shape of hermex's most consequential rule, against the same recorded registry as comply-release-age — which until #189 no case pinned at all, since the only JSON case that reached this rule (comply-all-rule-types-json) covers a single package on a single path. Here the whole surface is visible at once: `packages[].releases` as policy-free facts (every resolved copy, what was published after each summarized per bump tier since #216, `latest`) and `ruleViolations[]` as the verdict (`overdueTier`, `daysOverdue`, `measuredVersion`, `target`, `targetClearsBreach`, `scope`). Between them these packages cover an overdue package with no in-window target (#26), one with a real cross-tier target (#57), one merely coming due, one at an 'off' entry that carries full facts and no violation, and a version conflict whose nested copy is overdue but out of scope. The split is the thing to read: identical `releases` would be produced under any thresholds, and every threshold-derived answer sits on the violation instead.
 
 **Ran** `hermex comply --format json --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/cases/comply-release-age-json.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/cases/comply-release-age-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/cc84d5e1b96a2e5f0e6e96c27c6507ec9408feeb/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a2a548217a4df3e50ae0d089032ea7f573d7255b/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -188,34 +188,19 @@ _unchanged_
           {
             "version": "18.3.1",
             "isRoot": true,
-            "newer": [
-              {
-                "version": "19.0.0",
-                "releasedDaysAgo": 400,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.1",
-                "releasedDaysAgo": 50,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.2",
-                "releasedDaysAgo": 40,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.0.3",
-                "releasedDaysAgo": 15,
-                "semverBump": "major"
-              },
-              {
-                "version": "19.1.0",
-                "releasedDaysAgo": 10,
-                "semverBump": "major",
-                "isLatest": true
+            "tiers": {
+              "major": {
+                "count": 5,
+                "oldest": {
+                  "version": "19.0.0",
+                  "releasedDaysAgo": 400
+                },
+                "newest": {
+                  "version": "19.1.0",
+                  "releasedDaysAgo": 10
+                }
               }
-            ]
+            }
           }
         ],
         "latestVersion": "19.1.0",
@@ -240,14 +225,19 @@ _unchanged_
           {
             "version": "18.3.1",
             "isRoot": true,
-            "newer": [
-              {
-                "version": "18.3.2",
-                "releasedDaysAgo": 10,
-                "semverBump": "patch",
-                "isLatest": true
+            "tiers": {
+              "patch": {
+                "count": 1,
+                "oldest": {
+                  "version": "18.3.2",
+                  "releasedDaysAgo": 10
+                },
+                "newest": {
+                  "version": "18.3.2",
+                  "releasedDaysAgo": 10
+                }
               }
-            ]
+            }
           }
         ],
         "latestVersion": "18.3.2",
@@ -321,14 +311,19 @@ _unchanged_
           {
             "version": "2.29.4",
             "isRoot": true,
-            "newer": [
-              {
-                "version": "2.30.1",
-                "releasedDaysAgo": 500,
-                "semverBump": "minor",
-                "isLatest": true
+            "tiers": {
+              "minor": {
+                "count": 1,
+                "oldest": {
+                  "version": "2.30.1",
+                  "releasedDaysAgo": 500
+                },
+                "newest": {
+                  "version": "2.30.1",
+                  "releasedDaysAgo": 500
+                }
               }
-            ]
+            }
           }
         ],
         "latestVersion": "2.30.1",
@@ -543,7 +538,12 @@ _unchanged_
     {
       "name": "Modal",
       "source": "@design-system/foundation",
-… 228 more line(s) — re-run locally for the full text.
+      "count": 1,
+      "files": [
+        "patterns/07-comprehensive-usage.tsx"
+      ]
+    },
+… 235 more line(s) — re-run locally for the full text.
 ```
 
 </details>
