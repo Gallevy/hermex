@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import { normalizeProgram } from '../../src/oxc-parser/normalize';
 import { parseCode } from '../../src/oxc-parser';
+import { parseSync } from 'oxc-parser';
 
 /**
  * `normalize` reads an oxc AST through untyped index access, so each node it
@@ -75,5 +76,34 @@ describe('normalize - class methods', () => {
     );
 
     expect(report.components).toContain('Button');
+  });
+});
+
+describe('normalize - cost is linear in nesting depth', () => {
+  // Counts every node `normalize` reads, so the bound is exact, not timed.
+  const countNodeReads = (code: string) => {
+    let reads = 0;
+    const track = (value: unknown): unknown => {
+      if (typeof value !== 'object' || value === null) return value;
+      return new Proxy(value, {
+        get(target, key) {
+          if (key === 'type') reads++;
+          return track(Reflect.get(target, key));
+        },
+      });
+    };
+    normalizeProgram(track(parseSync('nested.tsx', code).program), code);
+    return reads;
+  };
+
+  // Calls, arrays and objects each replace a child field after `generic`.
+  const nest = (depth: number) =>
+    'x = ' + 'f([{ a: '.repeat(depth) + '1' + ' }])'.repeat(depth) + ';';
+
+  test('doubling the nesting depth roughly doubles the nodes read', () => {
+    const shallow = countNodeReads(nest(3));
+    const deep = countNodeReads(nest(6));
+
+    expect(deep / shallow).toBeLessThan(2.5);
   });
 });

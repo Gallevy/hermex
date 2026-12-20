@@ -113,14 +113,23 @@ function normalizeValue(value: unknown, pos: PositionMapper): unknown {
 /**
  * Copies every key across in its original position, applying the type/key
  * renames and swapping oxc's `start`/`end` offsets for an SWC-style `span`.
+ *
+ * `replaced` names the field the caller normalizes itself: its key is kept
+ * in place so visit order is unchanged, but its subtree is not walked here.
+ * Walking it twice doubles the work at every nesting level.
  */
-function generic(node: AnyNode, pos: PositionMapper): AnyNode {
+function generic(
+  node: AnyNode,
+  pos: PositionMapper,
+  replaced?: string,
+): AnyNode {
   const keyRenames = KEY_RENAMES[node.type];
   const out = { type: TYPE_RENAMES[node.type] ?? node.type } as AnyNode;
 
   for (const [key, value] of Object.entries(node)) {
     if (key === 'type' || key === 'start' || key === 'end') continue;
-    out[keyRenames?.[key] ?? key] = normalizeValue(value, pos);
+    out[keyRenames?.[key] ?? key] =
+      key === replaced ? undefined : normalizeValue(value, pos);
   }
 
   out['span'] = spanOf(node, pos);
@@ -248,7 +257,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
 
     case 'CallExpression':
     case 'NewExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'arguments');
       const args = node['arguments'];
       out['arguments'] = Array.isArray(args)
         ? args.filter(isNode).map((arg) => toExprOrSpread(arg, pos))
@@ -257,7 +266,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ArrayExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'elements');
       const elements = node['elements'];
       out['elements'] = Array.isArray(elements)
         ? elements.map((el) =>
@@ -268,7 +277,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ObjectExpression': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'properties');
       const properties = node['properties'];
       out['properties'] = Array.isArray(properties)
         ? properties.map((prop) => normalizeObjectProperty(prop, pos))
@@ -277,7 +286,7 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
     }
 
     case 'ObjectPattern': {
-      const out = generic(node, pos);
+      const out = generic(node, pos, 'properties');
       const properties = node['properties'];
       out['properties'] = Array.isArray(properties)
         ? properties.map((prop) => normalizePatternProperty(prop, pos))

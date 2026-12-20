@@ -1,4 +1,4 @@
-import { parseSync } from 'oxc-parser';
+import { parseSync, rawTransferSupported } from 'oxc-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { UsageReport } from '../swc-parser/types';
@@ -26,11 +26,16 @@ function oxcLangForFile(filePath: string): OxcLang {
   return 'jsx';
 }
 
+// Raw transfer reads the AST straight out of Rust's memory instead of
+// round-tripping it through JSON. Some platforms lack it; JSON is the fallback.
+const rawTransfer = rawTransferSupported();
+
 export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
   const state = createState();
   const result = parseSync(filePath, code, {
     lang: oxcLangForFile(filePath),
     sourceType: 'module',
+    rawTransfer,
   });
 
   // oxc reports syntax errors instead of throwing. The pipeline distinguishes
