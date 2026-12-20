@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/overrides.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/overrides.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/configs/overrides.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/README.md)) · **Case** [`comply-overrides`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases/comply-overrides.md))
+**Config** [`fixtures/configs/overrides.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/configs/overrides.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/README.md)) · **Case** [`comply-overrides`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases/comply-overrides.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-overrides`</sub>
 
 ## Config
 
-[`fixtures/configs/overrides.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/configs/overrides.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/overrides.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/configs/overrides.config.ts) — resolved, as the loader sees it
 
 ```json
 {

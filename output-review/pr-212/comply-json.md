@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --format json` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/README.md)) · **Case** [`comply-json`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases/comply-json.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/README.md)) · **Case** [`comply-json`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases/comply-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-json`</sub>
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {

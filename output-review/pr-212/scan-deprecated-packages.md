@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/deprecated-packages.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/README.md)) · **Case** [`scan-deprecated-packages`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/cases/scan-deprecated-packages.md))
+**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/README.md)) · **Case** [`scan-deprecated-packages`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/cases/scan-deprecated-packages.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/790031b129268a85ed82e482a2c10854ce998879/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/7943e4c5c4a25ea0da22e284aca12d7d45dba47f/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
 
 ```json
 {
