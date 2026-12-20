@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases/comply-release-age-json.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases/comply-release-age-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -559,15 +559,12 @@ hermex v<version>
 
 ⚠ 1 file(s) failed to parse:
   broken/unparseable.tsx
-      x Expression expected
-   ,----
+      x Unexpected token
+   ,-[broken/unparseable.tsx:1:25]
  1 | export const Broken = ( : : :;
    :                         ^
    `----
 
-
-Caused by:
-    Syntax Error
 
 ✔ Release age fetched (3 packages skipped — registry unreachable or not found)
 ```

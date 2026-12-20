@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --summary-file $OUT/summary.md --summary-title Design System Compliance` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/README.md)) · **Case** [`comply-summary-title`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases/comply-summary-title.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/README.md)) · **Case** [`comply-summary-title`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases/comply-summary-title.md))
 
 **Writes** `summary.md` into `$OUT` — captured and diffed the same as stdout
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -139,15 +139,12 @@ hermex v<version>
 
 ⚠ 1 file(s) failed to parse:
   broken/unparseable.tsx
-      x Expression expected
-   ,----
+      x Unexpected token
+   ,-[broken/unparseable.tsx:1:25]
  1 | export const Broken = ( : : :;
    :                         ^
    `----
 
-
-Caused by:
-    Syntax Error
 
 
 🔍 Rules

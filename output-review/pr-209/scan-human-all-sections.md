@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/all-sections.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/configs/all-sections.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/README.md)) · **Case** [`scan-human-all-sections`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases/scan-human-all-sections.md))
+**Config** [`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/all-sections.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/README.md)) · **Case** [`scan-human-all-sections`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/cases/scan-human-all-sections.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-human-all-sections`</sub>
 
 ## Config
 
-[`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/configs/all-sections.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/a7812399bf823b2d1d784b6da05297d446cfc93e/fixtures/configs/all-sections.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -142,15 +142,12 @@ hermex v<version>
 
 ⚠ 1 file(s) failed to parse:
   broken/unparseable.tsx
-      x Expression expected
-   ,----
+      x Unexpected token
+   ,-[broken/unparseable.tsx:1:25]
  1 | export const Broken = ( : : :;
    :                         ^
    `----
 
-
-Caused by:
-    Syntax Error
 
 
 📦 Packages
