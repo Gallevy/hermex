@@ -205,6 +205,7 @@ interface Install {
   packageCount: number;
   /** Top-level `node_modules` entries by size, largest first. */
   topPackages: Array<{ name: string; bytes: number }>;
+  /** Kept in results.json only: too noisy to compare (network, pnpm's own caches). */
   installSeconds: number;
   startupMs: number;
 }
@@ -253,8 +254,7 @@ async function install(spec: string, work: string): Promise<Install> {
       // Private store and metadata cache, so every install is cold.
       '--store-dir',
       join(dir, '.store'),
-      '--config.cache-dir',
-      join(dir, '.cache'),
+      `--config.cache-dir=${join(dir, '.cache')}`,
       '--ignore-scripts',
     ],
     dir,
@@ -577,7 +577,6 @@ function renderReport(
         ['hermex unpacked', ...installs.map((i) => kb(i.unpackedBytes))],
         ['node_modules', ...installs.map((i) => mb(i.nodeModulesBytes))],
         ['Packages', ...installs.map((i) => String(i.packageCount))],
-        ['Install time', ...installs.map((i) => secs(i.installSeconds))],
         [
           'Startup (--version)',
           ...installs.map((i) => `${Math.round(i.startupMs)} ms`),
