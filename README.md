@@ -105,6 +105,21 @@ details and a full CI usage example.
 > `HERMEX_REGISTRY_AUTH_TOKEN` environment variable. The config field takes
 > precedence if both are set.
 
+### Custom npm registry
+
+Release age and deprecation lookups query `https://registry.npmjs.org` by
+default. To use an npm-compatible mirror or proxy (Artifactory, Verdaccio,
+Nexus), set `releaseAge.registry`. hermex does not read `NPM_CONFIG_REGISTRY`
+on its own; since the config is TypeScript, pass it through yourself:
+
+```ts
+export default defineConfig({
+  releaseAge: {
+    registry: process.env.NPM_CONFIG_REGISTRY ?? 'https://registry.npmjs.org',
+  },
+});
+```
+
 ## Example Output
 
 Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):

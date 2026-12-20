@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import semver from 'semver';
 import micromatch from 'micromatch';
 import {
@@ -1206,5 +1206,58 @@ describe('enrichFromRegistry â€” scope (#57)', () => {
     const entry = first()!;
     expect(enriched[0].releases?.resolved).toHaveLength(1);
     expect(entry.advisoryBreaches).toEqual([]);
+  });
+});
+
+describe('enrichFromRegistry — registry URL (#205)', () => {
+  const pkg = () => createMockPackage('@acme/private', { version: '1.0.0' });
+
+  beforeEach(() => {
+    // The output-review harness sets this; a stray value from the shell
+    // must not decide what these cases see.
+    vi.stubEnv('HERMEX_FIXTURE_REGISTRY', undefined);
+    vi.stubEnv('HERMEX_REGISTRY_AUTH_TOKEN', undefined);
+    mockFetch.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('queries npmjs when releaseAge.registry is not set', async () => {
+    await enrichFromRegistry([pkg()], { cacheDisabled: false });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '@acme/private',
+      'https://registry.npmjs.org',
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  it('queries the configured registry instead of npmjs', async () => {
+    await enrichFromRegistry([pkg()], {
+      registry: 'https://artifactory.example/api/npm/npm',
+      cacheDisabled: false,
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '@acme/private',
+      'https://artifactory.example/api/npm/npm',
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  it('lets the internal fixture registry override win over config', async () => {
+    vi.stubEnv('HERMEX_FIXTURE_REGISTRY', 'http://127.0.0.1:4873');
+    await enrichFromRegistry([pkg()], {
+      registry: 'https://artifactory.example/api/npm/npm',
+      cacheDisabled: false,
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '@acme/private',
+      'http://127.0.0.1:4873',
+      undefined,
+      expect.anything(),
+    );
   });
 });
