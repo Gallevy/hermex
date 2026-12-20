@@ -647,7 +647,8 @@ Omitting `values` means "forbidden if present at all, regardless of value."
 export default defineConfig({
   releaseAge: {
     // Pure connection/infra settings — no policy here. Optional entirely;
-    // omit it if you don't need authToken/cache tuning.
+    // omit it if you don't need registry/authToken/cache tuning.
+    // registry: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
     // authToken: process.env.NPM_TOKEN,  // for private registries
     // cacheTtlMs: 1000 * 60 * 60,
   },

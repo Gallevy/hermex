@@ -28,6 +28,7 @@ export function releaseAgeConnection(
   config: ReleaseAgeConfig,
 ): ReleaseAgeConnection {
   return {
+    registry: config.registry,
     authToken: config.authToken,
     cacheTtlMs: config.cacheTtlMs,
     cacheDisabled: config.cacheDisabled,
