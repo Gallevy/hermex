@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/release-age-latest-patch.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age-latest-patch.config.ts`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/configs/release-age-latest-patch.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/README.md)) · **Case** [`comply-release-age-latest-patch`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/cases/comply-release-age-latest-patch.md))
+**Config** [`fixtures/configs/release-age-latest-patch.config.ts`](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures/configs/release-age-latest-patch.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures/README.md)) · **Case** [`comply-release-age-latest-patch`](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures/cases/comply-release-age-latest-patch.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age-latest-patch.config.ts`](https://github.com/Gallevy/hermex/blob/10ad4767fcc5c7a106e8a3593f17e3e95a2ac224/fixtures/configs/release-age-latest-patch.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age-latest-patch.config.ts`](https://github.com/Gallevy/hermex/blob/ad29297e4f115cd4b5b4e78daa0f276ebbe62f25/fixtures/configs/release-age-latest-patch.config.ts) — resolved, as the loader sees it
 
 ```json
 {
