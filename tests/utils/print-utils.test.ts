@@ -1703,8 +1703,6 @@ describe('printVersus', () => {
           entries: [
             {
               packageName: 'react',
-              patterns: ['react'],
-              matchedPackages: ['react'],
               count: 3,
               renderCount: 9,
               percentage: 100,
@@ -1712,8 +1710,6 @@ describe('printVersus', () => {
             },
             {
               packageName: 'vue',
-              patterns: ['vue'],
-              matchedPackages: ['vue'],
               count: 0,
               renderCount: 0,
               percentage: 0,
@@ -1742,8 +1738,6 @@ describe('printVersus', () => {
           entries: [
             {
               packageName: 'react',
-              patterns: ['react'],
-              matchedPackages: ['react'],
               count: 3,
               renderCount: 9,
               percentage: 100,
@@ -1751,8 +1745,6 @@ describe('printVersus', () => {
             },
             {
               packageName: 'vue',
-              patterns: ['vue'],
-              matchedPackages: ['vue'],
               count: 0,
               renderCount: 0,
               percentage: 0,
@@ -1781,8 +1773,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'moment',
-                patterns: ['moment'],
-                matchedPackages: ['moment'],
                 count: 3,
                 renderCount: 0,
                 percentage: 75,
@@ -1790,8 +1780,6 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'date-fns',
-                patterns: ['date-fns'],
-                matchedPackages: ['date-fns'],
                 count: 1,
                 renderCount: 0,
                 percentage: 25,
@@ -1824,8 +1812,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: '@acme/ui',
-                patterns: ['@acme/ui'],
-                matchedPackages: ['@acme/ui'],
                 count: 8,
                 renderCount: 33,
                 percentage: 80,
@@ -1833,8 +1819,6 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'lodash',
-                patterns: ['lodash'],
-                matchedPackages: ['lodash'],
                 count: 2,
                 renderCount: 0,
                 percentage: 20,
@@ -1866,8 +1850,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: '@acme/ui',
-                patterns: ['@acme/ui'],
-                matchedPackages: ['@acme/ui'],
                 count: 1,
                 renderCount: 1,
                 percentage: 100,
@@ -1895,8 +1877,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'react',
-                patterns: ['react'],
-                matchedPackages: ['react'],
                 count: 0,
                 renderCount: 0,
                 percentage: 0,
@@ -1904,8 +1884,6 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'vue',
-                patterns: ['vue'],
-                matchedPackages: ['vue'],
                 count: 0,
                 renderCount: 0,
                 percentage: 0,
@@ -1939,8 +1917,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'raect',
-                patterns: ['raect'],
-                matchedPackages: [],
                 count: 0,
                 renderCount: 0,
                 percentage: 0,
@@ -1948,8 +1924,6 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'voo',
-                patterns: ['voo'],
-                matchedPackages: [],
                 count: 0,
                 renderCount: 0,
                 percentage: 0,
@@ -1979,8 +1953,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'moment',
-                patterns: ['moment'],
-                matchedPackages: ['moment'],
                 count: 4,
                 renderCount: 0,
                 percentage: 100,
@@ -1988,8 +1960,6 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'dat-fns',
-                patterns: ['dat-fns'],
-                matchedPackages: [],
                 count: 0,
                 renderCount: 0,
                 percentage: 0,
@@ -2009,8 +1979,9 @@ describe('printVersus', () => {
     expect(output).not.toContain('None of these packages');
   });
 
-  // #206: `@acme/*` at 60% says nothing about which packages it caught.
-  it('lists the packages a glob side matched, and not for a side whose label already names them', () => {
+  // #206: the side's total says how far the migration has got; the
+  // breakdown says which of the old packages are holding it back.
+  it('prints a row per package under a pooled side, and none under a plain one', () => {
     printVersus(
       makeAggregated({
         versusResults: [
@@ -2020,31 +1991,20 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: '@acme/*',
-                patterns: ['@acme/*'],
-                matchedPackages: ['@acme/core', '@acme/ui'],
+                members: [
+                  { packageName: '@acme/ui', count: 3, renderCount: 7 },
+                  { packageName: '@acme/core', count: 1, renderCount: 0 },
+                ],
                 count: 3,
-                renderCount: 0,
+                renderCount: 7,
                 percentage: 75,
                 present: true,
               },
               {
                 packageName: '@new/ds',
-                patterns: ['@new/ds'],
-                matchedPackages: ['@new/ds'],
                 count: 1,
                 renderCount: 0,
                 percentage: 25,
-                present: true,
-              },
-              {
-                // An array of exact names, all found: the label already
-                // says everything the list would.
-                packageName: '@old/a, @old/b',
-                patterns: ['@old/a', '@old/b'],
-                matchedPackages: ['@old/a', '@old/b'],
-                count: 0,
-                renderCount: 0,
-                percentage: 0,
                 present: true,
               },
             ],
@@ -2053,11 +2013,14 @@ describe('printVersus', () => {
         ],
       }),
     );
-    const lines = consoleSpy.mock.calls.map((call) => call.join(' '));
-    expect(lines.filter((l) => l.includes('↳'))).toHaveLength(1);
-    expect(lines.find((l) => l.includes('↳'))).toContain(
-      '@acme/core, @acme/ui',
-    );
+    const rows = consoleSpy.mock.calls
+      .map((call) => call.join(' '))
+      .filter((l) => l.includes('↳'));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain('@acme/ui');
+    expect(rows[0]).toContain('(3 files, 7 renders)');
+    expect(rows[1]).toContain('@acme/core');
+    expect(rows[1]).toContain('(1 file)');
   });
 
   it('prints the header with a single space after the emoji, matching every other section header', () => {
@@ -2070,8 +2033,6 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'react',
-                patterns: ['react'],
-                matchedPackages: ['react'],
                 count: 1,
                 renderCount: 2,
                 percentage: 100,

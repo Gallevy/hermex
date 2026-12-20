@@ -18,8 +18,10 @@ names or as a glob, and the two forms agree:
 **once** for the pooled side: summing the per-package counts would report
 3 files and tilt the split toward the old family.
 
-A glob or negation side lists the packages it actually matched under its
-bar, so a reader can see what `@acme/*` caught.
+Every pooled side prints one row per matched package under its bar (and
+`members[]` in JSON), so the split inside the old family is visible too:
+`@acme/ui` 2 files, `@acme/core` 1, `@acme/icons` 1 — 4 between them
+against the side's 2, because the two legacy files each import two members.
 
 ## Cases that use it
 

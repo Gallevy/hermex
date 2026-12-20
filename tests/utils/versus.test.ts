@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateVersusResults } from '../../src/utils/versus';
 import type { VersusConfig } from '../../src/config/types';
+import type { VersusEntry } from '../../src/utils/versus';
 import { createMockInventoryEntry } from '../helpers/mock-reports';
 
 describe('calculateVersusResults', () => {
@@ -232,6 +233,9 @@ describe('calculateVersusResults', () => {
 
   // #206: a migration away from a family of packages, not one package.
   describe('a side that pools several packages', () => {
+    const memberNames = (entry: VersusEntry) =>
+      (entry.members ?? []).map((m) => m.packageName);
+
     const family = [
       createMockInventoryEntry('@acme/ui', {
         usageCount: 10,
@@ -274,15 +278,22 @@ describe('calculateVersusResults', () => {
       const [old, next] = result.entries;
       expect(old).toMatchObject({
         packageName: '@acme/ui, @acme/core, @acme/blabla',
-        patterns: ['@acme/ui', '@acme/core', '@acme/blabla'],
-        matchedPackages: ['@acme/blabla', '@acme/core', '@acme/ui'],
         // a, b, c, d, e — not 3 + 2 + 1.
         count: 5,
         renderCount: 14,
         present: true,
       });
       expect(old.percentage).toBeCloseTo((5 / 7) * 100);
+      // The breakdown, by count: members overlap (a.tsx imports two), so
+      // they sum to 6 against the side's 5.
+      expect(old.members).toEqual([
+        { packageName: '@acme/ui', count: 3, renderCount: 10 },
+        { packageName: '@acme/core', count: 2, renderCount: 0 },
+        { packageName: '@acme/blabla', count: 1, renderCount: 4 },
+      ]);
       expect(next).toMatchObject({ packageName: '@new/ds', count: 2 });
+      // A plain side has no breakdown: it would only repeat the entry.
+      expect(next).not.toHaveProperty('members');
       expect(result.packages).toEqual([
         '@acme/ui, @acme/core, @acme/blabla',
         '@new/ds',
@@ -298,7 +309,6 @@ describe('calculateVersusResults', () => {
 
       expect(result.entries[0]).toMatchObject({
         packageName: '@acme/*',
-        matchedPackages: ['@acme/blabla', '@acme/core', '@acme/ui'],
         count: 5,
       });
     });
@@ -315,8 +325,11 @@ describe('calculateVersusResults', () => {
         files,
       );
 
+      expect(memberNames(result.entries[0])).toEqual([
+        '@acme/ui',
+        '@acme/blabla',
+      ]);
       expect(result.entries[0]).toMatchObject({
-        matchedPackages: ['@acme/blabla', '@acme/ui'],
         // a, b, c, e
         count: 4,
         renderCount: 14,
@@ -337,30 +350,32 @@ describe('calculateVersusResults', () => {
         new Map([...files, ['@acme/legacy', new Set(['z.tsx'])]]),
       );
 
-      expect(result.entries[0].matchedPackages).not.toContain('@acme/legacy');
+      expect(memberNames(result.entries[0])).not.toContain('@acme/legacy');
       expect(result.entries[0].count).toBe(5);
     });
 
     it('counts a pooled package nobody imports yet as present, adding no files', () => {
-      const unimported = createMockInventoryEntry('@acme/forms', {
-        usageCount: 0,
-        importingFileCount: 0,
-      });
+      const unimported = ['@acme/forms', '@acme/a11y'].map((name) =>
+        createMockInventoryEntry(name, {
+          usageCount: 0,
+          importingFileCount: 0,
+        }),
+      );
       const [result] = calculateVersusResults(
-        [...family, unimported],
+        [...family, ...unimported],
         [{ name: 'Design system', packages: ['@acme/*', '@new/ds'] }],
         files,
       );
 
-      expect(result.entries[0]).toMatchObject({
-        matchedPackages: [
-          '@acme/blabla',
-          '@acme/core',
-          '@acme/forms',
-          '@acme/ui',
-        ],
-        count: 5,
-      });
+      expect(memberNames(result.entries[0])).toEqual([
+        '@acme/ui',
+        '@acme/core',
+        '@acme/blabla',
+        // Tied at 0 files: by name.
+        '@acme/a11y',
+        '@acme/forms',
+      ]);
+      expect(result.entries[0].count).toBe(5);
     });
 
     it('reports a glob that matches nothing as absent', () => {
@@ -372,7 +387,7 @@ describe('calculateVersusResults', () => {
 
       expect(
         result.entries.find((e) => e.packageName === '@nope/*'),
-      ).toMatchObject({ count: 0, matchedPackages: [], present: false });
+      ).toMatchObject({ count: 0, members: [], present: false });
     });
   });
 });

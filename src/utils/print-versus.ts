@@ -21,7 +21,9 @@ const BAR_WIDTH = 30;
  * which is every function-only package, rather than printing a `0 renders`
  * that reads as a finding instead of as "not applicable".
  */
-function describeEntry(entry: VersusEntry): string {
+function describeEntry(
+  entry: Pick<VersusEntry, 'count' | 'renderCount'>,
+): string {
   const files = `${entry.count} ${entry.count === 1 ? 'file' : 'files'}`;
   if (entry.renderCount === 0) return `(${files})`;
   const renders = `${entry.renderCount} ${
@@ -31,22 +33,24 @@ function describeEntry(entry: VersusEntry): string {
 }
 
 /**
- * Whether the label alone does not say which packages a side counted: a glob,
- * a negation, or a pooled array naming a package the repo does not have
- * (#206). Those get the matched names printed under the bar, because `@acme/*`
- * reading 60% says nothing about whether it caught the four packages the
- * reader meant or a fifth they forgot about. A side whose label already lists
- * exactly what it matched — any plain name, or an array of names all found —
- * would only print itself twice, and a side that matched nothing already
- * says so on its own line.
+ * A pooled side's breakdown (#206), one gray row per package under its bar:
+ * the side's total says how far the migration has got, these say which of
+ * the old packages are holding it back.
+ *
+ * Counts only, no bars or percentages: a file importing two members counts
+ * for both rows but once for the side, so the rows need not add up to it.
  */
-function needsMatchedList(entry: VersusEntry): boolean {
-  if (entry.matchedPackages.length === 0) return false;
-  const matched = new Set(entry.matchedPackages);
-  return !(
-    entry.patterns.length === matched.size &&
-    entry.patterns.every((p) => matched.has(p))
-  );
+function printMembers(entry: VersusEntry): void {
+  const members = entry.members ?? [];
+  if (members.length === 0) return;
+  const width = Math.max(...members.map((m) => m.packageName.length));
+  for (const member of members) {
+    console.log(
+      chalk.gray(
+        `    ↳ ${member.packageName.padEnd(width)}  ${describeEntry(member)}`,
+      ),
+    );
+  }
 }
 
 function renderBar(percentage: number): string {
@@ -77,13 +81,7 @@ function printVersusResult(result: VersusResult) {
 
     console.log(`  ${name}  ${bar} ${pct} ${chalk.gray(detail)}`);
 
-    if (needsMatchedList(entry)) {
-      console.log(
-        chalk.gray(
-          `  ${' '.repeat(maxNameLen)}  ↳ ${entry.matchedPackages.join(', ')}`,
-        ),
-      );
-    }
+    printMembers(entry);
   }
 
   if (result.totalCount === 0) {

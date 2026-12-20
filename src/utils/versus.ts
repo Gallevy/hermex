@@ -6,21 +6,37 @@ function toPercentage(count: number, total: number): number {
   return total > 0 ? (count / total) * 100 : 0;
 }
 
+/**
+ * One package inside a pooled side: its own share of the side, so a reader
+ * sees `@acme/*` vs `@new/ds` *and* how the old side splits across
+ * `@acme/ui`, `@acme/core`, … (#206).
+ *
+ * No percentage on purpose. A file importing two members counts for both
+ * here but once for the side, so member counts can sum to more than the
+ * side's `count`, and a percentage would read as a split that adds to 100%
+ * when it does not.
+ */
+export interface VersusMember {
+  packageName: string;
+  /** Files importing this package — its `importingFileCount`. */
+  count: number;
+  /** This package's JSX renders — its `usageCount`. */
+  renderCount: number;
+}
+
 export interface VersusEntry {
   /**
    * The side's label. For a side configured as one exact name this is that
    * package's name, exactly as before #206. For a glob or a pooled array it
-   * is the configured patterns, joined — which packages they actually matched
-   * is in `matchedPackages`.
+   * is the configured patterns, joined.
    */
   packageName: string;
-  /** The names/globs this side was configured with, normalized to an array (#206). */
-  patterns: string[];
   /**
-   * The inventory packages this side's patterns matched, sorted. Empty when
-   * none matched, which is what `present: false` reports.
+   * Per-package breakdown of a pooled side — a glob or an array (#206) —
+   * sorted by `count`, then name. Only the packages the side matched; absent
+   * for a side that is one exact name, where it would only repeat the entry.
    */
-  matchedPackages: string[];
+  members?: VersusMember[];
   /**
    * How many scanned files import this package — `importingFileCount`, not
    * `usageCount`.
@@ -95,6 +111,27 @@ function toLabel(patterns: string[]): string {
 }
 
 /**
+ * Whether a side can stand for more than one package: an array, or a glob.
+ * A glob that happens to match one package still gets its breakdown, since
+ * its label does not say which package that was.
+ */
+function isPooled(patterns: string[]): boolean {
+  return patterns.length > 1 || micromatch.scan(patterns[0]).isGlob;
+}
+
+function toMembers(matched: PackageInventoryEntry[]): VersusMember[] {
+  return matched
+    .map((p) => ({
+      packageName: p.packageName,
+      count: p.importingFileCount,
+      renderCount: p.usageCount,
+    }))
+    .sort(
+      (a, b) => b.count - a.count || a.packageName.localeCompare(b.packageName),
+    );
+}
+
+/**
  * Distinct files importing any of `packages`. A single package reads its
  * inventory count directly — the union of one set is that set — so only a
  * pooled side needs the per-file sets.
@@ -156,13 +193,11 @@ export function calculateVersusResults(
   return versusConfigs.map((vc) => {
     const entries: VersusEntry[] = vc.packages.map((side) => {
       const patterns = toPatterns(side);
-      const matchedPackages = micromatch(knownNames, patterns).sort();
-      const matchedSet = new Set(matchedPackages);
+      const matchedSet = new Set(micromatch(knownNames, patterns));
       const matched = known.filter((p) => matchedSet.has(p.packageName));
       return {
         packageName: toLabel(patterns),
-        patterns,
-        matchedPackages,
+        ...(isPooled(patterns) ? { members: toMembers(matched) } : {}),
         count: countImportingFiles(matched, importingFilesByPackage),
         renderCount: matched.reduce((sum, p) => sum + p.usageCount, 0),
         percentage: 0,

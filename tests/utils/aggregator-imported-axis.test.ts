@@ -136,8 +136,6 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
     expect(group.entries).toEqual([
       {
         packageName: 'lodash',
-        patterns: ['lodash'],
-        matchedPackages: ['lodash'],
         count: 3,
         renderCount: 0,
         percentage: 75,
@@ -145,8 +143,6 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
       },
       {
         packageName: 'es-toolkit',
-        patterns: ['es-toolkit'],
-        matchedPackages: ['es-toolkit'],
         count: 1,
         renderCount: 0,
         percentage: 25,
@@ -185,13 +181,18 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
 
     expect(group.entries[0]).toMatchObject({
       packageName: 'lodash, es-toolkit',
-      matchedPackages: ['es-toolkit', 'lodash'],
       count: 2,
+      members: [
+        { packageName: 'es-toolkit', count: 2, renderCount: 0 },
+        { packageName: 'lodash', count: 1, renderCount: 0 },
+      ],
     });
     expect(group.entries[1]).toMatchObject({
       packageName: '@design-system/*',
-      matchedPackages: ['@design-system/foundation'],
       count: 1,
+      members: [
+        { packageName: '@design-system/foundation', count: 1, renderCount: 0 },
+      ],
     });
     expect(group.totalCount).toBe(3);
   });

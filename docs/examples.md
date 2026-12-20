@@ -144,14 +144,21 @@ export default defineConfig({
 
 A pooled side counts **distinct files** importing any of its packages — a file importing both
 `@acme/ui` and `@acme/core` counts once — and sums their renders. A glob only matches packages
-hermex found in this repo (and never one under `packages.ignore`). When a side's label does not
-already spell out what it matched, the matched packages are listed under its bar:
+hermex found in this repo (and never one under `packages.ignore`).
+
+Under a pooled side (an array or a glob), each package it matched gets its own row, so you see both
+the family against its replacement and which of the old packages is holding the migration back:
 
 ```
-  @acme/*, !@acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
-                         ↳ @acme/core, @acme/ui
-  @new/ds                ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
+  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+    ↳ @acme/ui     (2 files, 3 renders)
+    ↳ @acme/core   (1 file)
+    ↳ @acme/icons  (1 file, 1 render)
+  @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 ```
+
+The rows have no percentages on purpose: a file importing two of the family counts on both rows but
+once for the side, so the rows can add up to more than the side's total.
 
 Output shows a neutral bar split per group — no directional assumption, just the share each
 package holds.
@@ -198,8 +205,9 @@ call for opposite reactions:
 ```
 
 In `--format json`, the same split is under `versus[].entries[]` as `count`, `renderCount`,
-`percentage` and `present`, with each side's configured `patterns` and the `matchedPackages`
-they resolved to (`packageName` is the side's label). The per-package count is also on every row of `packages[]` as `importingFileCount`,
+`percentage` and `present` (`packageName` is the side's label). A pooled side also carries
+`members[]` — `packageName`, `count` and `renderCount` for each package it matched; a side that is
+one exact name has no `members`, so existing configs produce the same JSON as before. The per-package count is also on every row of `packages[]` as `importingFileCount`,
 beside `usageCount` — the first is imports, the second is JSX renders, and for a package used
 only as a function the second is always 0.
 
