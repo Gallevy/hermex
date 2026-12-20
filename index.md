@@ -74,5 +74,6 @@ What the hermex CLI actually printed, one page per case, published per pull requ
 - [Pull request #224](./output-review/pr-224/index.html)
 - [Pull request #225](./output-review/pr-225/index.html)
 - [Pull request #226](./output-review/pr-226/index.html)
+- [Pull request #227](./output-review/pr-227/index.html)
 - [Pull request #98](./output-review/pr-98/index.html)
 - [Pull request #99](./output-review/pr-99/index.html)
