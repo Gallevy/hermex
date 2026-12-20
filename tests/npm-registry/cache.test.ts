@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import type { RegistryPackageInfo } from '../../src/npm-registry/types';
@@ -83,19 +83,30 @@ describe('readCache / writeCache', () => {
       cacheDir,
     });
     const path = cachePathFor(REGISTRY, 'react', { cacheDir });
+    const entry = JSON.parse(await readFile(path, 'utf8'));
     await writeFile(
       path,
       JSON.stringify({
-        cachedAt: Date.now(),
+        ...entry,
         registryUrl: 'https://other-registry.example.com',
-        packageName: 'react',
-        data: info,
       }),
       'utf8',
     );
 
     const result = await readCache(REGISTRY, 'react', { cacheDir });
     expect(result).toBeNull();
+  });
+
+  it('ignores an entry written in an older cache format (#215)', async () => {
+    const info = makeInfo('react');
+    await writeCache(REGISTRY, 'react', info, { cacheDir });
+    const path = cachePathFor(REGISTRY, 'react', { cacheDir });
+    const { format: _format, ...legacy } = JSON.parse(
+      await readFile(path, 'utf8'),
+    );
+    await writeFile(path, JSON.stringify(legacy), 'utf8');
+
+    expect(await readCache(REGISTRY, 'react', { cacheDir })).toBeNull();
   });
 
   it('keeps registries on the same host in separate folders (#210)', async () => {
