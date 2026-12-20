@@ -10,11 +10,11 @@ title: "release-age-tree-scope — Output Review"
 
 _unchanged_
 
-**Asserts** — scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it.
+**Asserts** — scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219).
 
 **Ran** `hermex comply --config tree.config.ts` in `fixtures/repos/version-conflict` → exit 1, as asserted
 
-**Config** [`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/repos/version-conflict/tree.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-tree-scope`](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/cases/release-age-tree-scope.md))
+**Config** [`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/repos/version-conflict/tree.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-tree-scope`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/cases/release-age-tree-scope.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/208486cc4d5fbac4e7fdd6dd1ff77cd300936c05/fixtures/repos/version-conflict/tree.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/3c4145bb459acee96a5c9c42ff8430ba4a96426a/fixtures/repos/version-conflict/tree.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -34,7 +34,8 @@ _unchanged_
       {
         "severity": "error",
         "patterns": [
-          "react"
+          "react",
+          "@hermex/widget-runtime"
         ],
         "scope": "tree"
       }
@@ -55,28 +56,30 @@ _unchanged_
 ```text
 hermex v<version>
 - Parsing lockfile...
-✔ Found pnpm lockfile (supports: v5, v6, v9) - 2 packages
+✔ Found pnpm lockfile (supports: v5, v6, v9) - 3 packages
 ✔ Found 3 files
 ✔ Analysis complete! Analyzed 3/3 files
 ✔ Release age fetched
 
 📦 Packages
 
-┌───────────────────────┬───────────┬─────────────────────────────────────┐
-│ Package               │ Installed │ Minimum target                      │
-├───────────────────────┼───────────┼─────────────────────────────────────┤
-│ react                 │ 17.0.2    │ 🔴 19.0.2 (major, 640 days overdue) │
-├───────────────────────┼───────────┼─────────────────────────────────────┤
-│ @hermex/legacy-widget │ 1.0.0     │ 🟡 2.1.0 (major, 240 days overdue)  │
-└───────────────────────┴───────────┴─────────────────────────────────────┘
+┌────────────────────────┬───────────┬─────────────────────────────────────┐
+│ Package                │ Installed │ Minimum target                      │
+├────────────────────────┼───────────┼─────────────────────────────────────┤
+│ react                  │ 17.0.2    │ 🔴 19.0.2 (major, 640 days overdue) │
+├────────────────────────┼───────────┼─────────────────────────────────────┤
+│ @hermex/legacy-widget  │ 1.0.0     │ 🟡 2.1.0 (major, 240 days overdue)  │
+├────────────────────────┼───────────┼─────────────────────────────────────┤
+│ @hermex/widget-runtime │ 1.0.0     │ 🔴 1.2.0 (minor, 155 days overdue)  │
+└────────────────────────┴───────────┴─────────────────────────────────────┘
 
 Notes:
   🔵 react → 2 versions installed (bundle impact): 17.0.2, 18.3.1
 
-1 error, 1 warning
+2 errors, 1 warning
 
 🔴 Not compliant
-  1 mandatory violation found
+  2 mandatory violations found
 ```
 
 </details>
