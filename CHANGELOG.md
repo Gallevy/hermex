@@ -1,5 +1,82 @@
 # hermex
 
+## 3.0.0-beta.2
+
+### Major Changes
+
+- [#227](https://github.com/Gallevy/hermex/pull/227) [`d68e06f`](https://github.com/Gallevy/hermex/commit/d68e06ffe3ea1215ca073fa5dc72d7a9552b84a2) Thanks [@Gallevy](https://github.com/Gallevy)! - hermex now parses with [oxc-parser](https://oxc.rs/) only, and `@swc/core` and `@swc/types` are no longer dependencies. A linux-x64 install drops from about 33 MB to about 23 MB, below 2.11's ([#218](https://github.com/Gallevy/hermex/issues/218)).
+  
+  Scans are also faster. Normalizing oxc's AST walked every call argument, array element and object property twice, so its cost doubled at each nesting level; each subtree is now walked once, and oxc hands the AST over by raw transfer instead of JSON where the platform supports it. On supabase (9,264 files), `hermex scan` takes 7.8 s, against 9.8 s with swc and 31 s with `parser: 'oxc-experimental'` in 3.0.0-beta.1. The report is byte-for-byte the same as swc's.
+  
+  The `parser` config option is deprecated. Every value is ignored with a warning, and a later release will reject the key, so remove it from `hermex.config.ts`. `ParserName` is no longer exported.
+  
+  A file that fails to parse now reports oxc's error, with a code frame that names the line and column (`[src/Broken.tsx:1:25]`), instead of swc's.
+
+- [#212](https://github.com/Gallevy/hermex/pull/212) [`e0c26bd`](https://github.com/Gallevy/hermex/commit/e0c26bda60f4cb2bc1cb59d2afb48945f93aaeec) Thanks [@Gallevy](https://github.com/Gallevy)! - `--summary-file` can now be embedded under your own heading and pass/fail badge ([#197](https://github.com/Gallevy/hermex/issues/197)). `--no-summary-title` omits the `# Hermex Compliance Report` heading, and `--no-summary-verdict` omits the `🟢 Compliant` / `🔴 Not compliant` heading while keeping the `N mandatory violations found` count. With both, a compliant run writes an empty file.
+  
+  Breaking: the verdict now comes right after the title, before the Rules and Packages tables, since a reader of a PR comment can't see the exit code. An empty `--summary-title ""` is now rejected instead of writing a bare `# ` heading.
+
+### Minor Changes
+
+- [#226](https://github.com/Gallevy/hermex/pull/226) [`0854e46`](https://github.com/Gallevy/hermex/commit/0854e4622681ac23db13a9f30d00ecfff9467a30) Thanks [@Gallevy](https://github.com/Gallevy)! - An `error` entry in `no-outdated-packages` no longer pulls purely transitive packages into `packages[]` under `scope: 'root'`, the default. Those packages can't fail `comply` under that scope, so they only cost a registry lookup each, and `patterns: ['**']` at `error` looked up the whole lockfile: 906 packages instead of 100 on shadcn-ui/taxonomy, for the same verdict. Under `scope: 'tree'`, where a transitive copy can fail, they are still pulled in. Which entry counts is the one that governs the package (last match wins), so a later `warn` or `'off'` entry now also keeps a transitive package out ([#219](https://github.com/Gallevy/hermex/issues/219)).
+
+- [#224](https://github.com/Gallevy/hermex/pull/224) [`05e3de4`](https://github.com/Gallevy/hermex/commit/05e3de4987ac3b4a4f62150e9cec5bed68cec99d) Thanks [@Gallevy](https://github.com/Gallevy)! - Slim `packages[].releases` in the JSON report, which made release-age output 5x to 12x larger than 2.x ([#216](https://github.com/Gallevy/hermex/issues/216)). Each resolved copy now carries `tiers`: for `patch`, `minor` and `major`, the `count` of newer releases and the `oldest` and `newest` (`version`, `releasedDaysAgo`). That is enough to re-apply any thresholds.
+  
+  **Removed by default:** `packages[].releases.resolved[].newer[]`. Set `output.releases: 'full'` to get it back, alongside `tiers`.
+  
+  **Added:** `no-outdated-packages` violations carry `target` (the version to upgrade to, per the entry's `target` strategy) and `targetClearsBreach`, so the recommendation no longer has to be derived from the full release list.
+
+- [#207](https://github.com/Gallevy/hermex/pull/207) [`fec7b87`](https://github.com/Gallevy/hermex/commit/fec7b87f18c87280cea2e9d85aed20afe7f8c3f0) Thanks [@Gallevy](https://github.com/Gallevy)! - `versus` sides can pool several packages ([#206](https://github.com/Gallevy/hermex/issues/206)). Each item of a group's `packages` is one side: an exact name, a micromatch glob (`'@acme/*'`), or an array of names/globs pooled together (`[['@acme/ui', '@acme/core'], '@new/ds']`, negations allowed). A pooled side counts the distinct files importing any of its packages, so a file importing two of them counts once, and shows a per-package breakdown under its bar; in JSON that breakdown is `versus[].entries[].members[]` (`packageName`, `count`, `renderCount`). Sides that are one exact name are unchanged, in both formats.
+
+### Patch Changes
+
+- [#229](https://github.com/Gallevy/hermex/pull/229) [`617fc6e`](https://github.com/Gallevy/hermex/commit/617fc6e456b3963b58c5da767173cd4b3ecd4c46) Thanks [@Gallevy](https://github.com/Gallevy)! - Scans are about 2.8x faster and use a third less memory. The analyzers now read oxc's AST directly, instead of reading a copy of it converted to swc's node shape first. On supabase (9,264 files), `hermex scan` goes from 6.5 s to 2.3 s and peak memory from 836 MB to 547 MB, with byte-identical output ([#220](https://github.com/Gallevy/hermex/issues/220)).
+
+- [#208](https://github.com/Gallevy/hermex/pull/208) [`3a91eb4`](https://github.com/Gallevy/hermex/commit/3a91eb499661e257163760ba504823efb3d5ff39) Thanks [@Gallevy](https://github.com/Gallevy)! - `releaseAge.registry` is back: point registry lookups at an npm-compatible mirror (Artifactory, Verdaccio, Nexus, an internal proxy) instead of `registry.npmjs.org`. v3 beta had dropped the field, so v2 configs that set it failed validation, and scans behind a private proxy queried npmjs and silently skipped every private package. The config is TypeScript, so `registry: process.env.NPM_CONFIG_REGISTRY` keeps the npm convention without hermex reading that variable implicitly ([#205](https://github.com/Gallevy/hermex/issues/205)).
+
+- [#211](https://github.com/Gallevy/hermex/pull/211) [`77217d5`](https://github.com/Gallevy/hermex/commit/77217d5682c5b9cf4d5d9364da10f73fd755e9ca) Thanks [@Gallevy](https://github.com/Gallevy)! - The registry disk cache now keeps a separate folder for each registry URL, not each host, so two registries on the same host (for example two Artifactory repos) no longer overwrite each other's cached entries and refetch every package on every run. Folder names are the host plus a short hash of the URL, so they stay short and valid on every OS. Existing cache entries are fetched again once after upgrading ([#210](https://github.com/Gallevy/hermex/issues/210)).
+
+- [#221](https://github.com/Gallevy/hermex/pull/221) [`7149e30`](https://github.com/Gallevy/hermex/commit/7149e30022c75a74c24fed184288b42e0ba5ebb0) Thanks [@Gallevy](https://github.com/Gallevy)! - The registry disk cache (`~/.hermex/cache/npm`) now keeps only the fields hermex reads from each package document (release times, dist-tags and deprecation notices) instead of the whole document with its README. A 900-package scan's cache shrinks from about 600 MB to about 13 MB, and warm runs parse far less JSON. Existing cache entries are fetched again once after upgrading ([#215](https://github.com/Gallevy/hermex/issues/215)).
+
+- [#222](https://github.com/Gallevy/hermex/pull/222) [`9a51eda`](https://github.com/Gallevy/hermex/commit/9a51eda64602d7a653d4f5ecefb5050f7bb2db6c) Thanks [@Gallevy](https://github.com/Gallevy)! - Registry lookups for `no-outdated-packages` and `no-deprecated-packages` now run as a pool of 16 requests in flight instead of fixed batches of 8 that each waited for their slowest request. Cold runs on 900 to 1,100 package repos are about 40% faster. Set `releaseAge.concurrency` to lower it for a registry that rate-limits ([#217](https://github.com/Gallevy/hermex/issues/217)).
+
+- [#225](https://github.com/Gallevy/hermex/pull/225) [`fac026a`](https://github.com/Gallevy/hermex/commit/fac026aed362048f7ee5d658064075a386dad314) Thanks [@Gallevy](https://github.com/Gallevy)! - Upgrade notes for release-age from 2.x, and a fix to the `['**']` advice in the 3.0.0-beta.0 notes ([#219](https://github.com/Gallevy/hermex/issues/219)).
+  
+  **The config moved.** The `releaseAge` policy keys became entries under `rules['no-outdated-packages']` ([#183](https://github.com/Gallevy/hermex/issues/183)), and the strict config schema rejects the old keys. Only connection settings (`registry`, `authToken`, `cacheTtlMs`, `cacheDisabled`, `concurrency`) stay under `releaseAge`.
+  
+  | 2.x `releaseAge` | 3.x |
+  | --- | --- |
+  | `enabled: true` | any `no-outdated-packages` entry turns the rule on |
+  | `thresholds`, `scope` | the same fields on each entry |
+  | `scopeExceptions: ['x']` | another entry for `x` with the opposite `scope`, listed later (last match wins) |
+  | `enforceOn: ['@my-org/*']` | `{ severity: 'error', patterns: ['@my-org/*'] }` |
+  | `enforceOn: []` (everything mandatory) | see below |
+  
+  Every package that no entry matches gets an implicit `warn` entry with the default thresholds, so it is checked and shown but can't fail `comply`.
+  
+  **Replacing an empty `enforceOn`.** The 3.0.0-beta.0 notes said to write `releaseAge: { enforceOn: ['**'] }`, a key that no longer exists. The 3.x form is:
+  
+  ```ts
+  rules: {
+    'no-outdated-packages': [{ severity: 'error', patterns: ['**'] }],
+  },
+  ```
+  
+  Under the default `scope: 'root'` this looks up the packages the repo owns and nothing more. With `scope: 'tree'` it also pulls in every transitive package in the lockfile and looks each one up, which on shadcn-ui/taxonomy is 906 lookups instead of 100. If only some packages need to block, name those and let the implicit `warn` entry cover the rest.
+  
+  **What release-age costs now.** 2.x looked up only packages rendered as JSX components. 3.x looks up every package the repo owns ([#171](https://github.com/Gallevy/hermex/issues/171)), so turning the rule on makes more registry requests. Measured on shadcn-ui/taxonomy (127 files, 100 owned packages), `scan --format json`:
+  
+  | | Cold cache | Warm cache | JSON |
+  | --- | --- | --- | --- |
+  | 2.11.1, `releaseAge` on | 1.3 s, 410 MB | 0.6 s, 290 MB | 75 KB |
+  | 3.x, any entry under `scope: 'root'` | 3.0 s, 700 MB | 0.5 s, 175 MB | 182 KB |
+  | 3.x, `['**']` at `error` with `scope: 'tree'` | 6.8 s, 720 MB | 0.9 s, 220 MB | 975 KB |
+  | 3.x, no registry rule | 0.4 s, 135 MB | | 69 KB |
+  
+  These include this release's registry fixes: a trimmed disk cache ([#215](https://github.com/Gallevy/hermex/issues/215)), lookups 16 at a time with `releaseAge.concurrency` to tune it ([#217](https://github.com/Gallevy/hermex/issues/217)), and per-tier summaries in place of `packages[].releases.resolved[].newer[]` ([#216](https://github.com/Gallevy/hermex/issues/216)). With neither `no-outdated-packages` nor `no-deprecated-packages` configured, hermex makes no network requests and is as fast as 2.x or faster.
+
+- [#213](https://github.com/Gallevy/hermex/pull/213) [`aaae87c`](https://github.com/Gallevy/hermex/commit/aaae87c318fa664dcce56ed087d178ec5eef37e7) Thanks [@Gallevy](https://github.com/Gallevy)! - Upgrade `glob` to 15.0.9 and `js-yaml` to 5.6.1.
+
 ## 3.0.0-beta.1
 
 ### Patch Changes
