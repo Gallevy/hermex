@@ -9,9 +9,9 @@ export function analyzeConditionalExpression(
   state: ParserState,
 ): void {
   const consequent =
-    node.consequent?.type === 'Identifier' ? node.consequent.value : null;
+    node.consequent?.type === 'Identifier' ? node.consequent.name : null;
   const alternate =
-    node.alternate?.type === 'Identifier' ? node.alternate.value : null;
+    node.alternate?.type === 'Identifier' ? node.alternate.name : null;
 
   if (
     (consequent && state.componentNames.has(consequent)) ||

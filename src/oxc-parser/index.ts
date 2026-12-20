@@ -5,12 +5,8 @@ import type { UsageReport } from '../swc-parser/types';
 import { createState } from '../swc-parser/core/state';
 import { visitNode } from '../swc-parser/core/visitor';
 import { generateReport } from '../swc-parser/core/report';
-import { normalizeProgram } from './normalize';
 
-/**
- * Parses with oxc-parser. Its ESTree AST is normalized to the SWC node shape
- * the analyzers read (./normalize.ts).
- */
+/** Parses with oxc-parser. The analyzers read its ESTree AST directly. */
 
 type OxcLang = 'ts' | 'tsx' | 'jsx';
 
@@ -50,7 +46,7 @@ export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
     );
   }
 
-  visitNode(normalizeProgram(result.program, code), state);
+  visitNode(result.program, state);
   return generateReport(state, filePath);
 }
 

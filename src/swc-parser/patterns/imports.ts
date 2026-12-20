@@ -1,11 +1,12 @@
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
+import { nameOf } from '../utils/estree';
 
-/** The fields of a normalized `ImportDeclaration` read here. */
+/** The fields of an `ImportDeclaration` read here. */
 interface ImportDeclaration {
   source: { value: string };
   specifiers: Array<{ type: string }>;
-  span: { start: number };
+  start: number;
 }
 
 export function analyzeImportDeclaration(
@@ -37,7 +38,7 @@ function analyzeDefaultImport(
   node: ImportDeclaration,
   state: ParserState,
 ): void {
-  const name = spec.local.value;
+  const name = spec.local.name;
 
   state.usagePatterns.defaultImports.add({
     name,
@@ -54,7 +55,7 @@ function analyzeNamespaceImport(
   node: ImportDeclaration,
   state: ParserState,
 ): void {
-  const name = spec.local.value;
+  const name = spec.local.name;
 
   state.usagePatterns.namespaceImports.add({
     name,
@@ -71,8 +72,8 @@ function analyzeNamedImport(
   node: ImportDeclaration,
   state: ParserState,
 ): void {
-  const importedName = spec.imported ? spec.imported.value : spec.local.value;
-  const localName = spec.local.value;
+  const importedName = spec.imported ? nameOf(spec.imported) : spec.local.name;
+  const localName = spec.local.name;
 
   state.usagePatterns.namedImports.add({
     name: importedName,

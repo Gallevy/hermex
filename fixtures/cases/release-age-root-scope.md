@@ -3,7 +3,7 @@
 
 # `release-age-root-scope`
 
-scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it.
+scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219).
 
 ## What runs
 

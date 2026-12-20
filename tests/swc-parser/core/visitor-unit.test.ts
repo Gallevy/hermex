@@ -11,10 +11,10 @@ describe('visitor - visitNode guards', () => {
     expect(state.componentNames.size).toBe(0);
   });
 
-  test('a module with no body is a no-op', () => {
+  test('a program with no body is a no-op', () => {
     const state = createState();
 
-    visitNode({ type: 'Module' }, state);
+    visitNode({ type: 'Program' }, state);
 
     expect(state.componentNames.size).toBe(0);
     expect(state.usagePatterns.namedImports.size).toBe(0);

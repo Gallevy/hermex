@@ -5313,22 +5313,22 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
       "default": [],
       "named": [
         {
-          "line": 307,
+          "line": 305,
           "name": "Button",
           "source": "@design-system/foundation",
         },
         {
-          "line": 307,
+          "line": 305,
           "name": "Card",
           "source": "@design-system/foundation",
         },
         {
-          "line": 365,
+          "line": 363,
           "name": "LegacyBanner",
           "source": "@old-system/ui",
         },
         {
-          "line": 412,
+          "line": 410,
           "name": "useState",
           "source": "react",
         },
@@ -5384,7 +5384,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "Card",
           "context": "jsx",
-          "line": 539,
+          "line": 537,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5397,7 +5397,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "LegacyBanner",
           "context": "jsx",
-          "line": 552,
+          "line": 550,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5410,7 +5410,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "Button",
           "context": "jsx",
-          "line": 575,
+          "line": 573,
           "props": [
             "onClick",
           ],
@@ -5467,22 +5467,22 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
       "default": [],
       "named": [
         {
-          "line": 307,
+          "line": 305,
           "name": "Button",
           "source": "@design-system/foundation",
         },
         {
-          "line": 307,
+          "line": 305,
           "name": "Card",
           "source": "@design-system/foundation",
         },
         {
-          "line": 365,
+          "line": 363,
           "name": "LegacyBanner",
           "source": "@old-system/ui",
         },
         {
-          "line": 412,
+          "line": 410,
           "name": "useState",
           "source": "react",
         },
@@ -5538,7 +5538,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "Card",
           "context": "jsx",
-          "line": 539,
+          "line": 537,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5551,7 +5551,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "LegacyBanner",
           "context": "jsx",
-          "line": 552,
+          "line": 550,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5564,7 +5564,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "Button",
           "context": "jsx",
-          "line": 575,
+          "line": 573,
           "props": [
             "onClick",
           ],
@@ -5621,22 +5621,22 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
       "default": [],
       "named": [
         {
-          "line": 307,
+          "line": 305,
           "name": "Button",
           "source": "@design-system/foundation",
         },
         {
-          "line": 307,
+          "line": 305,
           "name": "Card",
           "source": "@design-system/foundation",
         },
         {
-          "line": 365,
+          "line": 363,
           "name": "LegacyBanner",
           "source": "@old-system/ui",
         },
         {
-          "line": 412,
+          "line": 410,
           "name": "useState",
           "source": "react",
         },
@@ -5692,7 +5692,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "Card",
           "context": "jsx",
-          "line": 539,
+          "line": 537,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5705,7 +5705,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "LegacyBanner",
           "context": "jsx",
-          "line": 552,
+          "line": 550,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5718,7 +5718,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "Button",
           "context": "jsx",
-          "line": 575,
+          "line": 573,
           "props": [
             "onClick",
           ],
@@ -5775,22 +5775,22 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
       "default": [],
       "named": [
         {
-          "line": 307,
+          "line": 305,
           "name": "Button",
           "source": "@design-system/foundation",
         },
         {
-          "line": 307,
+          "line": 305,
           "name": "Card",
           "source": "@design-system/foundation",
         },
         {
-          "line": 365,
+          "line": 363,
           "name": "LegacyBanner",
           "source": "@old-system/ui",
         },
         {
-          "line": 412,
+          "line": 410,
           "name": "useState",
           "source": "react",
         },
@@ -5846,7 +5846,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "Card",
           "context": "jsx",
-          "line": 539,
+          "line": 537,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5859,7 +5859,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "LegacyBanner",
           "context": "jsx",
-          "line": 552,
+          "line": 550,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -5872,7 +5872,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "Button",
           "context": "jsx",
-          "line": 575,
+          "line": 573,
           "props": [
             "onClick",
           ],
@@ -6647,12 +6647,12 @@ exports[`swc baseline — fixture corpus > fixtures/versus/03-function-only-loda
       "default": [],
       "named": [
         {
-          "line": 305,
+          "line": 301,
           "name": "groupBy",
           "source": "lodash",
         },
         {
-          "line": 305,
+          "line": 301,
           "name": "uniqBy",
           "source": "lodash",
         },
@@ -6744,17 +6744,17 @@ exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-t
       "default": [],
       "named": [
         {
-          "line": 296,
+          "line": 294,
           "name": "groupBy",
           "source": "es-toolkit",
         },
         {
-          "line": 296,
+          "line": 294,
           "name": "uniqBy",
           "source": "es-toolkit",
         },
         {
-          "line": 343,
+          "line": 341,
           "name": "Row",
           "source": "./03-function-only-lodash",
         },
@@ -6874,7 +6874,7 @@ exports[`swc baseline — non-ASCII positions > accented identifier 1`] = `
         {
           "component": "Button",
           "context": "jsx",
-          "line": 89,
+          "line": 88,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -6918,12 +6918,12 @@ exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
       "default": [],
       "named": [
         {
-          "line": 15,
+          "line": 13,
           "name": "Button",
           "source": "@ui/components",
         },
         {
-          "line": 15,
+          "line": 13,
           "name": "Card",
           "source": "@ui/components",
         },
@@ -6950,7 +6950,7 @@ exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
         {
           "component": "Button",
           "context": "jsx",
-          "line": 86,
+          "line": 84,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,
@@ -6974,204 +6974,6 @@ exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
 `;
 
 exports[`swc baseline — non-ASCII positions > emoji (surrogate pair) in a string 1`] = `
-{
-  "components": [
-    "Button",
-    "Card",
-  ],
-  "filePath": "snippet.tsx",
-  "patterns": {
-    "advanced": {
-      "dynamic": [],
-      "forwardRef": [],
-      "hoc": [],
-      "lazy": [],
-      "memo": [],
-      "portal": [],
-    },
-    "imports": {
-      "aliased": [],
-      "default": [],
-      "named": [
-        {
-          "line": 19,
-          "name": "Button",
-          "source": "@ui/components",
-        },
-        {
-          "line": 19,
-          "name": "Card",
-          "source": "@ui/components",
-        },
-      ],
-      "namespace": [],
-    },
-    "props": [
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": false,
-          "hasSpread": false,
-          "namedProps": [],
-          "propDetails": [],
-        },
-        "component": "Button",
-      },
-    ],
-    "usage": {
-      "arrays": [],
-      "conditional": [],
-      "destructuring": [],
-      "jsx": [
-        {
-          "component": "Button",
-          "context": "jsx",
-          "line": 90,
-          "props": [],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [],
-            "propDetails": [],
-          },
-        },
-      ],
-      "objects": [],
-      "variables": [],
-    },
-  },
-  "summary": {
-    "totalComponents": 2,
-    "totalImports": 2,
-    "totalUsagePatterns": 4,
-  },
-}
-`;
-
-exports[`swc baseline — non-ASCII positions > mixed widths before every pattern 1`] = `
-{
-  "components": [
-    "Btn",
-    "Button",
-    "Card",
-  ],
-  "filePath": "snippet.tsx",
-  "patterns": {
-    "advanced": {
-      "dynamic": [
-        {
-          "line": 135,
-          "source": "./x",
-        },
-      ],
-      "forwardRef": [],
-      "hoc": [],
-      "lazy": [
-        {
-          "line": 118,
-          "source": "./x",
-        },
-      ],
-      "memo": [],
-      "portal": [],
-    },
-    "imports": {
-      "aliased": [],
-      "default": [],
-      "named": [
-        {
-          "line": 16,
-          "name": "Button",
-          "source": "@ui/components",
-        },
-        {
-          "line": 16,
-          "name": "Card",
-          "source": "@ui/components",
-        },
-      ],
-      "namespace": [],
-    },
-    "props": [
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": false,
-          "hasSpread": false,
-          "namedProps": [
-            "variant",
-          ],
-          "propDetails": [
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "variant",
-              "type": "string",
-            },
-          ],
-        },
-        "component": "Button",
-      },
-    ],
-    "usage": {
-      "arrays": [],
-      "conditional": [],
-      "destructuring": [],
-      "jsx": [
-        {
-          "component": "Button",
-          "context": "jsx",
-          "line": 175,
-          "props": [
-            "variant",
-          ],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [
-              "variant",
-            ],
-            "propDetails": [
-              {
-                "isComplex": false,
-                "isEventHandler": false,
-                "name": "variant",
-                "type": "string",
-              },
-            ],
-          },
-        },
-      ],
-      "objects": [
-        {
-          "line": 95,
-          "mappings": [
-            {
-              "component": "Card",
-              "key": "a",
-            },
-          ],
-        },
-      ],
-      "variables": [
-        {
-          "assignment": "Button",
-          "variable": "Btn",
-        },
-      ],
-    },
-  },
-  "summary": {
-    "totalComponents": 3,
-    "totalImports": 2,
-    "totalUsagePatterns": 8,
-  },
-}
-`;
-
-exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
 {
   "components": [
     "Button",
@@ -7225,6 +7027,204 @@ exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
           "component": "Button",
           "context": "jsx",
           "line": 88,
+          "props": [],
+          "propsAnalysis": {
+            "hasComplexProps": false,
+            "hasEventHandlers": false,
+            "hasSpread": false,
+            "namedProps": [],
+            "propDetails": [],
+          },
+        },
+      ],
+      "objects": [],
+      "variables": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 2,
+    "totalImports": 2,
+    "totalUsagePatterns": 4,
+  },
+}
+`;
+
+exports[`swc baseline — non-ASCII positions > mixed widths before every pattern 1`] = `
+{
+  "components": [
+    "Btn",
+    "Button",
+    "Card",
+  ],
+  "filePath": "snippet.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [
+        {
+          "line": 130,
+          "source": "./x",
+        },
+      ],
+      "forwardRef": [],
+      "hoc": [],
+      "lazy": [
+        {
+          "line": 113,
+          "source": "./x",
+        },
+      ],
+      "memo": [],
+      "portal": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 11,
+          "name": "Button",
+          "source": "@ui/components",
+        },
+        {
+          "line": 11,
+          "name": "Card",
+          "source": "@ui/components",
+        },
+      ],
+      "namespace": [],
+    },
+    "props": [
+      {
+        "analysis": {
+          "hasComplexProps": false,
+          "hasEventHandlers": false,
+          "hasSpread": false,
+          "namedProps": [
+            "variant",
+          ],
+          "propDetails": [
+            {
+              "isComplex": false,
+              "isEventHandler": false,
+              "name": "variant",
+              "type": "string",
+            },
+          ],
+        },
+        "component": "Button",
+      },
+    ],
+    "usage": {
+      "arrays": [],
+      "conditional": [],
+      "destructuring": [],
+      "jsx": [
+        {
+          "component": "Button",
+          "context": "jsx",
+          "line": 170,
+          "props": [
+            "variant",
+          ],
+          "propsAnalysis": {
+            "hasComplexProps": false,
+            "hasEventHandlers": false,
+            "hasSpread": false,
+            "namedProps": [
+              "variant",
+            ],
+            "propDetails": [
+              {
+                "isComplex": false,
+                "isEventHandler": false,
+                "name": "variant",
+                "type": "string",
+              },
+            ],
+          },
+        },
+      ],
+      "objects": [
+        {
+          "line": 90,
+          "mappings": [
+            {
+              "component": "Card",
+              "key": "a",
+            },
+          ],
+        },
+      ],
+      "variables": [
+        {
+          "assignment": "Button",
+          "variable": "Btn",
+        },
+      ],
+    },
+  },
+  "summary": {
+    "totalComponents": 3,
+    "totalImports": 2,
+    "totalUsagePatterns": 8,
+  },
+}
+`;
+
+exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
+{
+  "components": [
+    "Button",
+    "Card",
+  ],
+  "filePath": "snippet.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "forwardRef": [],
+      "hoc": [],
+      "lazy": [],
+      "memo": [],
+      "portal": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 16,
+          "name": "Button",
+          "source": "@ui/components",
+        },
+        {
+          "line": 16,
+          "name": "Card",
+          "source": "@ui/components",
+        },
+      ],
+      "namespace": [],
+    },
+    "props": [
+      {
+        "analysis": {
+          "hasComplexProps": false,
+          "hasEventHandlers": false,
+          "hasSpread": false,
+          "namedProps": [],
+          "propDetails": [],
+        },
+        "component": "Button",
+      },
+    ],
+    "usage": {
+      "arrays": [],
+      "conditional": [],
+      "destructuring": [],
+      "jsx": [
+        {
+          "component": "Button",
+          "context": "jsx",
+          "line": 87,
           "props": [],
           "propsAnalysis": {
             "hasComplexProps": false,

@@ -1,4 +1,5 @@
 import type { ParserState } from '../types';
+import { isLiteralOf } from './estree';
 
 /**
  * Extracts the name from a JSX element (handles identifiers and member expressions)
@@ -7,10 +8,10 @@ export function getJSXElementName(nameNode: any): string {
   if (!nameNode) return '';
 
   switch (nameNode.type) {
-    case 'Identifier':
-      return nameNode.value;
+    case 'JSXIdentifier':
+      return nameNode.name;
     case 'JSXMemberExpression':
-      return `${getJSXElementName(nameNode.object)}.${nameNode.property.value}`;
+      return `${getJSXElementName(nameNode.object)}.${nameNode.property.name}`;
     default:
       return '';
   }
@@ -44,11 +45,11 @@ export function extractJSXProps(attributes: any[]): Array<{
     .map((attr) => {
       if (attr.type === 'JSXAttribute') {
         return {
-          name: attr.name?.value || attr.name?.name?.value,
+          name: jsxAttributeName(attr),
           value: extractJSXAttributeValue(attr.value),
         };
       }
-      if (attr.type === 'SpreadElement') {
+      if (attr.type === 'JSXSpreadAttribute') {
         return {
           name: '...',
           value: '[spread]',
@@ -64,15 +65,23 @@ export function extractJSXProps(attributes: any[]): Array<{
   }>;
 }
 
+/** `size` in `size="lg"`; `b` in a namespaced `a:b`. */
+export function jsxAttributeName(attr: any): string | undefined {
+  const name = attr.name;
+  if (name?.type === 'JSXIdentifier') return name.name;
+  if (name?.type === 'JSXNamespacedName') return name.name?.name;
+  return undefined;
+}
+
 /**
  * Extracts value from JSX attribute
  */
 export function extractJSXAttributeValue(value: any): any {
   if (!value) return true; // boolean attribute
 
+  if (isLiteralOf(value, 'string')) return value.value;
+
   switch (value.type) {
-    case 'StringLiteral':
-      return value.value;
     case 'JSXExpressionContainer':
       return extractExpressionValue(value.expression);
     default:
@@ -86,13 +95,17 @@ export function extractJSXAttributeValue(value: any): any {
 export function extractExpressionValue(expr: any): any {
   if (!expr) return '[unknown]';
 
+  if (
+    isLiteralOf(expr, 'string') ||
+    isLiteralOf(expr, 'number') ||
+    isLiteralOf(expr, 'boolean')
+  ) {
+    return expr.value;
+  }
+
   switch (expr.type) {
-    case 'StringLiteral':
-    case 'NumericLiteral':
-    case 'BooleanLiteral':
-      return expr.value;
     case 'Identifier':
-      return `{${expr.value}}`;
+      return `{${expr.name}}`;
     case 'ArrowFunctionExpression':
     case 'FunctionExpression':
       return '[function]';

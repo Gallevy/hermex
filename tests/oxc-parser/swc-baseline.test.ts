@@ -8,10 +8,11 @@ import { aggregateReports } from '../../src/utils/aggregator';
 const ROOT = resolve(__dirname, '../..');
 
 /**
- * The snapshots were recorded with `@swc/core` before it was removed, and the
- * oxc front-end matched them report for report (#218). They pin that the
- * normalized AST still reaches SWC's conclusions: every import, JSX usage,
- * prop detail, advanced pattern, and the `line` offsets attached to them.
+ * The snapshots were recorded with `@swc/core` before it was removed (#218),
+ * and the analyzers still reach the same conclusions reading oxc's AST
+ * directly (#220): every import, JSX usage, prop detail and advanced pattern.
+ * The one difference is `line`, a UTF-16 offset now where SWC's was a UTF-8
+ * byte offset, so it shifts after non-ASCII text.
  */
 function expectBaseline(code: string, filePath: string): void {
   expect(parseCode(code, filePath)).toMatchSnapshot();
@@ -123,9 +124,8 @@ const PATTERN_SNIPPETS: Record<string, string> = {
 };
 
 /**
- * Positions are the one place the two parsers use different coordinate
- * systems: oxc counts UTF-16 units, SWC counts UTF-8 bytes. Anything
- * non-ASCII ahead of a tracked pattern exercises the conversion.
+ * Non-ASCII text ahead of a tracked pattern: everything but `line` must
+ * still match SWC.
  */
 const NON_ASCII_SNIPPETS: Record<string, string> = {
   'em-dash in a comment': `// a — dash\n${IMPORTS}function App() { return <Button />; }`,
@@ -146,12 +146,12 @@ describe('swc baseline — non-ASCII positions', () => {
     expectBaseline(code, 'snippet.tsx');
   });
 
-  test('the conversion is doing real work (offsets are not simply equal)', () => {
-    // If oxc ever reported byte offsets itself, the mapper would double-count.
+  test('line is the 1-based UTF-16 offset, even after non-ASCII text', () => {
     const code = `// —\nimport { Button } from '@ui/c';\nconst B = Button;`;
     const report = parseCode(code, 'snippet.tsx');
-    const line = report.patterns.imports.named[0].line ?? 0;
-    expect(line).toBe(code.indexOf('import') + 2 + 1);
+    expect(report.patterns.imports.named[0].line).toBe(
+      code.indexOf('import') + 1,
+    );
   });
 });
 

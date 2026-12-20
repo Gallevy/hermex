@@ -44,20 +44,20 @@ describe('matchers - isFromLibrary', () => {
 
 describe('matchers - isHOCFunction', () => {
   test('returns true for an Identifier callee with an HOC-pattern name', () => {
-    expect(isHOCFunction({ type: 'Identifier', value: 'withAuth' })).toBe(true);
+    expect(isHOCFunction({ type: 'Identifier', name: 'withAuth' })).toBe(true);
   });
 
   test('returns false for null and non-HOC identifiers', () => {
     expect(isHOCFunction(null)).toBe(false);
-    expect(isHOCFunction({ type: 'Identifier', value: 'render' })).toBe(false);
+    expect(isHOCFunction({ type: 'Identifier', name: 'render' })).toBe(false);
   });
 
   test('matches an HOC-pattern name behind a member expression', () => {
     expect(
       isHOCFunction({
         type: 'MemberExpression',
-        object: { type: 'Identifier', value: 'hocs' },
-        property: { value: 'withTheme' },
+        object: { type: 'Identifier', name: 'hocs' },
+        property: { type: 'Identifier', name: 'withTheme' },
       }),
     ).toBe(true);
   });
@@ -66,13 +66,13 @@ describe('matchers - isHOCFunction', () => {
     expect(
       isHOCFunction({
         type: 'MemberExpression',
-        object: { type: 'Identifier', value: 'lodash' },
-        property: { value: 'map' },
+        object: { type: 'Identifier', name: 'lodash' },
+        property: { type: 'Identifier', name: 'map' },
       }),
     ).toBe(false);
   });
 
-  // NB: returns `undefined` rather than `false` — the `prop?.value &&`
+  // NB: returns `undefined` rather than `false` — the `name &&`
   // short-circuit yields the falsy operand, and `callee` being `any` hides it
   // from the declared `boolean` return type.
   test('is falsy for a member expression with an unnamed property', () => {

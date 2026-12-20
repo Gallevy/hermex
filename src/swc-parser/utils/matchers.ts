@@ -1,4 +1,5 @@
 import type { ParserState } from '../types';
+import { memberPropertyName } from './estree';
 
 /**
  * Checks if a name is a known component from imports
@@ -22,12 +23,12 @@ export function isHOCFunction(callee: any): boolean {
   if (!callee) return false;
 
   if (callee.type === 'Identifier') {
-    return isHOCPattern(callee.value);
+    return isHOCPattern(callee.name);
   }
 
   if (callee.type === 'MemberExpression') {
-    const prop = callee.property;
-    return prop?.value && isHOCPattern(prop.value);
+    const name = memberPropertyName(callee);
+    return name && isHOCPattern(name);
   }
 
   return false;
