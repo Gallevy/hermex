@@ -344,6 +344,8 @@ export const HermexConfigSchema = z
      * `no-deprecated-packages`. Whether they run is decided by `rules`.
      * `registry` points lookups at an npm-compatible mirror. hermex doesn't
      * read `NPM_CONFIG_REGISTRY` itself; pass it here from the config (#205).
+     * `concurrency` caps requests in flight (default 16); lower it for a
+     * registry that rate-limits.
      */
     releaseAge: z
       .object({
@@ -351,6 +353,7 @@ export const HermexConfigSchema = z
         authToken: z.string().optional(),
         cacheTtlMs: z.number().int().positive().optional(),
         cacheDisabled: z.boolean().default(false),
+        concurrency: z.number().int().positive().optional(),
       })
       .strict()
       .default(() => ({ cacheDisabled: false })),

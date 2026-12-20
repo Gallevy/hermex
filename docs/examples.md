@@ -651,6 +651,7 @@ export default defineConfig({
     // registry: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
     // authToken: process.env.NPM_TOKEN,  // for private registries
     // cacheTtlMs: 1000 * 60 * 60,
+    // concurrency: 16,  // registry requests in flight; lower it if your registry rate-limits
   },
   rules: {
     'no-outdated-packages': [

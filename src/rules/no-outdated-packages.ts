@@ -28,6 +28,7 @@ export function releaseAgeConnection(
     authToken: config.authToken,
     cacheTtlMs: config.cacheTtlMs,
     cacheDisabled: config.cacheDisabled,
+    concurrency: config.concurrency,
   };
 }
 
