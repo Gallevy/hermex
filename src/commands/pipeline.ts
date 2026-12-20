@@ -1,7 +1,7 @@
 import type { Ora } from 'ora';
 import chalk from 'chalk';
 import { parseFile } from '../oxc-parser';
-import type { UsageReport, ParseError } from '../swc-parser/types';
+import type { UsageReport, ParseError } from '../analyzer/types';
 import { aggregateReports } from '../utils/aggregator';
 import type { AggregatedReport, AnalysisFacts } from '../utils/aggregator';
 import { printErrors } from '../utils/print-errors';

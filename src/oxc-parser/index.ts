@@ -1,10 +1,10 @@
 import { parseSync, rawTransferSupported } from 'oxc-parser';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { UsageReport } from '../swc-parser/types';
-import { createState } from '../swc-parser/core/state';
-import { visitNode } from '../swc-parser/core/visitor';
-import { generateReport } from '../swc-parser/core/report';
+import type { UsageReport } from '../analyzer/types';
+import { createState } from '../analyzer/core/state';
+import { visitNode } from '../analyzer/core/visitor';
+import { generateReport } from '../analyzer/core/report';
 
 /** Parses with oxc-parser. The analyzers read its ESTree AST directly. */
 
@@ -55,4 +55,4 @@ export function parseFile(filePath: string): UsageReport | null {
   return parseCode(code, filePath);
 }
 
-export type { UsageReport } from '../swc-parser/types';
+export type { UsageReport } from '../analyzer/types';

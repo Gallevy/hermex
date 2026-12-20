@@ -3,7 +3,7 @@ import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';
 import { applyOverrides } from '../../src/config/overrides';
-import type { JSXUsage } from '../../src/swc-parser/types';
+import type { JSXUsage } from '../../src/analyzer/types';
 import { createMockReport } from '../helpers/mock-reports';
 
 /**

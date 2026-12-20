@@ -1,4 +1,4 @@
-import type { UsageReport } from '../swc-parser/types';
+import type { UsageReport } from '../analyzer/types';
 import type { PackageReleases } from '../npm-registry/types';
 import type { ResolvedHermexConfig } from '../config/types';
 import { resolveReleaseAgeRule } from '../config/overrides';

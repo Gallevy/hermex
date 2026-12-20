@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { lineOf } from '../../../src/swc-parser/utils/span';
+import { lineOf } from '../../../src/analyzer/utils/span';
 
 describe('span - lineOf', () => {
   test('returns the 1-based start offset of a node', () => {

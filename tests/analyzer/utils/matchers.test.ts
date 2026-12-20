@@ -4,7 +4,7 @@ import {
   isHOCFunction,
   looksLikeComponent,
   isFromLibrary,
-} from '../../../src/swc-parser/utils/matchers';
+} from '../../../src/analyzer/utils/matchers';
 
 describe('matchers - isHOCPattern', () => {
   test('returns true for names starting with HOC prefixes', () => {

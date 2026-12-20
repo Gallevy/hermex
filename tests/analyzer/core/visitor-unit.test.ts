@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
-import { visitNode } from '../../../src/swc-parser/core/visitor';
-import { analyzeJSXElement } from '../../../src/swc-parser/patterns/jsx';
-import { createState } from '../../../src/swc-parser/core/state';
+import { visitNode } from '../../../src/analyzer/core/visitor';
+import { analyzeJSXElement } from '../../../src/analyzer/patterns/jsx';
+import { createState } from '../../../src/analyzer/core/state';
 
 describe('visitor - visitNode guards', () => {
   test('an absent node is a no-op', () => {

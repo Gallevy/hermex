@@ -2,8 +2,8 @@ import { describe, test, expect } from 'vitest';
 import {
   analyzeVariableDeclaration,
   analyzeDestructuringPattern,
-} from '../../../src/swc-parser/patterns/variables';
-import { createState } from '../../../src/swc-parser/core/state';
+} from '../../../src/analyzer/patterns/variables';
+import { createState } from '../../../src/analyzer/core/state';
 
 describe('variables - analyzeVariableDeclaration', () => {
   test('does nothing for a declaration node with no declarator list', () => {

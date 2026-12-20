@@ -3,7 +3,7 @@ import {
   countPatterns,
   getPatternDisplayName,
 } from '../../src/utils/pattern-counter';
-import type { JSXUsage } from '../../src/swc-parser/types';
+import type { JSXUsage } from '../../src/analyzer/types';
 import { createMockReport } from '../helpers/mock-reports';
 
 /** Create a minimal JSXUsage entry for a component. */

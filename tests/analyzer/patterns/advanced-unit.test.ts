@@ -3,8 +3,8 @@ import {
   analyzeHOCUsage,
   analyzeMemoUsage,
   analyzeMemberExpression,
-} from '../../../src/swc-parser/patterns/advanced';
-import { createState } from '../../../src/swc-parser/core/state';
+} from '../../../src/analyzer/patterns/advanced';
+import { createState } from '../../../src/analyzer/core/state';
 
 describe('advanced - analyzeHOCUsage', () => {
   test('records the callee and wrapped component names', () => {

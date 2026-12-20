@@ -4,7 +4,7 @@ import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';
 import { applyOverrides } from '../../src/config/overrides';
-import type { JSXUsage, UsageReport } from '../../src/swc-parser/types';
+import type { JSXUsage, UsageReport } from '../../src/analyzer/types';
 import type { DeclaredPackages } from '../../src/utils/package-inventory';
 import { createMockReport } from '../helpers/mock-reports';
 

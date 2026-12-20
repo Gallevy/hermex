@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
-import { analyzePropsInDetail } from '../../../src/swc-parser/patterns/props';
-import { createState } from '../../../src/swc-parser/core/state';
+import { analyzePropsInDetail } from '../../../src/analyzer/patterns/props';
+import { createState } from '../../../src/analyzer/core/state';
 
 /**
  * `getPropType` and `isComplexProp` are private to the module and only

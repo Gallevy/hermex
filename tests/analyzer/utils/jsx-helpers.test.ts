@@ -5,7 +5,7 @@ import {
   extractJSXAttributeValue,
   extractExpressionValue,
   getUsageContext,
-} from '../../../src/swc-parser/utils/jsx-helpers';
+} from '../../../src/analyzer/utils/jsx-helpers';
 
 /**
  * These helpers take untyped ESTree nodes and each fan out over a `switch` with
