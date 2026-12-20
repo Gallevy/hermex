@@ -1,6 +1,6 @@
 # hermex
 
-SWC-based AST parser for analyzing code and React component usage patterns across entire codebases
+oxc-based AST parser for analyzing code and React component usage patterns across entire codebases
 
 ## Quick Start
 
@@ -20,7 +20,7 @@ are no CLI flags for scan behavior; `scan`/`comply` only take `--config`,
 
 ## Key Features
 
-- **Fast SWC-based Parsing**: Lightning-fast static analysis using SWC's Rust-based parser
+- **Fast oxc-based Parsing**: Static analysis using [oxc](https://oxc.rs/)'s Rust-based parser
 - **Comprehensive Pattern Detection**: Identifies 10+ React usage patterns including:
   - Direct imports (default, named, namespace, aliased)
   - JSX element usage
@@ -191,7 +191,7 @@ Total: 272 patterns detected
 ## Tech Stack
 
 - **Runtime**: Node.js 24.11.1+
-- **Parser**: [@swc/core](https://swc.rs/) — with an opt-in experimental [oxc-parser](https://oxc.rs/) front-end (`parser: 'oxc-experimental'`)
+- **Parser**: [oxc-parser](https://oxc.rs/)
 - **CLI**: [Commander.js](https://github.com/tj/commander.js)
 - **Build**: [tsdown](https://tsdown.dev/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)

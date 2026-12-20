@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 const PREAMBLE = `import { Button, Card } from '@ui/components';\n`;
 

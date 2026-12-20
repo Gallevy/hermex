@@ -1,8 +1,6 @@
 /**
  * Normalizes oxc-parser's ESTree AST into the SWC node vocabulary that
- * hermex's analyzers read, so both parsers share one implementation of the
- * analysis. `tests/oxc-parser/parity.test.ts` checks the result against SWC
- * over the fixture corpus.
+ * hermex's analyzers were written against. Reading ESTree directly is #220.
  *
  * Faithful to SWC rather than ESTree:
  *
@@ -11,9 +9,6 @@
  *  - Key order is preserved, because `visitChildren` walks with `for...in`
  *    and some analyzers keep the first entry per component, others the last.
  *  - Positions are converted to SWC's coordinates (`createPositionMapper`).
- *
- * The eager deep copy is why `oxc-experimental` is slower end to end than
- * SWC even though oxc parses faster.
  */
 
 type AnyNode = Record<string, unknown> & { type: string };
@@ -306,9 +301,9 @@ function normalizeNode(node: AnyNode, pos: PositionMapper): AnyNode {
       return out;
     }
 
-    // SWC keeps a class method's function in an untyped object that
-    // `visitChildren` skips, so method bodies aren't analyzed on the SWC path.
-    // Mirrored here to keep the parsers in step.
+    // The method's function goes in an untyped object that `visitChildren`
+    // skips, so method bodies aren't analyzed. That matches SWC, and widening
+    // it is a change to the analysis, not to parsing.
     case 'MethodDefinition': {
       const fn = normalizeValue(node['value'], pos);
 

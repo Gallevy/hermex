@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - collections', () => {
   test('array of known components is tracked in patterns.usage.arrays', () => {

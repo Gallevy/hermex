@@ -1,4 +1,4 @@
-import type { UsageReport } from '../swc-parser';
+import type { UsageReport } from '../swc-parser/types';
 
 export interface PatternCount {
   patternType: string;

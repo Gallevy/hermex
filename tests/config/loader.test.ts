@@ -143,27 +143,24 @@ describe('loadConfig', () => {
     expect(result.releaseAge.registry).toBeUndefined();
   });
 
-  it('defaults parser to swc when the config does not set one', async () => {
-    const cwd = scratchDir();
-    const result = await loadConfig(cwd);
-    expect(result.parser).toBe('swc');
-  });
+  it.each(['swc', 'oxc-experimental'])(
+    'ignores the deprecated `parser: %s` and warns on stderr',
+    async (parser) => {
+      const cwd = scratchDir();
+      const configPath = writeConfig(
+        cwd,
+        `export default { parser: '${parser}' };`,
+      );
+      const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  it('accepts parser: oxc-experimental', async () => {
-    const cwd = scratchDir();
-    const configPath = writeConfig(
-      cwd,
-      `export default { parser: 'oxc-experimental' };`,
-    );
-    const result = await loadConfig(cwd, configPath);
-    expect(result.parser).toBe('oxc-experimental');
-  });
+      const result = await loadConfig(cwd, configPath);
 
-  it('rejects a parser name that is not a known front-end', async () => {
-    const cwd = scratchDir();
-    const configPath = writeConfig(cwd, `export default { parser: 'babel' };`);
-    await expect(loadConfig(cwd, configPath)).rejects.toThrow();
-  });
+      expect(result).not.toHaveProperty('parser');
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0][0]).toContain('`parser` is deprecated');
+      warn.mockRestore();
+    },
+  );
 
   // The deprecated-key migration runs inside loadConfig, before Zod — these
   // pin the seam itself, not just `migrateDeprecatedConfig` in isolation

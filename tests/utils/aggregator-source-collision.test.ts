@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCode } from '../../src/swc-parser';
+import { parseCode } from '../../src/oxc-parser';
 import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';

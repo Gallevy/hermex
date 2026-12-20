@@ -1,6 +1,12 @@
-import type { ImportDeclaration } from '@swc/core';
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
+
+/** The fields of a normalized `ImportDeclaration` read here. */
+interface ImportDeclaration {
+  source: { value: string };
+  specifiers: Array<{ type: string }>;
+  span: { start: number };
+}
 
 export function analyzeImportDeclaration(
   node: ImportDeclaration,

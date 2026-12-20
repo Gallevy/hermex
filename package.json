@@ -1,17 +1,17 @@
 {
   "name": "hermex",
   "version": "3.0.0-beta.1",
-  "description": "SWC-based AST parser for analyzing code and React component usage patterns across entire codebases",
+  "description": "oxc-based AST parser for analyzing code and React component usage patterns across entire codebases",
   "keywords": [
     "analysis",
     "ast",
     "cli",
     "component",
     "hermex",
+    "oxc",
     "parser",
     "patterns",
     "react",
-    "swc",
     "usage"
   ],
   "homepage": "https://github.com/Gallevy/hermex",
@@ -56,8 +56,6 @@
   },
   "dependencies": {
     "@pnpm/dependency-path": "^1001.1.10",
-    "@swc/core": "^1.16.31",
-    "@swc/types": "^0.1.28",
     "@yarnpkg/lockfile": "^1.1.0",
     "chalk": "^6.0.1",
     "cli-table3": "^0.6.5",

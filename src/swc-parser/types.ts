@@ -1,5 +1,3 @@
-import type { Node } from '@swc/core';
-
 // Pattern result types
 export interface ImportPattern {
   name: string;
@@ -100,7 +98,7 @@ export interface ParserState {
 
 // Visitor context
 export interface VisitorContext {
-  parent?: Node;
+  parent?: { type: string };
   inJSX?: boolean;
   inArray?: boolean;
   inObject?: boolean;

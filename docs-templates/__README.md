@@ -22,7 +22,7 @@ npx <!-- @package name --> scan "src/**/*.tsx"
 
 ## Key Features
 
-- **Fast SWC-based Parsing**: Lightning-fast static analysis using SWC's Rust-based parser
+- **Fast oxc-based Parsing**: Static analysis using [oxc](https://oxc.rs/)'s Rust-based parser
 - **Comprehensive Pattern Detection**: Identifies 10+ React usage patterns including:
   - Direct imports (default, named, namespace, aliased)
   - JSX element usage
@@ -91,7 +91,7 @@ Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):
 ## Tech Stack
 
 - **Runtime**: Node.js 24
-- **Parser**: [@swc/core](https://swc.rs/) — with an opt-in experimental [oxc-parser](https://oxc.rs/) front-end (`parser: 'oxc-experimental'`)
+- **Parser**: [oxc-parser](https://oxc.rs/)
 - **CLI**: [Commander.js](https://github.com/tj/commander.js)
 - **Build**: [tsup](https://tsup.egoist.dev/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)

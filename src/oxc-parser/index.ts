@@ -8,15 +8,15 @@ import { generateReport } from '../swc-parser/core/report';
 import { normalizeProgram } from './normalize';
 
 /**
- * Experimental oxc-parser front-end (`parser: 'oxc-experimental'`). Its AST
- * is normalized to SWC's (./normalize.ts) and analyzed by the same code.
+ * Parses with oxc-parser. Its ESTree AST is normalized to the SWC node shape
+ * the analyzers read (./normalize.ts).
  */
 
 type OxcLang = 'ts' | 'tsx' | 'jsx';
 
 /**
- * Mirrors `swcOptionsForFile`, which treats every non-`.ts`/`.tsx` file as
- * JSX. oxc doesn't enable JSX for `.js` by default, so it is set explicitly.
+ * Every non-`.ts`/`.tsx` file is parsed as JSX. oxc doesn't enable JSX for
+ * `.js` by default, so it is set explicitly.
  */
 function oxcLangForFile(filePath: string): OxcLang {
   const ext = path.extname(filePath).toLowerCase();
@@ -38,12 +38,16 @@ export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
     rawTransfer,
   });
 
-  // oxc reports syntax errors instead of throwing. The pipeline distinguishes
-  // an unparseable file from a parsed one by the throw, so re-raise here to
-  // keep `parseErrors` behaving identically across both front-ends.
+  // oxc reports syntax errors instead of throwing. The pipeline tells an
+  // unparseable file from a parsed one by the throw, so re-raise here (#165).
   const fatal = result.errors.filter((error) => error.severity === 'Error');
   if (fatal.length > 0) {
-    throw new Error(fatal.map((error) => error.message).join('\n'));
+    // The codeframe shows the offending line and column, not just the message.
+    throw new Error(
+      fatal
+        .map((error) => error.codeframe?.replace(/^\n/, '') ?? error.message)
+        .join('\n'),
+    );
   }
 
   visitNode(normalizeProgram(result.program, code), state);

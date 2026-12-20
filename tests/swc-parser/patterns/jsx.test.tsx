@@ -1,5 +1,5 @@
 import { beforeAll, describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 import { readFixture } from '../../helpers/read-fixture';
 
 describe('Parser - Direct Import', () => {

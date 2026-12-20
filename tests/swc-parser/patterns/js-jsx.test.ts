@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - JSX in .js files', () => {
   test('parses JSX syntax in a .js file without throwing', () => {

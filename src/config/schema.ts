@@ -109,13 +109,6 @@ const ReleaseAgeRuleOrArraySchema = z.union([
   z.array(ReleaseAgeRuleConfigSchema),
 ]);
 
-/**
- * Which parser analyzes source files. 'swc' is the default and supported
- * one. 'oxc-experimental' uses oxc-parser, normalized to SWC's AST, so only
- * the parse step differs.
- */
-const ParserSchema = z.enum(['swc', 'oxc-experimental']);
-
 // The same rule schemas as base `rules`, 'off' included.
 const OverrideRulesSchema = z
   .object({
@@ -227,8 +220,6 @@ export const HermexConfigSchema = z
     excludes: z
       .array(z.string())
       .default(['**/node_modules/**', '**/dist/**', '**/build/**']),
-
-    parser: ParserSchema.default('swc'),
 
     packages: z
       .object({
@@ -374,7 +365,6 @@ export type HermexConfigInput = z.input<typeof HermexConfigSchema>;
 
 // Sub-types derived from the output shape so they can never drift from the schema
 export type RuleSeverity = z.infer<typeof RuleSeveritySchema>;
-export type ParserName = z.infer<typeof ParserSchema>;
 export type RuleConfig = z.infer<typeof RuleConfigSchema>;
 export type PackageFieldRule = z.infer<typeof PackageFieldRuleSchema>;
 /** `maxSize` is normalized to whole bytes on parse — authored as `number | string`, read as `number`. */

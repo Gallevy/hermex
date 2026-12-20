@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCode } from '../../../src/swc-parser';
+import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - advanced patterns', () => {
   test('React.lazy(() => import(...)) is tracked in patterns.advanced.lazy', () => {

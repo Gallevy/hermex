@@ -1,4 +1,4 @@
-import type { UsageReport } from '../swc-parser';
+import type { UsageReport } from '../swc-parser/types';
 import type { ResolvedHermexConfig } from '../config/types';
 import type { LockfileResolutionMap, MultiVersionMap } from '../lock-parser';
 import type { RuleViolation } from '../rules/evaluator';

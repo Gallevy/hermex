@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { join } from 'node:path';
-import { parseCode, parseFile } from '../../src/swc-parser';
+import { parseCode, parseFile } from '../../src/oxc-parser';
 
 const FIXTURE = join(
   __dirname,
@@ -10,7 +10,7 @@ const FIXTURE = join(
   '01-direct-usage.tsx',
 );
 
-describe('swc-parser - syntax selection by file extension', () => {
+describe('parser - syntax selection by file extension', () => {
   test('a .ts file is parsed as TypeScript without JSX', () => {
     const code = `
       import { Button } from '@ui/components';
@@ -48,7 +48,7 @@ describe('swc-parser - syntax selection by file extension', () => {
   });
 });
 
-describe('swc-parser - parseFile', () => {
+describe('parser - parseFile', () => {
   test('reads a file from disk and reports against its path', () => {
     const report = parseFile(FIXTURE);
 
