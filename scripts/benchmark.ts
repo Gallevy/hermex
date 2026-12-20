@@ -10,7 +10,8 @@
  *   node scripts/benchmark.ts --no-network                   skip registry scenarios
  *
  * Writes `results.json` and `report.md` to `--out` (default
- * `.benchmark/<timestamp>`). Network scenarios hit registry.npmjs.org, so
+ * `.benchmark/<timestamp>`); installs and repo checkouts go to `--work`
+ * (default `<tmpdir>/hermex-benchmark`) and are reused between runs. Network scenarios hit registry.npmjs.org, so
  * their times vary between runs and machines; compare versions within one
  * report, not across reports.
  */
@@ -26,7 +27,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { cpus, totalmem } from 'node:os';
+import { cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -140,7 +141,9 @@ function parseArgs(argv: string[]): Options {
     throw new Error(`Unknown --repos: ${unknown.join(', ')}`);
   const runs = value('--runs');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const work = resolve(value('--work') ?? join(repoRoot, '.benchmark', 'work'));
+  // Outside the repo: the checked-out repos carry their own tests and configs,
+  // which vitest, oxlint and oxfmt would otherwise pick up.
+  const work = resolve(value('--work') ?? join(tmpdir(), 'hermex-benchmark'));
   return {
     versions: (value('--versions') ?? '2.11.1,local').split(','),
     repos: REPOS.filter((r) => repoIds.includes(r.id)),
