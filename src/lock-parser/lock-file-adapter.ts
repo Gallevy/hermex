@@ -5,10 +5,9 @@ export type MultiVersionMap = Record<string, string[]>;
 
 export interface PackageResolution {
   /**
-   * The version resolved for this package's root/direct dependency
-   * declaration. `null` when the package isn't a direct dependency of the
-   * root project (purely transitive), or root resolution genuinely
-   * couldn't be determined (e.g. yarn without a readable package.json).
+   * The root project's direct dependency version. `null` when the package is
+   * purely transitive or the root can't be determined (yarn without a
+   * readable package.json).
    */
   rootVersion: string | null;
   /**
@@ -48,10 +47,8 @@ export function readAndParseLockfile<T>(
 }
 
 /**
- * Accumulates per-package resolution data (every resolved version, plus
- * which one — if any — is the root/direct dependency's version) while an
- * adapter walks its lockfile in a single pass, then builds the final
- * `LockfileResolutionMap` with sorted, deduplicated version lists.
+ * Collects every resolved version per package, and which one is the root's,
+ * during an adapter's single pass over its lockfile.
  */
 export function createResolutionAccumulator(): {
   addVersion(pkgName: string, version: string): void;
@@ -82,10 +79,9 @@ export function createResolutionAccumulator(): {
 }
 
 /**
- * Orders versions by semver, with non-semver strings (git URLs, `file:` links,
- * workspace protocol) collated last in stable lexicographic order. A plain
- * `.sort()` here put 1.10.0 before 1.9.0; `semver.compare` alone throws on the
- * non-semver strings lockfiles legitimately contain.
+ * Orders versions by semver, with non-semver strings (git URLs, `file:`,
+ * workspace protocol) last in lexicographic order. `semver.compare` alone
+ * throws on those.
  */
 export function compareVersions(a: string, b: string): number {
   const aValid = semver.valid(a);

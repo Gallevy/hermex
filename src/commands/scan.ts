@@ -81,8 +81,7 @@ function printScanResults(
   rules: ResolvedReleaseAgeRuleConfig[],
 ) {
   if (config.output.packages) {
-    // The rule entries reach the table because a row's recommendation is
-    // policy-derived and no longer cached on the package (#189).
+    // The table derives each row's recommendation from the rule entries (#189).
     printPackages(aggregated, config.output.packages, rules);
   }
 

@@ -2,13 +2,6 @@ import type { ImportDeclaration } from '@swc/core';
 import type { ParserState } from '../types';
 import { lineOf } from '../utils/span';
 
-/**
- * Analyzes import declarations and tracks all types:
- * - Default imports
- * - Named imports
- * - Namespace imports
- * - Aliased imports
- */
 export function analyzeImportDeclaration(
   node: ImportDeclaration,
   state: ParserState,

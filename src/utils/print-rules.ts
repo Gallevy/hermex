@@ -10,9 +10,7 @@ import { formatTruncatedList } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 
 export function formatRuleType(violation: RuleViolation): string {
-  // A plugin's rule id is its own namespace (`oxlint/no-unused-vars`) and
-  // hermex neither parses nor shortens it — orchestrating means passing the
-  // wrapped tool's identifiers through, not translating them (#102).
+  // Plugin rule ids pass through untouched (#102).
   if (isPluginViolation(violation)) return violation.ruleId;
 
   switch (violation.ruleId) {
@@ -49,13 +47,8 @@ function basename(file: string): string {
 }
 
 /**
- * Describes one *group* of atomic violations that share a `groupKeyFor` key
- * (i.e. came from the same rule-config-entry) as a single row — this is
- * what reconstructs today's folded display (`no-files`, `require-codeowners`,
- * `max-file-size`) from what are now atomic violation records. Every group
- * this is called with is homogeneous: same `ruleId`, same `patterns`,
- * same `severity` (they came from one rule entry), so reading fields off
- * `group[0]` for anything not itself the varying subject is safe.
+ * One row for a group of violations from the same rule entry. A group shares
+ * `ruleId`, `patterns` and `severity`, so reading those off `group[0]` is safe.
  */
 function describeGroup(group: CoreRuleViolation[]): string {
   const v0 = group[0];
@@ -123,21 +116,16 @@ function describeGroup(group: CoreRuleViolation[]): string {
   }
 }
 
-/** One row per violation — each subject (a forbidden package, a deprecated
- * package, a forbidden field) is individually actionable, so folding them
- * would hide which specific ones to fix. Matches today's existing display for these rules,
- * which already emit one violation per subject. */
+/** One row per violation: each forbidden package or field is its own fix. */
 function describeIndividual(v: CoreRuleViolation): string {
   const patterns = v.patterns.join(', ');
   const suffix = v.message ? chalk.gray(` — ${v.message}`) : '';
 
   if (v.ruleId === 'no-packages')
     return `${v.packageName ?? patterns} is forbidden${suffix}`;
-  // The publisher's notice stands in for a message only when the policy
-  // author wrote none: two gray em-dash clauses in a row read terribly, and
-  // between the two the author's own wording should win. Showing it at all
-  // matters because this row is the only place the notice reaches
-  // `--summary-file`, which renders Rules but never the stdout Notes block.
+  // The publisher's notice stands in only when the author wrote no message,
+  // and must show here because Rules is the only place `--summary-file`
+  // carries it.
   if (v.ruleId === 'no-deprecated-packages')
     return `${v.packageName} is deprecated${suffix || chalk.gray(` — ${v.deprecated}`)}`;
   if (v.ruleId === 'no-package-fields')
@@ -146,9 +134,7 @@ function describeIndividual(v: CoreRuleViolation): string {
   return describeGroup([v]);
 }
 
-/** Plugin findings carry a ready-made `message` from the wrapped tool
- * instead of hermex-authored prose about hermex's own rule shapes — and
- * aren't part of the grouping model at all (each is already one row). */
+/** A plugin finding is one row with the wrapped tool's own message. */
 function describePlugin(v: PluginViolation): string {
   const where = v.location
     ? `${v.location.file}${v.location.line !== undefined ? `:${v.location.line}` : ''}`
@@ -158,12 +144,8 @@ function describePlugin(v: PluginViolation): string {
   return where ? `${v.message} ${chalk.gray(`(${where})`)}` : v.message;
 }
 
-/** Rule types whose atomic violations render one row each rather than being
- * folded into one row per group — see `describeIndividual`. Every rule not
- * listed here uses the fold-and-truncate display (`describeGroup`), and
- * `no-outdated-packages` renders nothing here at all (see `printRules`) — its display
- * is the Packages table, not this one. This table is the single place that
- * declares each rule's rendering strategy. */
+/** Rules that render one row per violation. The rest fold into one row per
+ * group, and `no-outdated-packages` renders only in the Packages table. */
 const ONE_ROW_PER_VIOLATION = new Set<CoreRuleViolation['ruleId']>([
   'no-packages',
   'no-deprecated-packages',
@@ -172,26 +154,14 @@ const ONE_ROW_PER_VIOLATION = new Set<CoreRuleViolation['ruleId']>([
 
 export interface Row {
   rule: string;
-  /** Never includes the severity icon — callers render it themselves
-   * (`printRules` embeds it in this same cell; `write-summary-file.ts`
-   * puts it in its own leading column), since the two surfaces use
-   * different table shapes for it. */
+  /** Without the severity icon: each surface places it differently. */
   description: string;
   severity: RuleViolation['severity'];
 }
 
 /**
- * Describes a single violation on its own — for a plugin finding or a
- * `no-packages`/`no-deprecated-packages`/`no-package-fields` hit this is
- * exactly what shows up in
- * `buildRuleRows`'s output (each already renders one row per violation); for
- * a fold-style rule (`no-files`, `max-file-size`, `require-codeowners`, or
- * any absence rule) it describes that one violation in isolation, as if it
- * were the only member of its group — useful for callers that already have
- * a single violation in hand and don't need `buildRuleRows`'s grouping.
- * `no-outdated-packages` has no dedicated description here since it never renders in
- * this table at all (see `printRules`); it falls through to the generic
- * "not present" default, same as any other unhandled shape.
+ * Describes a single violation on its own, as if it were the only member of
+ * its group.
  */
 export function describeViolation(v: RuleViolation): string {
   if (isPluginViolation(v)) return describePlugin(v);
@@ -200,17 +170,11 @@ export function describeViolation(v: RuleViolation): string {
 }
 
 /**
- * Turns a flat list of atomic violations into display rows: one row per
- * group for fold-style rules (`no-files`, `max-file-size`,
- * `require-codeowners`, and every absence rule, which are always
- * single-member groups), one row per violation for the package and field
- * rules in `ONE_ROW_PER_VIOLATION`, one row per finding for plugins, and
- * zero rows for `no-outdated-packages` (its display is the Packages table). Shared
- * by the terminal table (`printRules`) and `--summary-file`
- * (`write-summary-file.ts`) so the two surfaces can never render a
- * different row count for the same violations. Row order follows the order
- * of `violations`, which `runPipeline` has already sorted by severity — so
- * callers pass `aggregated.ruleViolations` straight through (#147).
+ * Turns atomic violations into display rows: one per group for fold-style
+ * rules, one per violation for `ONE_ROW_PER_VIOLATION` and plugins, none for
+ * `no-outdated-packages`. Shared by `printRules` and `--summary-file` so both
+ * show the same rows. Keeps the order of `violations`, which the pipeline
+ * already sorted (#147).
  */
 export function buildRuleRows(violations: RuleViolation[]): Row[] {
   const rows: Row[] = [];
@@ -218,8 +182,6 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
 
   for (const v of violations) {
     if (isPluginViolation(v)) {
-      // Plugin findings are already atomic and aren't part of this grouping
-      // model — one row each, as always.
       rows.push({
         rule: formatRuleType(v),
         description: describePlugin(v),
@@ -228,10 +190,6 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
       continue;
     }
 
-    // release-age never gets a row here — its display is the Packages
-    // table (formatUpgradeCell/print-packages.ts), not this one. This is a
-    // declared choice, the same kind every rule below makes, not a filter
-    // bolted on for one rule id.
     if (v.ruleId === 'no-outdated-packages') continue;
 
     if (ONE_ROW_PER_VIOLATION.has(v.ruleId)) {
@@ -264,11 +222,7 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
 export function printRules(aggregated: AggregatedReport): void {
   const { ruleViolations } = aggregated;
 
-  // Nothing to report — print nothing at all, rather than a "Rules" header
-  // plus an "All rule checks passed" line with zero rows underneath it.
-  // The overall compliance verdict (printComplianceVerdict) already gives
-  // the definitive pass/fail signal; an empty section here is pure
-  // boilerplate, indistinguishable from "no rules were ever configured."
+  // No section at all when nothing failed: the verdict already says so.
   if (ruleViolations.length === 0) return;
 
   const rows = buildRuleRows(ruleViolations);
@@ -276,8 +230,6 @@ export function printRules(aggregated: AggregatedReport): void {
 
   console.log(chalk.blueBright.bold('\n🔍 Rules\n'));
 
-  // A table, matching the Packages table's shape/scanability, rather than a
-  // bullet list.
   const table = new Table({
     head: ['Rule', 'Description'],
     style: { head: ['cyan'], border: ['gray'] },
@@ -289,12 +241,8 @@ export function printRules(aggregated: AggregatedReport): void {
 
   console.log(table.toString());
 
-  // Tallies `rows`, not the raw `ruleViolations` list — the count below the
-  // table must always equal what's rendered above it (#88's invariant).
-  // release-age violations count toward compliance and the overall verdict
-  // (printComplianceVerdict), but never render a row here — their detail is
-  // the Packages table — so they're deliberately excluded from this
-  // section-local tally, not just folded away by grouping.
+  // Tally the rendered rows, not `ruleViolations`, so the count matches the
+  // table (#88). Release-age hits have no rows here.
   console.log(
     chalk.gray(`\n${formatSeverityTally(rows, { includeInfo: true })}`),
   );

@@ -11,13 +11,9 @@ import type {
 } from './types';
 
 /**
- * Thrown when a plugin's hook rejects or throws. Carries the plugin name so
- * the failure is attributable — "oxlint failed" rather than an anonymous
- * stack out of the middle of the pipeline.
- *
- * A plugin failure aborts the run: a governance tool whose lint plugin
- * quietly did not run while CI stayed green is the worst available failure
- * mode, so hermex reports neither pass nor fail (#102).
+ * Thrown when a plugin's hook fails, naming the plugin. A plugin failure
+ * aborts the run: a lint plugin that silently didn't run while CI stayed
+ * green is the worst outcome for a governance tool (#102).
  */
 export class PluginError extends Error {
   constructor(
@@ -31,10 +27,8 @@ export class PluginError extends Error {
 }
 
 /**
- * Namespaces a plugin's rule id under its canonical name, unless the plugin
- * already did. Both `no-unused-vars` and `oxlint/no-unused-vars` coming from
- * the `oxlint` plugin land on `oxlint/no-unused-vars`, so attribution can't
- * be lost or doubled by an inattentive plugin author.
+ * Prefixes a plugin's rule id with its name, unless it already is, so
+ * `no-unused-vars` and `oxlint/no-unused-vars` both become the latter.
  */
 function namespaceRuleId(pluginName: string, ruleId: string): string {
   const prefix = `${pluginName}/`;
@@ -56,10 +50,8 @@ function buildInventoryView(
     packages: facts.packageDistribution,
     components: facts.topComponents,
     versus: facts.versusResults,
-    // hermex's complete list plus whatever earlier plugins contributed — the
-    // view is rebuilt per plugin so a reporter running last sees everything.
-    // Both halves arrive as arguments: nothing here reaches into a report that
-    // is still being assembled (#84).
+    // Rebuilt per plugin, so a reporter running last sees earlier plugins'
+    // findings too.
     violations: [...hermexViolations, ...pluginViolations],
   };
 }
@@ -77,17 +69,8 @@ export interface RunPluginsOptions {
 }
 
 /**
- * Runs every plugin's `onRunComplete` in array order, sequentially, and
- * returns what they contributed.
- *
- * Sequential rather than parallel because `scripts/output-review.ts` diffs
- * printed output — nondeterministic violation ordering would make every run
- * a false diff. Parallelism is a valid later optimization, but only one that
- * preserves result order.
- *
- * There is no ordering primitive beyond array order (no `enforce: pre|post`,
- * no dependency graph): with a single terminal hook there is no data
- * dependency between plugins, so order only affects how output reads (#102).
+ * Runs every plugin's `onRunComplete` sequentially, in array order, and
+ * returns what they contributed. Sequential so output order is deterministic.
  */
 export async function runPlugins({
   plugins,

@@ -19,11 +19,7 @@ import type { RuleViolation } from './shared';
 
 export { resolveReleaseAgeRule };
 
-/**
- * Narrows the `releaseAge` config block down to the connection/infra fields
- * the registry layer actually takes. Lives here rather than in the command
- * layer so nothing above the rules has to know that block's shape.
- */
+/** The connection fields of the `releaseAge` block, for the registry layer. */
 export function releaseAgeConnection(
   config: ReleaseAgeConfig,
 ): ReleaseAgeConnection {
@@ -64,16 +60,9 @@ interface CopyVerdict {
   breaches: BreachedTier[];
   pendingUpgrade?: PendingUpgrade;
   /**
-   * The oldest release still inside its tier's threshold that would also
-   * leave the copy compliant once installed — the least disruptive upgrade
-   * that would actually satisfy the policy (#198).
-   *
-   * Absent when no such release exists. There is deliberately no fallback
-   * to `latest`: the old shape "recommended" latest with an
-   * `inWindow: false` flag beside it saying the recommendation would not
-   * clear the breach, a contradiction the display then had to decode (#26).
-   * Absent means absent; callers wanting to name *some* newer version fall
-   * back to the breached tier's own newest.
+   * The oldest release still inside its tier's window that would also leave
+   * the copy compliant once installed (#198). No fallback to `latest` when
+   * none exists (#26): callers fall back to the breached tier's newest.
    */
   minimumUpgrade?: {
     version: string;
@@ -289,14 +278,9 @@ function assessCopy(
 }
 
 /**
- * One package's verdict — everything policy decides, and the only place it
- * is decided.
- *
- * Both consumers call this rather than reading a cached answer: the rule,
- * to emit violations, and the Packages table, to render the Minimum target
- * cell for rows no violation covers (an `'off'` entry still renders one).
- * That is what lets `PackageDistribution.releases` stay policy-free while
- * the table still shows a threshold-derived recommendation (#189).
+ * One package's verdict, and the only place policy is decided. The rule and
+ * the Packages table both call it, so `PackageDistribution.releases` stays
+ * free of policy (#189).
  */
 export interface PackageAssessment {
   /** The copy the verdict was measured against — the root one under
@@ -317,14 +301,12 @@ export interface PackageAssessment {
     semverBump: SemverBump;
     releasedDaysAgo: number;
   };
-  /** Whether `target` would actually clear the breach. When false it is
-   * merely the newest thing in the breached tier, and adopting it would
-   * leave you overdue anyway (#26). */
+  /** Whether adopting `target` clears the breach. False when it is only the
+   * breached tier's newest (#26). */
   targetClearsBreach: boolean;
   pendingUpgrade?: PendingUpgrade;
-  /** Copies the scope excluded that are themselves overdue. They never
-   * block `comply`, but hiding them would let real problems pass unnoticed
-   * just because policy does not enforce them (#57). */
+  /** Overdue copies the scope excludes. They never block `comply` but stay
+   * visible (#57). */
   advisoryBreaches: { version: string; tier: OverdueTier }[];
 }
 
@@ -353,9 +335,8 @@ export function assessPackage(
     assessCopy(copy, policy.thresholds, policy.target ?? 'oldest'),
   );
 
-  // Scope decides which copies count. It is applied here, never upstream:
-  // the facts list every resolved copy neutrally, so the same payload
-  // serves a repo enforcing 'root' and one enforcing 'tree' (#189).
+  // Scope is applied here, not upstream, so the same facts serve 'root' and
+  // 'tree' (#189).
   const enforcedIndexes = releases.resolved
     .map((copy, i) => ({ copy, i }))
     .filter(({ copy }) => policy.scope === 'tree' || copy.isRoot)
@@ -370,9 +351,8 @@ export function assessPackage(
       return tier ? [{ version: verdict.version, tier }] : [];
     });
 
-  // No enforced baseline at all — e.g. `scope: 'root'` on a package only
-  // ever pulled in transitively (#62). Nothing can fail comply for it; the
-  // advisory list above still keeps its overdue copies visible.
+  // Nothing enforced, e.g. `scope: 'root'` on a purely transitive package
+  // (#62). The advisory list still shows its overdue copies.
   if (enforced.length === 0) {
     return {
       measuredVersion: releases.resolved[0]?.version ?? '',
@@ -410,15 +390,9 @@ export function assessPackage(
 }
 
 /**
- * Evaluates the `no-outdated-packages` rule over packages already enriched
- * with registry facts: resolves which entry governs each one
- * (`resolveReleaseAgeRule`, last-match-wins against the implicit `['**']`
- * baseline), assesses it against that entry's thresholds and scope, and —
- * unless the entry's severity is `'off'` — emits one atomic violation.
- *
- * Pure and synchronous. The registry I/O lives in `enrichFromRegistry`,
- * shared with `no-deprecated-packages` so the two cost one request per
- * package between them (#107).
+ * Evaluates `no-outdated-packages` over packages already enriched with
+ * registry facts: one violation per package whose governing entry is
+ * breached and not 'off'. Pure; the registry I/O is in `enrichFromRegistry`.
  */
 export function evaluateOutdatedPackages(
   packages: PackageDistribution[],
@@ -430,9 +404,7 @@ export function evaluateOutdatedPackages(
   for (const pkg of packages) {
     if (!pkg.releases) continue;
 
-    // Severity comes from the governing entry, never from the facts — an
-    // 'off' entry still carries full release data for the table to render,
-    // it just never becomes a violation (#189).
+    // An 'off' entry still has release data for the table, but no violation.
     const rule = resolveReleaseAgeRule(pkg.packageName, rules);
     if (rule.severity === 'off') continue;
 

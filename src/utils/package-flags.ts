@@ -8,28 +8,16 @@ import type {
 import { isPluginViolation } from '../rules/shared';
 import { severityColor, severityIcon } from './severity-format';
 
-/** The badge word a package rule contributes. Severity-neutral on purpose:
- * the icon beside it carries how hard the rule is enforced, which is what
- * every other surface already does. `[BANNED]`/`[RESTRICTED]` failed that
- * test — one rule, two adjectives, and no config concept behind either
- * (#86).
- *
- * Lowercase, matching the semver words in the Minimum target column beside
- * it and the rule ids these come from. The icon is already doing the
- * shouting; uppercasing the word too just put two casing conventions in one
- * row. */
+/** The badge word a package rule contributes. Severity-neutral: the icon
+ * beside it says how hard the rule is enforced (#86). */
 export type PackageFlagLabel = 'forbidden' | 'deprecated';
 
 export interface PackageFlag {
   ruleId: CoreRuleViolation['ruleId'];
-  /** A badge exists if and only if a violation does, so this is always a
-   * real violation's severity — never a config-resolved one. That's what
-   * keeps a badge and its rules-table row from ever disagreeing. */
+  /** The violation's severity, so a badge can't disagree with its Rules row. */
   severity: RuleViolation['severity'];
   label: PackageFlagLabel;
-  /** Long-form context (the publisher's deprecation notice). Rendered in
-   * the Notes block below the table, never inside a cell — a table cell is
-   * the wrong shape for a sentence. */
+  /** Long-form context such as the deprecation notice, shown in Notes. */
   detail?: string;
 }
 
@@ -39,11 +27,7 @@ type Contribute = (
   violations: RuleViolation[],
 ) => Omit<PackageFlag, 'ruleId'> | undefined;
 
-/**
- * Plugin findings are excluded before the id check, not merely to narrow
- * the type: this column joins on hermex's own rules, and a plugin's id
- * space is its own (#102).
- */
+/** Plugin findings are excluded: their rule ids are their own (#102). */
 function findForbidViolation(
   packageName: string,
   violations: RuleViolation[],
@@ -85,20 +69,8 @@ const deprecatedFlag: Contribute = (pkg, violations) => {
 };
 
 /**
- * The single place that declares each package rule's badge — the Packages
- * table's counterpart to `ONE_ROW_PER_VIOLATION` in `print-rules.ts`.
- * Adding a package rule to the table is one entry here and nothing else:
- * no new column, no change to any renderer.
- *
- * An ordered array rather than a Record keyed by rule id, because array
- * order IS badge order on the row — a Record would make that ordering
- * implicit and fragile.
- *
- * `no-outdated-packages` deliberately has no entry. Its verdict is a version
- * comparison, not a flag, so its display is the Installed/Minimum target
- * columns — the same kind of declared rendering choice `NoOutdatedPackagesViolation`
- * (`src/rules/shared.ts`) already makes about it rendering no rules-table
- * row either.
+ * Each package rule's badge, in badge order. `no-outdated-packages` has none:
+ * its verdict is the Installed and Minimum target columns.
  */
 const PACKAGE_FLAG_CONTRIBUTORS: readonly {
   ruleId: CoreRuleViolation['ruleId'];
@@ -108,11 +80,8 @@ const PACKAGE_FLAG_CONTRIBUTORS: readonly {
   { ruleId: 'no-deprecated-packages', contribute: deprecatedFlag },
 ];
 
-/**
- * Every package rule's badge for one row, in declaration order. `ruleId` is
- * stamped on from the registry entry rather than returned by the
- * contributor, so a contributor structurally cannot mislabel its own rule.
- */
+/** Every badge for one row. `ruleId` comes from the registry entry, so a
+ * contributor can't mislabel itself. */
 export function collectPackageFlags(
   pkg: PackageDistribution,
   violations: RuleViolation[],
@@ -125,9 +94,7 @@ export function collectPackageFlags(
   return flags;
 }
 
-/** The Flags cell: `icon label` per badge, space-joined; empty when no
- * rule flagged the row. Colored — cli-table3 measures with `string-width`,
- * which ignores ANSI, so column math is unaffected. */
+/** The Flags cell. Colored is safe: cli-table3 measures width without ANSI. */
 export function formatPackageFlags(flags: PackageFlag[]): string {
   return flags
     .map(
@@ -137,8 +104,7 @@ export function formatPackageFlags(flags: PackageFlag[]): string {
     .join(' ');
 }
 
-/** Notes-line facts for the badges carrying long-form context, phrased to
- * read as a continuation of the badge itself ("deprecated: <notice>"). */
+/** Notes-line text for badges with long-form context ("deprecated: <notice>"). */
 export function describeFlagDetails(flags: PackageFlag[]): string[] {
   return flags
     .filter((flag) => flag.detail !== undefined)

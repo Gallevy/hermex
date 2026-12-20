@@ -52,32 +52,13 @@ export interface PackageInventoryEntry {
   /** Matches `packages.ignore`. Kept in the inventory rather than filtered out at construction so each consumer can decide — the packages table and forbid rules skip these, `require-packages` deliberately does not. */
   ignored: boolean;
   usageCount: number;
-  /**
-   * How many distinct components this package supplies. The names themselves
-   * live only in the aggregator's flat component list (#79) — carrying them
-   * here too meant the same strings were serialized twice, and every
-   * consumer had to decide which copy was canonical.
-   */
+  /** How many distinct components this package supplies. The names live in the aggregator's component list (#79). */
   componentCount: number;
   /**
-   * How many scanned files import this package, counted once per file however
-   * many specifiers that file pulls in (see `collectImportedPackages`).
-   *
-   * The one axis that answers "how much of this repo leans on this package"
-   * for a package that renders nothing. `usageCount` cannot: it counts JSX
-   * elements, so `moment` vs `date-fns` reads 0 vs 0 no matter how far a
-   * migration has actually got (#174).
-   *
-   * Files, rather than import statements or bound symbols, because that is
-   * the unit a migration is done in and the one a reader can check by grep:
-   * `import { format, parse, addDays } from 'date-fns'` is one file that
-   * depends on date-fns, not three, and refactoring it into one symbol must
-   * not look like progress.
-   *
-   * This is deliberately *not* the full imported axis of #163 — no per-file
-   * sites, no `tsconfig` path resolution, no record of unresolved
-   * specifiers. It is a scalar, and it leaves `usageCount` alone rather than
-   * reinterpreting it, so #163 stays free to decide the richer shape.
+   * How many scanned files import this package, once per file however many
+   * specifiers it imports. Files are the unit a migration is done in, and
+   * unlike `usageCount` this sees packages that render nothing (#174). The
+   * full imported axis is #163.
    */
   importingFileCount: number;
 }
@@ -102,12 +83,8 @@ export interface BuildInventoryInput {
  */
 const NON_PACKAGE_SOURCES = new Set(['local', 'unknown']);
 
-/**
- * Compiles a glob list once and reuses it. `micromatch.isMatch` re-parses its
- * patterns on every call, which is fine for a handful of packages but not
- * when the inventory spans an entire lockfile (thousands of entries × every
- * configured pattern).
- */
+/** Compiles the globs once: `micromatch.isMatch` re-parses them on every
+ * call, and the inventory spans the whole lockfile. */
 function createGlobMatcher(patterns: string[]): (name: string) => boolean {
   if (patterns.length === 0) return () => false;
   const matchers = patterns.map((pattern) => micromatch.matcher(pattern));
@@ -134,13 +111,8 @@ function getPackageVersion(
   return null;
 }
 
-// Same base-package fallback as getPackageVersion (a subpath import like
-// `@scope/pkg/sub` resolves to `@scope/pkg`'s data), but reading the true
-// root/direct-dependency version from the lockfile layer's resolutions
-// rather than the `rootVersion ?? maxSemver(allVersions)` fallback baked
-// into `versions`. `null` here (as opposed to `versions` being silently
-// absent) is the signal `scope: 'root'` needs to correctly decline to
-// enforce a package that was never a direct dependency in the first place.
+// Like getPackageVersion, but the direct-dependency version only. `null`
+// tells `scope: 'root'` the package was never a direct dependency.
 function getRootVersion(
   packageName: string,
   resolutions: LockfileResolutionMap,
@@ -162,15 +134,8 @@ function getRootVersion(
 }
 
 /**
- * The single list of packages every downstream consumer reads.
- *
- * Before this existed, each feature answered "what packages are in this
- * repo?" for itself — the packages table and `no-packages` from import
- * analysis, `require-packages` from the lockfile, `no-package-fields`
- * from the manifest — so a package could be visible to one rule and
- * invisible to another (#75). Merging the three axes once, here, means the
- * features differ only in which axis they *select*, not in what they can
- * see.
+ * The single list of packages every rule and view reads, so they differ
+ * only in which axis they select, never in what they can see (#75).
  */
 export function buildPackageInventory(
   input: BuildInventoryInput = {},
@@ -208,16 +173,9 @@ export function buildPackageInventory(
     }
   }
 
-  // Used packages first so the inventory (and every view derived from it)
-  // stays usage-ordered; declared-only and transitive packages follow.
-  //
-  // The imported axis sits second, between them, and the position is
-  // deliberate: the sort below is by `usageCount` alone, so every package
-  // that renders nothing ties at 0 and this insertion order is what actually
-  // ranks the tail. Ordering it rendered → imported → neither keeps the whole
-  // list reading as "how much does this repo lean on it", rather than putting
-  // a package the repo imports on every page below one nothing has ever
-  // referenced.
+  // Insertion order ranks the tail: the sort below is by `usageCount` alone,
+  // so everything that renders nothing ties at 0. Rendered, then imported,
+  // then the rest.
   const names = new Set<string>([
     ...usage.keys(),
     ...(importingFiles?.keys() ?? []),
@@ -256,15 +214,9 @@ export function isDeclared(entry: PackageInventoryEntry): boolean {
 }
 
 /**
- * Rendered as a JSX component by scanned source.
- *
- * Narrower than its name suggests, and deliberately left that way: widening
- * it to include `importingFileCount` would move packages in and out of
- * `isOwnedByRepo`, and with it the packages table, `no-packages` and
- * release-age enrichment — a far larger change than #174 asked for. In
- * practice it costs nothing: `collectImportedPackages` only resolves
- * specifiers whose package the lockfile layer already knows, so anything it
- * counts is in the inventory on the installed axis regardless.
+ * Rendered as a JSX component by scanned source. Imports alone don't count,
+ * which costs nothing in practice: every imported package it could resolve
+ * is in the lockfile, so `isOwnedByRepo` already includes it.
  */
 export function isUsed(entry: PackageInventoryEntry): boolean {
   return entry.usageCount > 0;
@@ -284,20 +236,9 @@ export function isInstalled(
 }
 
 /**
- * Packages this repo owns — the ones it can actually add or remove. Excludes
- * purely transitive dependencies (nothing the repo can do about those short
- * of dropping the parent) and anything under `packages.ignore`.
- *
- * "Declared" is taken from two independent sources: `package.json`, and the
- * lockfile's own record of the root project's direct dependencies (pnpm's
- * `importers`, npm's root `packages` entry, yarn's ranges read back from the
- * manifest). They normally agree, and either one alone is enough — so a repo
- * whose manifest cannot be read still gets its direct dependencies checked,
- * and a manifest entry missing from the lockfile is still checked too.
- *
- * The used axis is included because a package can be imported without being
- * declared anywhere (a phantom dependency), and that is still the repo's to
- * remove.
+ * Packages this repo can add or remove: declared in `package.json`, a direct
+ * dependency in the lockfile, or used (a phantom dependency is still the
+ * repo's to remove). Excludes purely transitive and ignored packages.
  */
 export function isOwnedByRepo(entry: PackageInventoryEntry): boolean {
   return (

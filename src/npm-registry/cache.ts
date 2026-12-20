@@ -28,11 +28,8 @@ interface CacheEntry {
  * Where one package's entry lives for one registry.
  *
  * The folder is the host plus a short hash of the full URL, so two
- * registries on the same host (e.g. two Artifactory repos) get separate
- * folders instead of overwriting each other's entries (#210). The raw URL
- * can't be the folder name itself: `/`, `:` and `?` aren't valid in Windows
- * paths, and a long URL can hit OS path-length limits. The hash keeps the
- * name short and safe, and the host keeps it readable.
+ * registries on one host don't overwrite each other (#210). The URL itself
+ * can't be a folder name: Windows rejects `/`, `:` and `?`.
  */
 export function cachePathFor(
   registryUrl: string,

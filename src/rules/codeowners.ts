@@ -89,15 +89,9 @@ export function codeownersPatternToGlobs(pattern: string): string[] {
   return globs;
 }
 
-// Precompiled-matcher cache, keyed by the entries array identity. Avoids
-// re-parsing each entry's glob(s) into a regex on every findOwningEntry()
-// call — evaluateCodeowners calls this once per scanned file against the
-// same `entries` array (both directly, and via fileIsOwned), so this turns
-// an O(files x entries) sequence of fresh `micromatch.isMatch` glob
-// evaluations into a one-time compile plus cheap `RegExp.test` calls.
-// Entries are treated as static for the lifetime of one `entries` array; a
-// WeakMap means a fresh `entries` array (e.g. a new `parseCodeowners` call)
-// naturally gets a fresh compiled cache instead of reading stale matchers.
+// Compiled matchers per `entries` array. evaluateCodeowners matches every
+// scanned file against the same entries, so compiling once turns repeated
+// glob parsing into `RegExp.test` calls.
 const compiledMatchersCache = new WeakMap<CodeownersEntry[], RegExp[][]>();
 
 function getCompiledMatchers(entries: CodeownersEntry[]): RegExp[][] {

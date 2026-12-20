@@ -1,25 +1,13 @@
 import chalk from 'chalk';
 import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
 
-/**
- * The versus bars: each group's split across the packages it names.
- *
- * The number behind every bar is how many scanned *files import* each
- * side's packages, not how many times they are rendered — see
- * `VersusEntry.count` for why that changed in #174.
- */
+/** The versus bars. Each bar counts the files importing a side (#174). */
 const BAR_WIDTH = 30;
 
 /**
- * The counts behind one bar: files first, because that is what the split is
- * measured in, then renders when there are any.
- *
- * Renders are shown rather than dropped because the two answer different
- * questions — files are how much of the migration is done, renders are how
- * much editing is left — and a package used densely in a few files looks very
- * different on the two. They are omitted for a package that renders nothing,
- * which is every function-only package, rather than printing a `0 renders`
- * that reads as a finding instead of as "not applicable".
+ * The counts behind one bar: files, then renders when there are any.
+ * Renders are left out for function-only packages, where `0 renders` would
+ * read as a finding.
  */
 function describeEntry(
   entry: Pick<VersusEntry, 'count' | 'renderCount'>,
@@ -33,12 +21,8 @@ function describeEntry(
 }
 
 /**
- * A pooled side's breakdown (#206), one gray row per package under its bar:
- * the side's total says how far the migration has got, these say which of
- * the old packages are holding it back.
- *
- * Counts only, no bars or percentages: a file importing two members counts
- * for both rows but once for the side, so the rows need not add up to it.
+ * A pooled side's breakdown (#206), one gray row per package. Counts only:
+ * a file importing two members counts for both, so rows needn't add up.
  */
 function printMembers(entry: VersusEntry): void {
   const members = entry.members ?? [];
@@ -71,10 +55,8 @@ function printVersusResult(result: VersusResult) {
     const name = entry.packageName.padEnd(maxNameLen);
     const bar = renderBar(entry.percentage);
     const pct = chalk.bold(`${entry.percentage.toFixed(1)}%`);
-    // Named per entry rather than only in the footer below: in a group where
-    // one side is a real dependency and the other is a typo, the totals are
-    // non-zero, so the footer never fires and the missing package silently
-    // reads as "0% migrated" instead of "not here at all" (#174).
+    // Named per entry: when the other side is non-zero the footer never
+    // fires, and a typo would read as "0% migrated" (#174).
     const detail = entry.present
       ? describeEntry(entry)
       : '(not found in this repo)';

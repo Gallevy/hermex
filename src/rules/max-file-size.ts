@@ -19,10 +19,8 @@ function fileSizeBytes(filePath: string): number | null {
 }
 
 /**
- * Flags files that exceed their rule's `maxSize` — one violation per
- * oversize file. `print-rules.ts`'s default fold renderer groups these back
- * into one row (largest first, truncated), same display as before this rule
- * type became atomic.
+ * One violation per file over its rule's `maxSize`. The rules table folds
+ * them into one row per rule, largest first.
  */
 export function evaluateMaxFileSize(
   repoPath: string,

@@ -21,13 +21,8 @@ export function countPatterns(
     'imports.namespace',
     report.patterns.imports.namespace.length,
   );
-  // Aliased imports are a subset of `imports.named` (every aliased import is
-  // also a named import — see imports.ts), reported here as an informational
-  // duplicate rather than subtracted out of `imports.named`. Subtracting
-  // would make `imports.named` + `imports.named.aliased` sum to a smaller
-  // total than `totalUsagePatterns`, which independently double-counts
-  // aliased imports (namedImports and aliasedImports are separate
-  // collections in ParserState — see report.ts's calculateTotalPatterns).
+  // Aliased imports are also named imports. They're reported as a duplicate,
+  // not subtracted, because `totalUsagePatterns` counts them twice too.
   increment(
     patternMap,
     'imports.named.aliased',

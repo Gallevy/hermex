@@ -18,10 +18,8 @@ export interface LockfileResult {
   /** Complete per-package resolution data — root version (if determinable) and every resolved copy. */
   resolutions: LockfileResolutionMap;
   /**
-   * The single "installed version" per package: `rootVersion` when known,
-   * otherwise the highest semver among `allVersions` (undeterminable root,
-   * e.g. a yarn package with no readable package.json, or a purely
-   * transitive dependency).
+   * One installed version per package: `rootVersion` when known, otherwise
+   * the highest of `allVersions`.
    */
   versions: Record<string, string>;
   multiVersions: MultiVersionMap;
