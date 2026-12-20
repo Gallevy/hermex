@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --format json --config configs/minimal.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/configs/minimal.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/README.md)) · **Case** [`scan-json-toggles`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/cases/scan-json-toggles.md))
+**Config** [`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures/configs/minimal.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures/README.md)) · **Case** [`scan-json-toggles`](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures/cases/scan-json-toggles.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-json-toggles`</sub>
 
 ## Config
 
-[`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/7e245f881e16af1c6788dbc68f4e9e3b3e963b43/fixtures/configs/minimal.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/43b97d1e0e78dc438148e2b6e355e439f635ef6d/fixtures/configs/minimal.config.ts) — resolved, as the loader sees it
 
 ```json
 {
