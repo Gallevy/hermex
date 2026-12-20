@@ -21,6 +21,12 @@ packages:
     resolution: {integrity: sha512-mock}
     peerDependencies:
       react: ^17.0.0
+    dependencies:
+      '@hermex/widget-runtime': 1.0.0
+
+  # Transitive only: never in `importers`, so it has no root copy.
+  '@hermex/widget-runtime@1.0.0':
+    resolution: {integrity: sha512-mock}
 
   react@18.3.1:
     resolution: {integrity: sha512-mock}

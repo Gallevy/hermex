@@ -5,6 +5,8 @@ export default {
   ...base,
   rules: {
     ...base.rules,
-    'no-outdated-packages': [{ severity: 'error', patterns: ['react'], scope: 'tree' }],
+    'no-outdated-packages': [
+      { severity: 'error', patterns: ['react', '@hermex/widget-runtime'], scope: 'tree' },
+    ],
   },
 } satisfies HermexConfigInput;

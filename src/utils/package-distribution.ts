@@ -1,7 +1,7 @@
-import micromatch from 'micromatch';
 import type { UsageReport } from '../swc-parser';
 import type { PackageReleases } from '../npm-registry/types';
 import type { ResolvedHermexConfig } from '../config/types';
+import { resolveReleaseAgeRule } from '../config/overrides';
 import type {
   DependencyBucket,
   PackageInventoryEntry,
@@ -154,10 +154,11 @@ export function findComponentSource(
  * The packages table and JSON `packages[]`: the packages this repo owns
  * (`isOwnedByRepo`), whether rendered, imported or only declared (#78).
  *
- * Purely transitive packages stay out, except one matched by an
- * `error`-severity `no-outdated-packages` entry: dropping it would exempt a
- * package the author made mandatory. `warn`/`info` catch-alls don't count,
- * or `['**']` would pull in the whole lockfile.
+ * Purely transitive packages stay out, except one whose governing
+ * `no-outdated-packages` entry is `error` with `scope: 'tree'`: dropping it
+ * would exempt a package the author made mandatory. Under `scope: 'root'` a
+ * transitive package can't fail `comply`, so pulling it in would only add a
+ * registry lookup, which on `['**']` means the whole lockfile (#219).
  *
  * Release-age enrichment looks up every package here that is installed (#171).
  */
@@ -166,10 +167,9 @@ export function calculatePackageDistribution(
   config?: ResolvedHermexConfig,
 ): PackageDistribution[] {
   const releaseAgeRules = config?.rules['no-outdated-packages'] ?? [];
-  const releaseAgePatterns = releaseAgeRules
-    .filter((r) => r.severity === 'error')
-    .flatMap((r) => r.patterns);
-  const enforcesUnownedPackages = releaseAgePatterns.length > 0;
+  const enforcesUnownedPackages = releaseAgeRules.some(
+    (r) => r.severity === 'error' && r.scope === 'tree',
+  );
 
   const distribution = inventory
     .filter((entry) => {
@@ -177,11 +177,12 @@ export function calculatePackageDistribution(
       if (isOwnedByRepo(entry)) return true;
       // Transitive, but explicitly made mandatory. Needs an installed version
       // to have a release date to check.
-      return (
-        enforcesUnownedPackages &&
-        isInstalled(entry) &&
-        micromatch.isMatch(entry.packageName, releaseAgePatterns)
+      if (!enforcesUnownedPackages || !isInstalled(entry)) return false;
+      const governing = resolveReleaseAgeRule(
+        entry.packageName,
+        releaseAgeRules,
       );
+      return governing.severity === 'error' && governing.scope === 'tree';
     })
     .map((entry) => ({
       packageName: entry.packageName,
