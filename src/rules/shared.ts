@@ -5,7 +5,7 @@ import type {
   DeclaredPackages,
   DependencyBucket,
 } from '../utils/package-inventory';
-import type { OverdueTier } from '../npm-registry/types';
+import type { OverdueTier, SemverBump } from '../npm-registry/types';
 // Type-only: `RuleViolation` includes `PluginViolation` while
 // `PluginInventoryView` exposes `RuleViolation`. The cycle is legal for
 // types and erased at runtime.
@@ -96,6 +96,11 @@ export interface NoOutdatedPackagesViolation extends BaseViolation<'no-outdated-
   overdueTier: OverdueTier;
   /** How far past its threshold the governing tier is. */
   daysOverdue: number;
+  /** What to upgrade to, per the entry's `target` strategy (#216). */
+  target: { version: string; semverBump: SemverBump; releasedDaysAgo: number };
+  /** Whether adopting `target` clears the breach. False when no in-window
+   * release does and `target` is the breached tier's newest (#26). */
+  targetClearsBreach: boolean;
   /** Which copies the verdict counted: 'root' only the direct dependency,
    * 'tree' every resolved copy (#57). */
   scope: 'root' | 'tree';

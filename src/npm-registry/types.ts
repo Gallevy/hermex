@@ -43,6 +43,42 @@ export interface PackageReleases {
   latestReleasedDaysAgo?: number;
 }
 
+/** A release named by a {@link ReleaseTierSummary}. */
+export interface ReleaseRef {
+  version: string;
+  releasedDaysAgo: number;
+}
+
+/**
+ * The releases of one bump tier, newer than the copy it hangs off. `oldest`
+ * is what a release-age threshold is measured against; `newest` is what an
+ * upgrade within the tier would move to (#24).
+ */
+export interface ReleaseTierSummary {
+  count: number;
+  oldest: ReleaseRef;
+  newest: ReleaseRef;
+}
+
+/** One resolved copy as the JSON reports it (#216). */
+export interface ResolvedCopyReport {
+  version: string;
+  isRoot: boolean;
+  /** Newer releases grouped by bump tier, relative to `version`. A tier with
+   * nothing newer is absent. */
+  tiers: Partial<Record<SemverBump, ReleaseTierSummary>>;
+  /** Every newer release, oldest first. Only with `output.releases: 'full'`. */
+  newer?: ReleaseInfo[];
+}
+
+/** `PackageReleases` as the JSON reports it: one summary per tier, the full
+ * list only on request (#216). */
+export interface PackageReleasesReport {
+  resolved: ResolvedCopyReport[];
+  latestVersion?: string;
+  latestReleasedDaysAgo?: number;
+}
+
 export interface RegistryPackageInfo {
   name: string;
   time: Record<string, string>;

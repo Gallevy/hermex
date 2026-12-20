@@ -415,6 +415,33 @@ describe('evaluateOutdatedPackages', () => {
     });
   });
 
+  // The JSON no longer lists every release (#216), so the violation carries
+  // the recommendation a reader acts on.
+  it('carries the upgrade target and whether it clears the breach', () => {
+    const cleared = createMockPackage('acme', {
+      version: '1.0.0',
+      releases: createMockReleases({
+        resolved: [
+          createMockCopy('1.0.0', [
+            createMockRelease('1.1.0', 100, 'minor'),
+            createMockRelease('1.2.0', 10, 'minor'),
+          ]),
+        ],
+      }),
+    });
+    const [clearing] = evaluateOutdatedPackages([cleared], [rule('error')]);
+    expect(clearing).toMatchObject({
+      target: { version: '1.2.0', semverBump: 'minor', releasedDaysAgo: 10 },
+      targetClearsBreach: true,
+    });
+
+    const [stuck] = evaluateOutdatedPackages([overdue()], [rule('error')]);
+    expect(stuck).toMatchObject({
+      target: { version: '2.0.0', semverBump: 'major', releasedDaysAgo: 100 },
+      targetClearsBreach: false,
+    });
+  });
+
   // Severity comes from the governing entry, never from the facts. An 'off'
   // entry still leaves full release facts on the package for the table.
   it('stays silent for an off-severity entry while the facts survive', () => {

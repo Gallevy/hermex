@@ -2270,6 +2270,46 @@ describe('printJson', () => {
     expect(parsed.packages[0].releases.deprecated).toBeUndefined();
   });
 
+  it("summarizes releases per tier, listing every release only under output.releases: 'full' (#216)", () => {
+    const aggregated = makeAggregated({
+      packageDistribution: [
+        createMockPackage('acme', {
+          releases: createMockReleases({
+            resolved: [
+              createMockCopy('1.0.0', [
+                createMockRelease('1.1.0', 100, 'minor'),
+                createMockRelease('2.0.0', 10, 'major'),
+              ]),
+            ],
+          }),
+        }),
+      ],
+    });
+
+    printJson(aggregated, makeOutput());
+    const summary = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
+    expect(summary.packages[0].releases.resolved[0]).toEqual({
+      version: '1.0.0',
+      isRoot: true,
+      tiers: {
+        minor: {
+          count: 1,
+          oldest: { version: '1.1.0', releasedDaysAgo: 100 },
+          newest: { version: '1.1.0', releasedDaysAgo: 100 },
+        },
+        major: {
+          count: 1,
+          oldest: { version: '2.0.0', releasedDaysAgo: 10 },
+          newest: { version: '2.0.0', releasedDaysAgo: 10 },
+        },
+      },
+    });
+
+    printJson(aggregated, makeOutput({ releases: 'full' }));
+    const full = JSON.parse(stdoutSpy.mock.calls[1][0] as string);
+    expect(full.packages[0].releases.resolved[0].newer).toHaveLength(2);
+  });
+
   it('passes an explicitly provided compliance result straight through (#55)', () => {
     const aggregated = makeAggregated();
     printJson(aggregated, makeOutput(), {

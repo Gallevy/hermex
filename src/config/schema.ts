@@ -326,6 +326,9 @@ export const HermexConfigSchema = z
         versus: z.boolean().default(true),
         rules: z.boolean().default(true),
         format: z.enum(['human', 'json']).default('human'),
+        /** JSON only: `'full'` adds every newer release to
+         * `packages[].releases` on top of the per-tier summary (#216). */
+        releases: z.enum(['summary', 'full']).default('summary'),
       })
       .strict()
       .default(() => ({
@@ -337,6 +340,7 @@ export const HermexConfigSchema = z
         versus: true,
         rules: true,
         format: 'human' as const,
+        releases: 'summary' as const,
       })),
 
     /**

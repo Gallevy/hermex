@@ -53,6 +53,14 @@ export type {
 } from './utils/package-distribution';
 export type { VersusResult, VersusEntry, VersusMember } from './utils/versus';
 export type { RuleViolation } from './rules/evaluator';
+export type {
+  PackageReleasesReport,
+  ResolvedCopyReport,
+  ReleaseTierSummary,
+  ReleaseRef,
+  ReleaseInfo,
+  SemverBump,
+} from './npm-registry/types';
 export type { ComplianceStatus } from './utils/compliance';
 
 /** Shape of a single entry in `components` — same as `ComponentUsage`, but with `files` as an array (JSON has no `Set`) */
@@ -61,6 +69,18 @@ export interface HermexScanComponent extends Omit<
   'files'
 > {
   files: string[];
+}
+
+/**
+ * Shape of an entry in `packages`: `PackageDistribution` with `releases`
+ * summarized per bump tier. `output.releases: 'full'` adds every newer
+ * release back (#216).
+ */
+export interface HermexScanPackage extends Omit<
+  import('./utils/package-distribution').PackageDistribution,
+  'releases'
+> {
+  releases?: import('./npm-registry/types').PackageReleasesReport;
 }
 
 /**
@@ -88,7 +108,7 @@ export interface HermexScanResult {
    * so it reads 0 for a function-only package; `importingFileCount` counts
    * the files importing it (#174). Omitted when `output.packages: false`.
    */
-  packages?: import('./utils/package-distribution').PackageDistribution[];
+  packages?: HermexScanPackage[];
   /**
    * Every component found, with the package it came from (#79). Omitted
    * when `output.components: false`.
