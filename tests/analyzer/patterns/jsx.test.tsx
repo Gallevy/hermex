@@ -7,8 +7,6 @@ describe('Parser - Direct Import', () => {
 
   beforeAll(async () => {
     code = await readFixture('patterns/01-direct-usage.tsx');
-
-    console.log('COPDE', code);
   });
 
   test('should parse direct import', () => {
