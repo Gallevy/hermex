@@ -244,7 +244,7 @@ describe('writeSummaryFile', () => {
     });
 
     // The row wording is unchanged from when banned packages had their own
-    // renderer here — describeViolation now produces it, so the two
+    // renderer here — buildRuleRows now produces it, so the two
     // duplicated loops could collapse into one (#77).
     it('still shows a banned package as a no-packages line', () => {
       const content = write(
