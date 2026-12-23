@@ -1,0 +1,50 @@
+name: Feature or change
+description: A new rule, option or output, or a change to how one works
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you can't do today, and why it matters. Leave the solution for the next field.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change. Show the config you would write and the output you would expect.
+    validations:
+      required: true
+  - type: dropdown
+    id: contract
+    attributes:
+      label: Does it change the JSON output, the config or the public API?
+      description: These follow the [shared principles](https://github.com/Gallevy/hermex/issues/236). Read them first.
+      options:
+        - 'No'
+        - Yes, it only adds something
+        - Yes, it changes or removes something that exists
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A short checklist that says when this can be closed.
+      placeholder: '- [ ] ...'
+  - type: textarea
+    id: questions
+    attributes:
+      label: Open questions
+      description: Decisions someone has to make first, each with the option you recommend.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open and closed issues for this request.
+          required: true
+        - label: This is one change, not several.
+          required: true

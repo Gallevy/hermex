@@ -50,6 +50,19 @@ comments breed longer ones. Keep them short:
 - An invariant that needs a paragraph to defend it needs a test instead. Name
   the test after the invariant.
 
+## Issues
+
+The templates in `.github/ISSUE_TEMPLATE/` don't apply to issues created through
+the API, so follow them by hand: same headings, same label (`bug` or
+`enhancement`).
+
+- Search open and closed issues first. Extend an existing issue rather than
+  opening a related one.
+- One issue is one change. The title says what is wrong or what should change,
+  in plain words, not as a question.
+- A change to the JSON output, the config or the public API follows the
+  principles in #236. An open question about them goes there, not in a new issue.
+
 ## Plans
 
 `plans/` holds step-by-step handoffs for open work, indexed in

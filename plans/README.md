@@ -19,7 +19,7 @@ re-checked against the code and its issue.
 | [022](022-small-cleanups-docs-sync.md) | Small cleanups: dead `reports` field, enricher lookup, yarn version label | — | Step 3 is already done (`config-v2/` is gone). Step 5 conflicts with `src/npm-registry/enricher.ts`, which calls the cache env vars internal, so decide before running it. |
 | [034](034-dead-code-and-typecheck-tests.md) | Delete dead exports, retire the docs generator, type-check `tests/` | [#116](https://github.com/Gallevy/hermex/issues/116) | Coordinate with 022. |
 | [035](035-coverage-record-and-verdict.md) | Record why each file was skipped; let `comply` fail on degraded coverage | [#129](https://github.com/Gallevy/hermex/issues/129) | Encodes assumptions #129 has not decided. |
-| [036](036-authenticated-registry-cache.md) | Cache authenticated registry responses | [#112](https://github.com/Gallevy/hermex/issues/112) | Encodes assumptions. The cache is still off whenever a token is set (`src/npm-registry/cache.ts`). |
+| [036](036-authenticated-registry-cache.md) | Cache authenticated registry responses | — | From #112, now closed. Encodes assumptions. The cache is still off whenever a token is set (`src/npm-registry/cache.ts`). |
 | [038](038-props-per-usage-and-values.md) | Record props per JSX usage and their static values | [#103](https://github.com/Gallevy/hermex/issues/103) | Encodes assumptions. Depends on 022. |
 | [047](047-shared-cli-table-factory.md) | One factory for the five `cli-table3` report tables | — | From PR #53, refreshed against the current code. |
 
@@ -35,12 +35,10 @@ message.
 
 ## Not planned here
 
-- **Map tickets own these, so don't plan them from here:** SARIF and the GitHub
-  Action ([#106](https://github.com/Gallevy/hermex/issues/106)), Yarn berry
-  ([#121](https://github.com/Gallevy/hermex/issues/121)), the full imported
-  axis ([#163](https://github.com/Gallevy/hermex/issues/163)), the config
-  schema ([#114](https://github.com/Gallevy/hermex/issues/114)) and the JSON
-  contract ([#115](https://github.com/Gallevy/hermex/issues/115)).
+- **These issues own their design, so don't plan them from here:** the JSON
+  output, config and public API
+  ([#236](https://github.com/Gallevy/hermex/issues/236)), and the full imported
+  axis ([#163](https://github.com/Gallevy/hermex/issues/163)).
 - **Settled, don't re-audit:** a dynamic config import and the `--config` path
   are by design, the same as vite and eslint. `js-yaml` v4+ `load()` is safe by
   default. chalk, ora and cli-table3 are runtime dependencies of a CLI.
