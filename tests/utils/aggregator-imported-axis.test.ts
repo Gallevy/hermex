@@ -102,14 +102,31 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
   });
 
   it('does not count relative imports, or specifiers naming no known package', async () => {
-    // 05 imports a type from 03 by relative path, and neither file mentions
-    // a package outside VERSIONS — so nothing but es-toolkit may appear.
+    // 05 imports a type from 03 by relative path and a type from lodash
+    // (#235), and neither file mentions a package outside VERSIONS — so
+    // nothing but es-toolkit may appear.
     const result = await aggregateFixtures(ES_TOOLKIT_FILES);
 
     const counted = result.packageInventory
       .filter((p) => p.importingFileCount > 0)
       .map((p) => p.packageName);
     expect(counted).toEqual(['es-toolkit']);
+  });
+
+  it.each([
+    ["import type { A } from 'lodash';", 0],
+    ["import type A from 'lodash';", 0],
+    ["import type * as A from 'lodash';", 0],
+    ["import { type A, type B } from 'lodash';", 0],
+    ["import { type A as B } from 'lodash';", 0],
+    ["import { type A, get } from 'lodash';", 1],
+    ["import _, { type A } from 'lodash';", 1],
+    ["import type { A } from 'lodash';\nimport { get } from 'lodash';", 1],
+    ["import type { A } from 'lodash';\nconst _ = require('lodash');", 1],
+  ])('%s counts %i file(s)', (code, files) => {
+    const result = aggregateReports([parseCode(code, 'file.ts')], VERSIONS);
+
+    expect(inventoryFor(result, 'lodash')?.importingFileCount).toBe(files);
   });
 
   it('drives the versus split off the imported axis, so a function-only migration reads its real progress', async () => {

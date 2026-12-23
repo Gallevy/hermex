@@ -3113,6 +3113,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/04-function-only-loda
 exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-toolkit.ts matches the swc baseline 1`] = `
 {
   "components": [
+    "Dictionary",
     "Row",
     "groupBy",
     "uniqBy",
@@ -3138,7 +3139,12 @@ exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-t
           "source": "es-toolkit",
         },
         {
-          "line": 341,
+          "line": 441,
+          "name": "Dictionary",
+          "source": "lodash",
+        },
+        {
+          "line": 483,
           "name": "Row",
           "source": "./03-function-only-lodash",
         },
@@ -3150,8 +3156,8 @@ exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-t
     },
   },
   "summary": {
-    "totalComponents": 3,
-    "totalImports": 3,
+    "totalComponents": 4,
+    "totalImports": 4,
   },
 }
 `;

@@ -3,6 +3,8 @@ export interface ImportPattern {
   name: string;
   source: string;
   line?: number;
+  /** Set for `import type { X }` and `import { type X }`; absent otherwise. */
+  typeOnly?: true;
 }
 
 export interface AliasedImport {

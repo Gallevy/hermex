@@ -4,8 +4,11 @@
 // refactored to one without that looking like migration progress.
 import { groupBy, uniqBy } from 'es-toolkit';
 
+// A leftover type import is not a use of lodash, so this file must not add to
+// its count (#235).
+import type { Dictionary } from 'lodash';
 import type { Row } from './03-function-only-lodash';
 
-export function byTeamMigrated(rows: Row[]): Record<string, Row[]> {
+export function byTeamMigrated(rows: Row[]): Dictionary<Row[]> {
   return groupBy(uniqBy(rows, (row) => row.id), (row) => row.team);
 }

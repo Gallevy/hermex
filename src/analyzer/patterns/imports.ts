@@ -6,7 +6,18 @@ import { nameOf } from '../utils/estree';
 interface ImportDeclaration {
   source: { value: string };
   specifiers: Array<{ type: string }>;
+  importKind?: string;
   start: number;
+}
+
+/** `import type { X }` marks the declaration, `import { type X }` the specifier. */
+function typeOnlyFlag(
+  node: ImportDeclaration,
+  spec: { importKind?: string },
+): { typeOnly?: true } {
+  return node.importKind === 'type' || spec.importKind === 'type'
+    ? { typeOnly: true }
+    : {};
 }
 
 export function analyzeImportDeclaration(
@@ -44,6 +55,7 @@ function analyzeDefaultImport(
     name,
     source,
     line: lineOf(node),
+    ...typeOnlyFlag(node, spec),
   });
 
   state.componentNames.add(name);
@@ -61,6 +73,7 @@ function analyzeNamespaceImport(
     name,
     source,
     line: lineOf(node),
+    ...typeOnlyFlag(node, spec),
   });
 
   state.allIdentifiers.add(name);
@@ -79,6 +92,7 @@ function analyzeNamedImport(
     name: importedName,
     source,
     line: lineOf(node),
+    ...typeOnlyFlag(node, spec),
   });
 
   // Track aliases

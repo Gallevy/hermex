@@ -160,7 +160,7 @@ In `--format json`, the same split is under `versus[].entries[]` as `count`, `us
 (with its `renderCount`, `callCount` and `otherCount`), `percentage` and `present` (`packageName` is the side's label). A pooled side also carries
 `members[]` — `packageName`, `count` and the same usage counts for each package it matched; a side that is
 one exact name has no `members`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
-beside `usageCount` — the first counts files, the second counts uses.
+beside `usageCount` — the first counts files, the second counts uses. A file that imports only types from a package doesn't count.
 
 ## Overrides — Repo-Scoped Rules
 
@@ -876,7 +876,7 @@ Every package the repo **owns**: declared in `package.json` (any dependency buck
   "packageName": "moment",
   "version": "2.29.4",           // null when declared but not installed
   "declaredIn": ["devDependencies"],  // empty for a phantom/lockfile-only dep
-  "importingFileCount": 3,            // scanned files that import it
+  "importingFileCount": 3,            // scanned files that import it, not counting type-only imports
   "usageCount": 4,                    // renderCount + callCount + otherCount
   "renderCount": 0,                   // <Button />, <Ds.Button />
   "callCount": 3,                     // moment(), useQuery(), new Client(), css`…`
