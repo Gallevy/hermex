@@ -13,11 +13,7 @@ import {
   readAndParseLockfile,
   compareVersions,
 } from '../../src/lock-parser/lock-file-adapter';
-import {
-  findAndParseLockfile,
-  getPackageVersion,
-  getPackageVersions,
-} from '../../src/lock-parser';
+import { findAndParseLockfile } from '../../src/lock-parser';
 
 // @yarnpkg/lockfile is a CJS bundle that sets `__esModule: true` and exports a
 // `default` that is NOT the module namespace (it's the Lockfile class). In
@@ -37,19 +33,13 @@ describe('PnpmLockfileAdapter', () => {
   const adapter = new PnpmLockfileAdapter();
 
   it('parses pnpm v9 lockfile and returns dependency and devDependency root versions', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'pnpm-lock.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml'));
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
   });
 
   it('strips the pnpm peer-dependency suffix from a dependency version (#25)', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'pnpm-lock.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml'));
     expect(resolutions['react-redux'].rootVersion).toBe('8.0.5');
     // Must be usable by `semver` downstream (the enricher passes this
     // straight into semver.lte/semver.diff) — never the raw peer-suffixed
@@ -66,7 +56,7 @@ describe('PnpmLockfileAdapter', () => {
     it('resolves the project document without warning', () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       try {
-        const resolutions = adapter.resolve(twoDoc, FIXTURES);
+        const resolutions = adapter.resolve(twoDoc);
         expect(warnSpy).not.toHaveBeenCalled();
         expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
         expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
@@ -77,13 +67,13 @@ describe('PnpmLockfileAdapter', () => {
     });
 
     it('resolves exactly what the same project document resolves alone', () => {
-      expect(adapter.resolve(twoDoc, FIXTURES)).toEqual(
-        adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml'), FIXTURES),
+      expect(adapter.resolve(twoDoc)).toEqual(
+        adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml')),
       );
     });
 
     it("leaves the boot document's pnpm binaries and config dependencies out", () => {
-      const resolutions = adapter.resolve(twoDoc, FIXTURES);
+      const resolutions = adapter.resolve(twoDoc);
       expect(resolutions['pnpm']).toBeUndefined();
       expect(resolutions['@pnpm/exe.linux-x64']).toBeUndefined();
       expect(resolutions['@pnpm/plugin-example']).toBeUndefined();
@@ -122,7 +112,7 @@ describe('PnpmLockfileAdapter', () => {
     const empty = join(FIXTURES, 'empty-pnpm-lock.yaml');
     writeFileSync(empty, '', 'utf8');
     try {
-      expect(adapter.resolve(empty, FIXTURES)).toEqual({});
+      expect(adapter.resolve(empty)).toEqual({});
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining('no lockfile document found'),
       );
@@ -133,10 +123,7 @@ describe('PnpmLockfileAdapter', () => {
   });
 
   it('returns empty object when file does not exist', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'nonexistent.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'nonexistent.yaml'));
     expect(resolutions).toEqual({});
   });
 
@@ -151,10 +138,7 @@ describe('PnpmLockfileAdapter', () => {
   });
 
   it('collects all distinct versions per package into allVersions', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'pnpm-lock.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'pnpm-lock.yaml'));
     expect(resolutions['lodash'].allVersions).toEqual(['3.10.1', '4.17.21']);
     expect(resolutions['chalk'].allVersions).toEqual(['5.3.0']);
     expect(resolutions['vitest'].allVersions).toEqual(['1.6.0']);
@@ -166,7 +150,7 @@ describe('PnpmLockfileAdapter', () => {
     const corrupt = join(FIXTURES, 'corrupt-pnpm-lock.yaml');
     writeFileSync(corrupt, ': not valid yaml: [', 'utf8');
     try {
-      const resolutions = adapter.resolve(corrupt, FIXTURES);
+      const resolutions = adapter.resolve(corrupt);
       expect(resolutions).toEqual({});
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining('pnpm-lock.yaml'),
@@ -178,20 +162,14 @@ describe('PnpmLockfileAdapter', () => {
   });
 
   it('falls back to the v6-8 "packages" field for root resolution when there is no "importers" field', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'pnpm-lock-v6.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'pnpm-lock-v6.yaml'));
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['lodash'].rootVersion).toBe('4.17.21');
     expect(resolutions['badkey']).toBeUndefined();
   });
 
   it('falls back to v5 "dependencies" (string, link:, and object forms) when there is no "importers" or "packages" field', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'pnpm-lock-v5.yaml'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'pnpm-lock-v5.yaml'));
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
     expect(resolutions['local-pkg']).toBeUndefined();
@@ -200,7 +178,6 @@ describe('PnpmLockfileAdapter', () => {
   it('parsePackageKey resolves the legacy pnpm v5/v6 slash-separated key format into allVersions', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-legacy.yaml'),
-      FIXTURES,
     );
     expect(resolutions['@babel/core'].allVersions).toEqual(['7.22.5']);
   });
@@ -208,7 +185,6 @@ describe('PnpmLockfileAdapter', () => {
   it('returns no resolutions when "importers" is present but has no root "." entry, and no "packages"/"dependencies" fallback exists', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-no-root-importer.yaml'),
-      FIXTURES,
     );
     expect(resolutions).toEqual({});
   });
@@ -216,7 +192,6 @@ describe('PnpmLockfileAdapter', () => {
   it('parses an importer that has only "dependencies" (no "devDependencies" key)', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-deps-only.yaml'),
-      FIXTURES,
     );
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
   });
@@ -224,7 +199,6 @@ describe('PnpmLockfileAdapter', () => {
   it('parses an importer that has only "devDependencies" (no "dependencies" key)', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-devdeps-only.yaml'),
-      FIXTURES,
     );
     expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
   });
@@ -232,7 +206,6 @@ describe('PnpmLockfileAdapter', () => {
   it('skips importer dependency/devDependency entries that are not a well-formed {version} object', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-malformed-importer.yaml'),
-      FIXTURES,
     );
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['bare-string-dep']).toBeUndefined();
@@ -244,7 +217,6 @@ describe('PnpmLockfileAdapter', () => {
   it('parsePackageKey skips a key that matches neither the modern nor legacy format', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-legacy.yaml'),
-      FIXTURES,
     );
     expect(Object.keys(resolutions)).not.toContain('invalidkey');
     expect(Object.keys(resolutions)).toEqual(['@babel/core']);
@@ -255,19 +227,13 @@ describe('NpmLockfileAdapter', () => {
   const adapter = new NpmLockfileAdapter();
 
   it('parses npm v3 lockfile and returns root package versions', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'package-lock.json'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'package-lock.json'));
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
   });
 
   it('returns empty object when file does not exist', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'nonexistent.json'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'nonexistent.json'));
     expect(resolutions).toEqual({});
   });
 
@@ -282,10 +248,7 @@ describe('NpmLockfileAdapter', () => {
   });
 
   it('falls back to the v6 "dependencies" field (recursing into nested dependencies) when there is no "packages" field, keyed by real package name', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'package-lock-v6.json'),
-      FIXTURES,
-    );
+    const resolutions = adapter.resolve(join(FIXTURES, 'package-lock-v6.json'));
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
     expect(resolutions['no-version-pkg']).toBeUndefined();
     expect(resolutions['parent-pkg'].rootVersion).toBe('1.0.0');
@@ -301,7 +264,6 @@ describe('NpmLockfileAdapter', () => {
   it('treats only manifest-declared packages as direct, not everything npm hoisted to the top level', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-hoisted.json'),
-      FIXTURES,
     );
 
     // Declared across all four dependency buckets — every one is direct.
@@ -329,7 +291,6 @@ describe('NpmLockfileAdapter', () => {
     // signal available.
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
-      FIXTURES,
     );
     expect(resolutions['foo'].rootVersion).toBe('1.0.0');
   });
@@ -337,7 +298,6 @@ describe('NpmLockfileAdapter', () => {
   it('filters out nested node_modules entries from rootVersion and skips packages without a version', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
-      FIXTURES,
     );
     expect(resolutions['foo'].rootVersion).toBe('1.0.0');
     expect(resolutions['bar'].rootVersion).toBeNull();
@@ -347,7 +307,6 @@ describe('NpmLockfileAdapter', () => {
   it('canonicalPackageName returns the path unchanged when it contains no "node_modules/" segment (e.g. a workspace path)', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
-      FIXTURES,
     );
     expect(resolutions['packages/workspace-a'].rootVersion).toBe('1.0.0');
   });
@@ -355,7 +314,6 @@ describe('NpmLockfileAdapter', () => {
   it('allVersions skips packages entries without a version', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
-      FIXTURES,
     );
     expect(resolutions['foo'].allVersions).toEqual(['1.0.0']);
     expect(resolutions['no-version']).toBeUndefined();
@@ -367,7 +325,6 @@ describe('NpmLockfileAdapter', () => {
     // doesn't filter out nested node_modules paths, so both must be tracked.
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
-      FIXTURES,
     );
     expect(resolutions['dupe'].allVersions).toEqual(['1.0.0', '2.0.0']);
     expect(resolutions['dupe'].rootVersion).toBe('1.0.0');
@@ -378,7 +335,7 @@ describe('NpmLockfileAdapter', () => {
     const corrupt = join(FIXTURES, 'corrupt-package-lock.json');
     writeFileSync(corrupt, '{ not valid json', 'utf8');
     try {
-      const resolutions = adapter.resolve(corrupt, FIXTURES);
+      const resolutions = adapter.resolve(corrupt);
       expect(resolutions).toEqual({});
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining('package-lock.json'),
@@ -441,6 +398,7 @@ describe('YarnLockfileAdapter', () => {
     const parseSpy = vi.spyOn(lockfileLib, 'parse').mockReturnValue({
       type: 'success',
       object: {
+        // @ts-expect-error -- the missing version is what this test covers
         'no-version-pkg@^1.0.0': { resolved: 'https://example.com/x.tgz' },
         'chalk@^5.0.0': { version: '5.3.0' },
       },
@@ -587,25 +545,6 @@ describe('findAndParseLockfile', () => {
     expect(() =>
       findAndParseLockfile(join(FIXTURES, 'does-not-exist')),
     ).toThrow('No supported lockfile found');
-  });
-});
-
-describe('getPackageVersion / getPackageVersions', () => {
-  it('getPackageVersion returns the resolved version for a known package', () => {
-    expect(getPackageVersion(FIXTURES, 'chalk')).toBe('5.3.0');
-  });
-
-  it('getPackageVersion returns null for an unknown package', () => {
-    expect(getPackageVersion(FIXTURES, 'does-not-exist-pkg')).toBeNull();
-  });
-
-  it('getPackageVersions returns only the entries that resolved, skipping unknown names', () => {
-    const versions = getPackageVersions(FIXTURES, [
-      'chalk',
-      'vitest',
-      'does-not-exist-pkg',
-    ]);
-    expect(versions).toEqual({ chalk: '5.3.0', vitest: '1.6.0' });
   });
 });
 

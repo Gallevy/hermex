@@ -22,7 +22,13 @@ function rule(
   patterns: string[] = ['**'],
   scope: 'root' | 'tree' = 'root',
 ): ResolvedReleaseAgeRuleConfig {
-  return { severity, patterns, thresholds: THRESHOLDS, scope };
+  return {
+    severity,
+    patterns,
+    thresholds: THRESHOLDS,
+    scope,
+    target: 'oldest',
+  };
 }
 
 /** One root copy at 1.0.0 with a single newer release. */

@@ -1011,6 +1011,7 @@ describe('resolveReleaseAgeRule', () => {
         patterns: ['react'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
     ]);
     expect(winner.severity).toBe('error');
@@ -1023,12 +1024,14 @@ describe('resolveReleaseAgeRule', () => {
         patterns: ['@acme/*'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
       {
         severity: 'error',
         patterns: ['@acme/widget'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'tree',
+        target: 'oldest',
       },
     ]);
     expect(winner.severity).toBe('error');
@@ -1044,12 +1047,14 @@ describe('resolveReleaseAgeRule', () => {
         patterns: ['@acme/widget'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
       {
         severity: 'warn',
         patterns: ['@acme/*'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
     ]);
     expect(winner.severity).toBe('warn');
@@ -1062,12 +1067,14 @@ describe('resolveReleaseAgeRule', () => {
         patterns: ['**'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
       {
         severity: 'off',
         patterns: ['@internal/*'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
     ]);
     expect(winner.severity).toBe('off');
@@ -1080,6 +1087,7 @@ describe('resolveReleaseAgeRule', () => {
         patterns: ['@acme/*'],
         thresholds: DEFAULT_THRESHOLDS,
         scope: 'root',
+        target: 'oldest',
       },
     ]);
     expect(winner).toEqual({

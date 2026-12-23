@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import type { ResolvedRulesConfig } from '../../src/config/types';
 import {
   codeownersPatternToGlobs,
-  fileIsOwned,
+  findOwningEntry,
   parseCodeowners,
   evaluateCodeowners,
 } from '../../src/rules/codeowners';
@@ -16,6 +16,8 @@ const emptyRules: ResolvedRulesConfig = {
   'require-files': [],
   'max-file-size': [],
   'no-packages': [],
+  'no-deprecated-packages': [],
+  'no-outdated-packages': [],
   'require-packages': [],
   'require-scripts': [],
   'require-package-fields': [],
@@ -72,7 +74,7 @@ describe('parseCodeowners', () => {
   });
 });
 
-describe('fileIsOwned', () => {
+describe('findOwningEntry', () => {
   it('last matching rule wins', () => {
     const entries: CodeownersEntry[] = [
       {
@@ -86,8 +88,8 @@ describe('fileIsOwned', () => {
         owners: [],
       },
     ];
-    expect(fileIsOwned('src/generated.ts', entries)).toBe(false);
-    expect(fileIsOwned('src/other.ts', entries)).toBe(true);
+    expect(findOwningEntry('src/generated.ts', entries)?.owners).toEqual([]);
+    expect(findOwningEntry('src/other.ts', entries)?.owners).toEqual(['@a']);
   });
 
   it('a no-slash directory name owns nested files', () => {
@@ -98,14 +100,14 @@ describe('fileIsOwned', () => {
         owners: ['@a'],
       },
     ];
-    expect(fileIsOwned('docs/guide/x.md', entries)).toBe(true);
+    expect(findOwningEntry('docs/guide/x.md', entries)?.owners).toEqual(['@a']);
   });
 
   it('precompiled-matcher cache produces identical results across repeated calls with the same entries array', () => {
     // Covers a bare-name pattern, an anchored pattern, and an unowned
     // override pattern — mirrors "last matching rule wins" above, but calls
-    // fileIsOwned multiple times against the same entries array reference
-    // to exercise the internal per-array matcher cache in findOwningEntry.
+    // findOwningEntry multiple times against the same entries array reference
+    // to exercise the internal per-array matcher cache.
     const entries: CodeownersEntry[] = [
       {
         pattern: 'docs',
@@ -127,10 +129,16 @@ describe('fileIsOwned', () => {
     // Call twice for each file with the same entries array reference — the
     // second call must hit the cache and still return the same result.
     for (let i = 0; i < 2; i++) {
-      expect(fileIsOwned('docs/guide/x.md', entries)).toBe(true);
-      expect(fileIsOwned('packages/core/util.ts', entries)).toBe(true);
-      expect(fileIsOwned('packages/core/generated.ts', entries)).toBe(false);
-      expect(fileIsOwned('unrelated/file.txt', entries)).toBe(false);
+      expect(findOwningEntry('docs/guide/x.md', entries)?.owners).toEqual([
+        '@a',
+      ]);
+      expect(findOwningEntry('packages/core/util.ts', entries)?.owners).toEqual(
+        ['@b'],
+      );
+      expect(
+        findOwningEntry('packages/core/generated.ts', entries)?.owners,
+      ).toEqual([]);
+      expect(findOwningEntry('unrelated/file.txt', entries)).toBeNull();
     }
   });
 });

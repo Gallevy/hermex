@@ -758,14 +758,26 @@ describe('reference provenance', () => {
   });
 
   it('names the commit and says it was reused', () => {
-    recordReference({ sha, cli: '/tmp/cli.mjs', reused: true, ref: 'main' });
+    recordReference({
+      sha,
+      cli: '/tmp/cli.mjs',
+      root: '/tmp',
+      reused: true,
+      ref: 'main',
+    });
     expect(buildComment(results, [])).toContain(
       'Reference: `dd78b06` (`main`) — reused from cache',
     );
   });
 
   it('says so loudly when the reference had to be built', () => {
-    recordReference({ sha, cli: '/tmp/cli.mjs', reused: false, ref: 'main' });
+    recordReference({
+      sha,
+      cli: '/tmp/cli.mjs',
+      root: '/tmp',
+      reused: false,
+      ref: 'main',
+    });
     const index = buildSite(results, [], null).get('index.md') ?? '';
     expect(index).toContain('built from source');
   });

@@ -37,7 +37,6 @@ export interface AnalysisFacts {
   packageInventory: PackageInventoryEntry[];
   packageDistribution: PackageDistribution[];
   versusResults: VersusResult[];
-  reports: UsageReport[];
 }
 
 /** Facts plus every verdict. Built once at the end of `runPipeline` (#84). */
@@ -162,6 +161,5 @@ export function aggregateReports(
     packageInventory,
     packageDistribution,
     versusResults,
-    reports,
   };
 }
