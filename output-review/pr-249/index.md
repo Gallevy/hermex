@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-34 cases · 0 changed · 0 invariant breach(es)
+35 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `876c7f5` — reused from cache.
+Reference: `ec89b8f` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (34)
+## Unchanged (35)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ Every case matches the target branch.
 | [`lockfile-pnpm`](./lockfile-pnpm.html) | unchanged | pnpm-lock.yaml produces the same inventory as its siblings. |
 | [`lockfile-pnpm-boot`](./lockfile-pnpm-boot.html) | unchanged | pnpm 12's two-document pnpm-lock.yaml (a boot document for pnpm itself, then the project lockfile) produces the same inventory as its siblings, with pnpm's own binaries left out (#142). |
 | [`versus-pooled`](./versus-pooled.html) | unchanged | A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group. |
+| [`comply-plugins`](./comply-plugins.html) | unchanged | Plugin findings are first-class (#102, #166): the linter plugin's error sorts to the top of the Rules table, above hermex's own warning, and fails the run. The second plugin prints the findings it was given, and that list must be in the same order as the table: errors, then warnings, then info. |
 | [`parse-errors`](./parse-errors.html) | unchanged | The parse-error report, scoped to a repo of nothing but an unparseable file so the block is not buried (#13). |
 | [`comply-color`](./comply-color.html) | unchanged | The coloured path a developer actually sees in a terminal. Captured raw, so escape sequences are part of the diff. |
 | [`comply-no-color-flag`](./comply-no-color-flag.html) | unchanged | --no-color wins over FORCE_COLOR, so the CI-facing output carries no escape sequences even on a colour-capable runner. |
