@@ -1,24 +1,14 @@
 import type { ParserState, VisitorContext } from '../types';
 import { analyzeImportDeclaration } from '../patterns/imports';
 import { analyzeJSXElement } from '../patterns/jsx';
-import { analyzeVariableDeclaration } from '../patterns/variables';
-import { analyzeConditionalExpression } from '../patterns/conditionals';
 import {
-  analyzeArrayExpression,
-  analyzeObjectExpression,
-} from '../patterns/collections';
+  analyzeMemberExpression,
+  analyzeVariableDeclaration,
+} from '../patterns/variables';
 import {
   analyzeLazyImport,
   analyzeDynamicImport,
 } from '../patterns/lazy-dynamic';
-import {
-  analyzeHOCUsage,
-  analyzeMemoUsage,
-  analyzeForwardRefUsage,
-  analyzePortalUsage,
-  analyzeMemberExpression,
-  isHOCPattern,
-} from '../patterns/advanced';
 import { memberPropertyName, nameOf } from '../utils/estree';
 
 /**
@@ -84,23 +74,8 @@ export function visitNode(
       visitChildren(node, state, { ...context, parent: node });
       break;
 
-    case 'ArrayExpression':
-      analyzeArrayExpression(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    case 'ObjectExpression':
-      analyzeObjectExpression(node, state);
-      visitChildren(node, state, context);
-      break;
-
     case 'MemberExpression':
       analyzeMemberExpression(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    case 'ConditionalExpression':
-      analyzeConditionalExpression(node, state);
       visitChildren(node, state, context);
       break;
 
@@ -121,7 +96,7 @@ export function visitNode(
 }
 
 /**
- * Analyzes call expressions and routes to specific analyzers
+ * Analyzes call expressions for lazy imports
  */
 function analyzeCallExpression(
   node: any,
@@ -139,25 +114,6 @@ function analyzeCallExpression(
     (objectName === 'React' && propertyName === 'lazy')
   ) {
     analyzeLazyImport(node, state);
-  }
-
-  // Analyze HOC patterns
-  if (isHOCPattern(node, state)) {
-    analyzeHOCUsage(node, state);
-  }
-
-  // Analyze React.memo, React.forwardRef
-  if (objectName === 'React') {
-    if (propertyName === 'memo') {
-      analyzeMemoUsage(node, state);
-    } else if (propertyName === 'forwardRef') {
-      analyzeForwardRefUsage(node, state);
-    }
-  }
-
-  // Analyze createPortal
-  if (propertyName === 'createPortal' || calleeName === 'createPortal') {
-    analyzePortalUsage(node, state);
   }
 
   visitChildren(node, state, context);

@@ -114,62 +114,11 @@ describe('oxc — JSX usage', () => {
   });
 });
 
-describe('oxc — props analysis', () => {
-  test('named props are captured with their inferred types', () => {
-    const report = parseCode(
-      `${IMPORTS}function App() { return <Button label="hi" count={2} open={true} onClick={() => {}} data={{ a: 1 }} items={[1]} ref={x} />; }`,
-      'file.tsx',
-    );
-
-    const { propDetails, hasEventHandlers, hasComplexProps, hasSpread } =
-      report.patterns.usage.jsx[0].propsAnalysis;
-    const typeOf = (name: string) =>
-      propDetails.find((p) => p.name === name)?.type;
-
-    expect(typeOf('label')).toBe('string');
-    expect(typeOf('count')).toBe('number');
-    expect(typeOf('open')).toBe('boolean');
-    expect(typeOf('onClick')).toBe('function');
-    expect(typeOf('data')).toBe('object');
-    expect(typeOf('items')).toBe('array');
-    expect(typeOf('ref')).toBe('variable');
-    expect(hasEventHandlers).toBe(true);
-    expect(hasComplexProps).toBe(true);
-    expect(hasSpread).toBe(false);
-  });
-
-  test('a valueless prop is a boolean', () => {
-    const report = parseCode(
-      `${IMPORTS}function App() { return <Button disabled />; }`,
-      'file.tsx',
-    );
-
-    expect(
-      report.patterns.usage.jsx[0].propsAnalysis.propDetails[0],
-    ).toMatchObject({ name: 'disabled', type: 'boolean' });
-  });
-
-  test('spread props are flagged with a warning', () => {
-    const report = parseCode(
-      `${IMPORTS}function App() { return <Button {...props} />; }`,
-      'file.tsx',
-    );
-
-    const analysis = report.patterns.usage.jsx[0].propsAnalysis;
-    expect(analysis.hasSpread).toBe(true);
-    expect(analysis.propDetails.find((p) => p.isSpread)?.warning).toBe(
-      'Spread props cannot be statically analyzed',
-    );
-  });
-});
-
-describe('oxc — variables, conditionals and collections', () => {
+describe('oxc — names bound to a component', () => {
   test('a component assigned to a variable is tracked', () => {
     const report = parseCode(`${IMPORTS}const Btn = Button;`, 'file.tsx');
 
-    expect(report.patterns.usage.variables).toEqual([
-      { variable: 'Btn', assignment: 'Button' },
-    ]);
+    expect(report.components).toContain('Btn');
   });
 
   test('destructuring a namespace import is tracked', () => {
@@ -178,61 +127,11 @@ describe('oxc — variables, conditionals and collections', () => {
       'file.tsx',
     );
 
-    expect(report.patterns.usage.destructuring[0]).toMatchObject({
-      property: 'Button',
-      source: 'UI',
-    });
-  });
-
-  test('an identifier ternary records both branches', () => {
-    const report = parseCode(
-      `${IMPORTS}const Display = show ? Button : Card;`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.usage.conditional[0]).toMatchObject({
-      consequent: 'Button',
-      alternate: 'Card',
-    });
-  });
-
-  test('an array of components is tracked', () => {
-    const report = parseCode(
-      `${IMPORTS}const tabs = [Button, Card];`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.usage.arrays[0].components).toEqual([
-      'Button',
-      'Card',
-    ]);
-  });
-
-  test('an object component map is tracked by key', () => {
-    const report = parseCode(
-      `${IMPORTS}const map = { primary: Button, card: Card };`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.usage.objects[0].mappings).toEqual([
-      { key: 'primary', component: 'Button' },
-      { key: 'card', component: 'Card' },
-    ]);
-  });
-
-  test('a computed object key falls back to [computed], as under SWC', () => {
-    const report = parseCode(
-      `${IMPORTS}const map = { [k]: Button };`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.usage.objects[0].mappings).toEqual([
-      { key: '[computed]', component: 'Button' },
-    ]);
+    expect(report.components).toEqual(['Button']);
   });
 });
 
-describe('oxc — advanced patterns', () => {
+describe('oxc — lazy and dynamic imports', () => {
   test('React.lazy(() => import(...)) records the source', () => {
     const report = parseCode(
       `const B = React.lazy(() => import('./Button'));`,
@@ -249,46 +148,6 @@ describe('oxc — advanced patterns', () => {
     );
 
     expect(report.patterns.advanced.dynamic[0].source).toBe('./module');
-  });
-
-  test('React.memo(Component) is tracked', () => {
-    const report = parseCode(
-      `${IMPORTS}const M = React.memo(Button);`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.advanced.memo).toContainEqual(
-      expect.objectContaining({ component: 'Button' }),
-    );
-  });
-
-  test('React.forwardRef is tracked', () => {
-    const report = parseCode(
-      `const Input = React.forwardRef((props, ref) => null);`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.advanced.forwardRef.length).toBeGreaterThan(0);
-  });
-
-  test('createPortal is tracked', () => {
-    const report = parseCode(
-      `import { createPortal } from 'react-dom';\ncreatePortal(children, node);`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.advanced.portal.length).toBeGreaterThan(0);
-  });
-
-  test('an HOC call records the wrapper and the component', () => {
-    const report = parseCode(
-      `${IMPORTS}const AuthButton = withAuth(Button);`,
-      'file.tsx',
-    );
-
-    expect(report.patterns.advanced.hoc).toContainEqual(
-      expect.objectContaining({ function: 'withAuth', component: 'Button' }),
-    );
   });
 });
 
@@ -311,9 +170,7 @@ describe('oxc — file extensions', () => {
       'file.ts',
     );
 
-    expect(report.patterns.usage.variables).toEqual([
-      { variable: 'B', assignment: 'Button' },
-    ]);
+    expect(report.components).toContain('B');
   });
 });
 

@@ -22,14 +22,6 @@ function jsxUsage(component: string): JSXUsage {
   return {
     component,
     offsets: [0],
-    props: [],
-    propsAnalysis: {
-      namedProps: [],
-      hasSpread: false,
-      hasComplexProps: false,
-      hasEventHandlers: false,
-      propDetails: [],
-    },
   };
 }
 

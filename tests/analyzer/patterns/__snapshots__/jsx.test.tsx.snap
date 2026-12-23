@@ -13,11 +13,7 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
   "patterns": {
     "advanced": {
       "dynamic": [],
-      "forwardRef": [],
-      "hoc": [],
       "lazy": [],
-      "memo": [],
-      "portal": [],
     },
     "imports": {
       "aliased": [],
@@ -52,107 +48,10 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
       ],
       "namespace": [],
     },
-    "props": [
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": true,
-          "hasSpread": false,
-          "namedProps": [
-            "variant",
-            "disabled",
-            "onClick",
-          ],
-          "propDetails": [
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "variant",
-              "type": "string",
-            },
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "disabled",
-              "type": "boolean",
-            },
-            {
-              "isComplex": false,
-              "isEventHandler": true,
-              "name": "onClick",
-              "type": "function",
-            },
-          ],
-        },
-        "component": "Button",
-      },
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": false,
-          "hasSpread": false,
-          "namedProps": [
-            "placeholder",
-          ],
-          "propDetails": [
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "placeholder",
-              "type": "string",
-            },
-          ],
-        },
-        "component": "Input",
-      },
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": false,
-          "hasSpread": false,
-          "namedProps": [
-            "title",
-          ],
-          "propDetails": [
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "title",
-              "type": "string",
-            },
-          ],
-        },
-        "component": "Card",
-      },
-      {
-        "analysis": {
-          "hasComplexProps": false,
-          "hasEventHandlers": false,
-          "hasSpread": false,
-          "namedProps": [
-            "variant",
-          ],
-          "propDetails": [
-            {
-              "isComplex": false,
-              "isEventHandler": false,
-              "name": "variant",
-              "type": "string",
-            },
-          ],
-        },
-        "component": "Typography",
-      },
-    ],
     "usage": {
-      "arrays": [],
-      "conditional": [],
-      "destructuring": [],
       "jsx": [
         {
           "component": "Button",
-          "context": "jsx",
-          "line": 664,
           "offsets": [
             663,
             728,
@@ -163,101 +62,31 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
             1833,
             1968,
           ],
-          "props": [],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [],
-            "propDetails": [],
-          },
         },
         {
           "component": "Input",
-          "context": "jsx",
-          "line": 1003,
           "offsets": [
             1002,
             1043,
             1136,
             1746,
           ],
-          "props": [
-            "placeholder",
-          ],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [
-              "placeholder",
-            ],
-            "propDetails": [
-              {
-                "isComplex": false,
-                "isEventHandler": false,
-                "name": "placeholder",
-                "type": "string",
-              },
-            ],
-          },
         },
         {
           "component": "Card",
-          "context": "jsx",
-          "line": 1320,
           "offsets": [
             1319,
             1512,
           ],
-          "props": [
-            "title",
-            "variant",
-          ],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [
-              "title",
-              "variant",
-            ],
-            "propDetails": [
-              {
-                "isComplex": false,
-                "isEventHandler": false,
-                "name": "title",
-                "type": "string",
-              },
-              {
-                "isComplex": false,
-                "isEventHandler": false,
-                "name": "variant",
-                "type": "string",
-              },
-            ],
-          },
         },
         {
           "component": "Typography",
-          "context": "jsx",
-          "line": 1375,
           "offsets": [
             1374,
             1545,
           ],
-          "props": [],
-          "propsAnalysis": {
-            "hasComplexProps": false,
-            "hasEventHandlers": false,
-            "hasSpread": false,
-            "namedProps": [],
-            "propDetails": [],
-          },
         },
       ],
-      "objects": [],
-      "variables": [],
     },
   },
   "summary": {
