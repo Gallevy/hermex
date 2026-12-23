@@ -1,0 +1,10 @@
+{
+  "name": "hermex-fixture-unreadable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A repo hermex can only partly read: src/legacy.tsx has a syntax error and hides an import of the forbidden lodash, and its case runs with the registry down. comply must answer 'could not verify', never 'compliant' (#129).",
+  "type": "module",
+  "dependencies": {
+    "react": "^18.3.0"
+  }
+}

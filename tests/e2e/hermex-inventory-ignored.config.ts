@@ -2,6 +2,8 @@
 // package must drop out of no-packages *and* still satisfy
 // require-packages, which reads the installed axis.
 export default {
+  // fixtures/ has files that don't parse on purpose; comply can't pass on them (#129).
+  excludes: ['**/node_modules/**', 'broken/**', 'repos/**'],
   packages: {
     ignore: ['moment'],
   },

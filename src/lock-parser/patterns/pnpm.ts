@@ -6,7 +6,6 @@ import {
   removeSuffix,
 } from '@pnpm/dependency-path';
 import {
-  readAndParseLockfile,
   createResolutionAccumulator,
   type LockfileAdapter,
   type LockfileResolutionMap,
@@ -59,90 +58,77 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
   }
 
   resolve(lockFilePath: string): LockfileResolutionMap {
-    return readAndParseLockfile(
-      lockFilePath,
-      (content) => {
-        const lockData = selectProjectDocument(loadAll(content)) as any;
-        const acc = createResolutionAccumulator();
+    const content = fs.readFileSync(lockFilePath, 'utf8');
+    const lockData = selectProjectDocument(loadAll(content)) as any;
+    const acc = createResolutionAccumulator();
 
-        // Every resolved copy anywhere in the lockfile: allVersions.
-        if (lockData.packages) {
-          Object.keys(lockData.packages).forEach((key) => {
-            const parsed = parsePackageKey(key);
-            if (!parsed) return;
-            acc.addVersion(parsed.name, parsed.version);
-          });
+    // Every resolved copy anywhere in the lockfile: allVersions.
+    if (lockData.packages) {
+      Object.keys(lockData.packages).forEach((key) => {
+        const parsed = parsePackageKey(key);
+        if (!parsed) return;
+        acc.addVersion(parsed.name, parsed.version);
+      });
+    }
+
+    // pnpm v9+: the root importer's version is the root resolution.
+    let hasImporterRoot = false;
+    const rootImporter = lockData.importers?.['.'];
+    if (rootImporter) {
+      for (const depsField of ['dependencies', 'devDependencies']) {
+        const deps = rootImporter[depsField];
+        if (!deps) continue;
+        for (const [name, data] of Object.entries(deps)) {
+          if (typeof data === 'object' && data !== null && 'version' in data) {
+            const version = removeSuffix((data as any).version);
+            acc.setRoot(name, version);
+            acc.addVersion(name, version);
+            hasImporterRoot = true;
+          }
         }
+      }
+    }
 
-        // pnpm v9+: the root importer's version is the root resolution.
-        let hasImporterRoot = false;
-        const rootImporter = lockData.importers?.['.'];
-        if (rootImporter) {
-          for (const depsField of ['dependencies', 'devDependencies']) {
-            const deps = rootImporter[depsField];
-            if (!deps) continue;
-            for (const [name, data] of Object.entries(deps)) {
-              if (
-                typeof data === 'object' &&
-                data !== null &&
-                'version' in data
-              ) {
-                const version = removeSuffix((data as any).version);
-                acc.setRoot(name, version);
-                acc.addVersion(name, version);
-                hasImporterRoot = true;
-              }
+    // pnpm v5–v8 have no importers and no root/nested distinction, so
+    // their single resolution is treated as root.
+    if (!hasImporterRoot) {
+      // pnpm v6-8 uses "packages" field
+      if (lockData.packages) {
+        Object.keys(lockData.packages).forEach((key) => {
+          // Key format: "/@babel/core/7.22.5" or "/package/1.0.0"
+          const match = key.match(/\/(.+?)\/(\d+\.\d+\.\d+.*?)(?:_|$)/);
+          if (match) {
+            const [, pkgName, version] = match;
+            const resolved = removeSuffix(version);
+            acc.setRoot(pkgName, resolved);
+            acc.addVersion(pkgName, resolved);
+          }
+        });
+      }
+
+      // pnpm v5 uses "dependencies" and "specifiers"
+      if (lockData.dependencies) {
+        Object.entries(lockData.dependencies).forEach(
+          ([name, versionSpec]: [string, any]) => {
+            // versionSpec format: "1.0.0" or "link:../package"
+            let version: string | undefined;
+            if (
+              typeof versionSpec === 'string' &&
+              !versionSpec.startsWith('link:')
+            ) {
+              version = removeSuffix(versionSpec);
+            } else if (typeof versionSpec === 'object' && versionSpec.version) {
+              version = removeSuffix(versionSpec.version);
             }
-          }
-        }
+            if (version) {
+              acc.setRoot(name, version);
+              acc.addVersion(name, version);
+            }
+          },
+        );
+      }
+    }
 
-        // pnpm v5–v8 have no importers and no root/nested distinction, so
-        // their single resolution is treated as root.
-        if (!hasImporterRoot) {
-          // pnpm v6-8 uses "packages" field
-          if (lockData.packages) {
-            Object.keys(lockData.packages).forEach((key) => {
-              // Key format: "/@babel/core/7.22.5" or "/package/1.0.0"
-              const match = key.match(/\/(.+?)\/(\d+\.\d+\.\d+.*?)(?:_|$)/);
-              if (match) {
-                const [, pkgName, version] = match;
-                const resolved = removeSuffix(version);
-                acc.setRoot(pkgName, resolved);
-                acc.addVersion(pkgName, resolved);
-              }
-            });
-          }
-
-          // pnpm v5 uses "dependencies" and "specifiers"
-          if (lockData.dependencies) {
-            Object.entries(lockData.dependencies).forEach(
-              ([name, versionSpec]: [string, any]) => {
-                // versionSpec format: "1.0.0" or "link:../package"
-                let version: string | undefined;
-                if (
-                  typeof versionSpec === 'string' &&
-                  !versionSpec.startsWith('link:')
-                ) {
-                  version = removeSuffix(versionSpec);
-                } else if (
-                  typeof versionSpec === 'object' &&
-                  versionSpec.version
-                ) {
-                  version = removeSuffix(versionSpec.version);
-                }
-                if (version) {
-                  acc.setRoot(name, version);
-                  acc.addVersion(name, version);
-                }
-              },
-            );
-          }
-        }
-
-        return acc.build();
-      },
-      {},
-      'pnpm-lock.yaml',
-    );
+    return acc.build();
   }
 }

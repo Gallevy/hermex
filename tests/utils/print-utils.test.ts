@@ -43,6 +43,7 @@ import {
   createOverdueReleases,
   createMockNoOutdatedPackagesViolation,
   createMockDeprecatedViolation,
+  FULL_COVERAGE,
 } from '../helpers/mock-reports';
 
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
@@ -119,6 +120,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    coverage: FULL_COVERAGE,
     ...overrides,
   };
 }
@@ -2340,12 +2342,36 @@ describe('printJson', () => {
         },
       ],
       warningRuleViolations: [],
+      unverified: [],
     });
 
     const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
     expect(parsed.compliance.status).toBe('non-compliant');
     expect(parsed.compliance.compliant).toBe(false);
     expect(parsed.compliance.counts.errorRuleViolations).toBe(1);
+  });
+
+  it('says what the run could not read, and never calls it compliant (#129)', () => {
+    printJson(
+      makeAggregated({
+        coverage: {
+          filesFailed: 2,
+          lockfileFailed: true,
+          registryLookupsFailed: 3,
+          enforcedLookupsFailed: 0,
+        },
+      }),
+      makeOutput(),
+    );
+
+    const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
+    expect(parsed.summary).toMatchObject({
+      filesFailed: 2,
+      lockfileFailed: true,
+      registryLookupsFailed: 3,
+    });
+    expect(parsed.compliance.status).toBe('incomplete');
+    expect(parsed.compliance.compliant).toBe(false);
   });
 
   it('serializes component file sets as arrays', () => {

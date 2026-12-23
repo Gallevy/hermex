@@ -91,16 +91,36 @@ describe('fetchPackageInfo', () => {
     );
   });
 
-  it('returns null on a non-ok response', async () => {
-    fetchMock.mockResolvedValueOnce({ ok: false });
+  it('returns null when the registry does not have the package', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 });
     const result = await fetchPackageInfo('react', REGISTRY);
     expect(result).toBeNull();
   });
 
-  it('returns null when the fetch throws', async () => {
+  // A registry that can't answer must not look like one with nothing to
+  // report (#129).
+  it.each([401, 403, 429, 500, 503])(
+    'throws on a %i response',
+    async (status) => {
+      fetchMock.mockResolvedValueOnce({ ok: false, status });
+      await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
+        String(status),
+      );
+    },
+  );
+
+  it('throws when the fetch throws', async () => {
     fetchMock.mockRejectedValueOnce(new Error('network error'));
-    const result = await fetchPackageInfo('react', REGISTRY);
-    expect(result).toBeNull();
+    await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
+      'network error',
+    );
+  });
+
+  it('throws when the body is not a package document', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => 'nope' });
+    await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
+      'not a package document',
+    );
   });
 
   it('returns the trimmed packument, never the full one (#215)', async () => {

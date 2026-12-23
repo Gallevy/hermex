@@ -236,6 +236,27 @@ export const cases: FixtureCase[] = [
     expectExit: 0,
   },
 
+  // ── could not verify ─────────────────────────────────────────────────────
+  {
+    name: 'comply-could-not-verify',
+    proves:
+      'A file that does not parse and a registry that is down end as "Could not verify", exit 2, never as "Compliant" (#129). The repo really does break both rules; hermex cannot see it, and the summary file says so too.',
+    cwd: 'repos/unreadable',
+    args: ['comply', '--summary-file', '{OUT}/summary.md'],
+    // Port 9 (discard) is closed, so every lookup is refused at once.
+    env: { HERMEX_FIXTURE_REGISTRY: 'http://127.0.0.1:9' },
+    writes: ['summary.md'],
+    expectExit: 2,
+  },
+  {
+    name: 'comply-corrupt-lockfile-json',
+    proves:
+      'A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129).',
+    cwd: 'repos/corrupt-lockfile',
+    args: ['comply', '--format', 'json'],
+    expectExit: 2,
+  },
+
   // ── release-age scope ────────────────────────────────────────────────────
   // The same repo — react 18.3.1 at the root, react 17.0.2 nested under
   // @hermex/legacy-widget — under both scopes. The diff between these two baselines

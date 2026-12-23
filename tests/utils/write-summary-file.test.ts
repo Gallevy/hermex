@@ -24,6 +24,7 @@ import {
   createOverdueReleases,
   createMockNoOutdatedPackagesViolation,
   createMockDeprecatedViolation,
+  FULL_COVERAGE,
 } from '../helpers/mock-reports';
 
 /** A no-packages hit, the shape `detectForbiddenPackages` emits (#77). */
@@ -54,6 +55,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    coverage: FULL_COVERAGE,
     ...overrides,
   };
 }
@@ -146,6 +148,33 @@ describe('writeSummaryFile', () => {
       expect(content).not.toContain('Not compliant');
       expect(content).toContain('1 mandatory violation found');
       expect(content).toContain('### Rules');
+    });
+
+    it('says it could not verify, and why, when part of the repo was unreadable (#129)', () => {
+      const aggregated = makeAggregated({
+        coverage: { ...FULL_COVERAGE, filesFailed: 1, lockfileFailed: true },
+      });
+      const content = write(aggregated);
+      expect(content).toContain('### 🟡 Could not verify');
+      expect(content).toContain('- The lockfile could not be parsed');
+      expect(content).toContain('- 1 file could not be parsed');
+      expect(content).not.toMatch(/compliant/);
+
+      const bare = write(aggregated, { title: false, verdict: false });
+      expect(bare).not.toContain('Could not verify');
+      expect(bare).toContain('- 1 file could not be parsed');
+    });
+
+    it('lists what was unreadable under the count when not compliant', () => {
+      const content = write(
+        makeAggregated({
+          ruleViolations: [MISSING_FILE],
+          coverage: { ...FULL_COVERAGE, filesFailed: 1 },
+        }),
+      );
+      expect(content).toContain(
+        '1 mandatory violation found\n\n- 1 file could not be parsed',
+      );
     });
 
     it('drops the Compliant heading when verdict is false', () => {

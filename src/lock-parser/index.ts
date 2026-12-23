@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import { NpmLockfileAdapter } from './patterns/npm';
 import { PnpmLockfileAdapter } from './patterns/pnpm';
 import { YarnLockfileAdapter } from './patterns/yarn';
@@ -25,6 +26,8 @@ export interface LockfileResult {
   multiVersions: MultiVersionMap;
   lockfileType: 'npm' | 'yarn' | 'pnpm' | null;
   lockfilePath: string | null;
+  /** The lockfile exists but couldn't be parsed, so the maps are empty. */
+  parseFailed: boolean;
   supportedVersions: string[];
 }
 
@@ -43,7 +46,19 @@ export function findAndParseLockfile(projectPath: string): LockfileResult {
   for (const adapter of LOCKFILE_ADAPTERS) {
     const lockfilePath = adapter.detect(projectPath);
     if (lockfilePath) {
-      const resolutions = adapter.resolve(lockfilePath, projectPath);
+      let resolutions: LockfileResolutionMap = {};
+      let parseFailed = false;
+      try {
+        resolutions = adapter.resolve(lockfilePath, projectPath);
+      } catch (error: unknown) {
+        // Not fatal: `scan` still reports what the source shows. The flag
+        // keeps `comply` from passing on it (#129).
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(
+          `Warning: Could not parse ${basename(lockfilePath)}: ${message}`,
+        );
+        parseFailed = true;
+      }
 
       const versions: Record<string, string> = {};
       const multiVersions: MultiVersionMap = {};
@@ -60,6 +75,7 @@ export function findAndParseLockfile(projectPath: string): LockfileResult {
         multiVersions,
         lockfileType: adapter.name as 'npm' | 'yarn' | 'pnpm',
         lockfilePath,
+        parseFailed,
         supportedVersions: adapter.supportedVersions,
       };
     }

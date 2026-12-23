@@ -2397,6 +2397,40 @@ exports[`swc baseline — fixture corpus > fixtures/repos/compliant/src/app.tsx 
 }
 `;
 
+exports[`swc baseline — fixture corpus > fixtures/repos/corrupt-lockfile/src/app.tsx matches the swc baseline 1`] = `
+{
+  "components": [
+    "useState",
+  ],
+  "filePath": "fixtures/repos/corrupt-lockfile/src/app.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "useState",
+          "source": "react",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
+  },
+}
+`;
+
 exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage.tsx matches the swc baseline 1`] = `
 {
   "components": [
@@ -2653,6 +2687,74 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
   "summary": {
     "totalComponents": 4,
     "totalImports": 4,
+  },
+}
+`;
+
+exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/hermex.config.ts matches the swc baseline 1`] = `
+{
+  "components": [
+    "HermexConfigInput",
+  ],
+  "filePath": "fixtures/repos/unreadable/hermex.config.ts",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "HermexConfigInput",
+          "source": "../../../src/config/types.ts",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
+  },
+}
+`;
+
+exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/src/app.tsx matches the swc baseline 1`] = `
+{
+  "components": [
+    "useState",
+  ],
+  "filePath": "fixtures/repos/unreadable/src/app.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "useState",
+          "source": "react",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
   },
 }
 `;

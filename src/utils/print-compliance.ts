@@ -18,11 +18,27 @@ export function printComplianceVerdict(result: ComplianceResult): void {
     return;
   }
 
+  if (result.status === 'incomplete') {
+    console.log(
+      chalk.yellowBright.bold(`\n${severityIcon('warn')} Could not verify`),
+    );
+    printUnverified(result);
+    console.log();
+    return;
+  }
+
   console.log(chalk.redBright.bold(`\n${severityIcon('error')} Not compliant`));
   console.log(
     chalk.red(
       `  ${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found`,
     ),
   );
+  printUnverified(result);
   console.log();
+}
+
+function printUnverified(result: ComplianceResult): void {
+  for (const reason of result.unverified) {
+    console.log(chalk.yellow(`  ${reason}`));
+  }
 }

@@ -36,10 +36,23 @@ export interface AnalysisFacts {
   versusResults: VersusResult[];
 }
 
+/** What the run couldn't read, so a pass can't be mistaken for a check (#129). */
+export interface RunCoverage {
+  /** Files that matched `includes` but couldn't be parsed. */
+  filesFailed: number;
+  /** The lockfile exists but couldn't be parsed. */
+  lockfileFailed: boolean;
+  /** Registry lookups that failed. A 404 isn't one: the registry answered. */
+  registryLookupsFailed: number;
+  /** Those of `registryLookupsFailed` that an `error` rule entry governs. */
+  enforcedLookupsFailed: number;
+}
+
 /** Facts plus every verdict. Built once at the end of `runPipeline` (#84). */
 export interface AggregatedReport extends AnalysisFacts {
   /** Every rule hit, `no-packages` and plugin findings included (#77). */
   ruleViolations: RuleViolation[];
+  coverage: RunCoverage;
 }
 
 /** The names a file's imports are bound to: the alias where there is one. */

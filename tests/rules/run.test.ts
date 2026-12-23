@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runRules } from '../../src/rules/run';
 import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
@@ -205,5 +205,54 @@ describe('runRules — registry gate', () => {
     expect(onRegistryFinish).not.toHaveBeenCalled();
     // The package list comes back untouched — no enrichment pass ran (#107).
     expect(packages).toBe(analysis.packageDistribution);
+  });
+});
+
+describe('runRules — failed registry lookups (#129)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  /** Every lookup fails, except @acme/private, which the registry lacks. */
+  async function runWithRegistryDown(rules: HermexConfigInput['rules']) {
+    vi.stubEnv('HERMEX_REGISTRY_CACHE_DISABLED', '1');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('@acme')) return { ok: false, status: 404 };
+        throw new Error('network error');
+      }),
+    );
+    const versions = {
+      react: '18.0.0',
+      moment: '2.29.0',
+      '@acme/private': '1.0.0',
+    };
+    const declared: DeclaredPackages = {
+      react: ['dependencies'],
+      moment: ['dependencies'],
+      '@acme/private': ['dependencies'],
+    };
+    return run([], versions, createConfig({ rules }), declared);
+  }
+
+  it.each(['no-outdated-packages', 'no-deprecated-packages'] as const)(
+    'counts only packages an error entry of %s governs as enforced',
+    async (ruleId) => {
+      const result = await runWithRegistryDown({
+        [ruleId]: [{ severity: 'error', patterns: ['react', '@acme/*'] }],
+      });
+      expect(result.lookupsFailed).toBe(2);
+      expect(result.enforcedLookupsFailed).toBe(1);
+    },
+  );
+
+  it('enforces nothing under a warn entry', async () => {
+    const result = await runWithRegistryDown({
+      'no-outdated-packages': [{ severity: 'warn', patterns: ['**'] }],
+    });
+    expect(result.lookupsFailed).toBe(2);
+    expect(result.enforcedLookupsFailed).toBe(0);
   });
 });

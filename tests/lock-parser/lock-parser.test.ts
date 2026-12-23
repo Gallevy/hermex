@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
-import { writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import semver from 'semver';
 import lockfileLib from '@yarnpkg/lockfile';
 import {
@@ -9,10 +10,7 @@ import {
 } from '../../src/lock-parser/patterns/pnpm';
 import { NpmLockfileAdapter } from '../../src/lock-parser/patterns/npm';
 import { YarnLockfileAdapter } from '../../src/lock-parser/patterns/yarn';
-import {
-  readAndParseLockfile,
-  compareVersions,
-} from '../../src/lock-parser/lock-file-adapter';
+import { compareVersions } from '../../src/lock-parser/lock-file-adapter';
 import { findAndParseLockfile } from '../../src/lock-parser';
 
 // @yarnpkg/lockfile is a CJS bundle that sets `__esModule: true` and exports a
@@ -107,24 +105,22 @@ describe('PnpmLockfileAdapter', () => {
     });
   });
 
-  it('warns and returns empty object on an empty lockfile', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('throws on an empty lockfile', () => {
     const empty = join(FIXTURES, 'empty-pnpm-lock.yaml');
     writeFileSync(empty, '', 'utf8');
     try {
-      expect(adapter.resolve(empty)).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('no lockfile document found'),
+      expect(() => adapter.resolve(empty)).toThrow(
+        'no lockfile document found',
       );
     } finally {
-      warnSpy.mockRestore();
       rmSync(empty);
     }
   });
 
-  it('returns empty object when file does not exist', () => {
-    const resolutions = adapter.resolve(join(FIXTURES, 'nonexistent.yaml'));
-    expect(resolutions).toEqual({});
+  it('throws when the file does not exist', () => {
+    expect(() => adapter.resolve(join(FIXTURES, 'nonexistent.yaml'))).toThrow(
+      'ENOENT',
+    );
   });
 
   it('detect returns the lockfile path when pnpm-lock.yaml is present', () => {
@@ -145,18 +141,12 @@ describe('PnpmLockfileAdapter', () => {
     expect(resolutions['@scope/pkg'].allVersions).toEqual(['1.0.0']);
   });
 
-  it('warns and returns empty object on a corrupt lockfile', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('throws on a corrupt lockfile', () => {
     const corrupt = join(FIXTURES, 'corrupt-pnpm-lock.yaml');
     writeFileSync(corrupt, ': not valid yaml: [', 'utf8');
     try {
-      const resolutions = adapter.resolve(corrupt);
-      expect(resolutions).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('pnpm-lock.yaml'),
-      );
+      expect(() => adapter.resolve(corrupt)).toThrow();
     } finally {
-      warnSpy.mockRestore();
       rmSync(corrupt);
     }
   });
@@ -232,9 +222,10 @@ describe('NpmLockfileAdapter', () => {
     expect(resolutions['vitest'].rootVersion).toBe('1.6.0');
   });
 
-  it('returns empty object when file does not exist', () => {
-    const resolutions = adapter.resolve(join(FIXTURES, 'nonexistent.json'));
-    expect(resolutions).toEqual({});
+  it('throws when the file does not exist', () => {
+    expect(() => adapter.resolve(join(FIXTURES, 'nonexistent.json'))).toThrow(
+      'ENOENT',
+    );
   });
 
   it('detect returns the lockfile path when package-lock.json is present', () => {
@@ -330,18 +321,12 @@ describe('NpmLockfileAdapter', () => {
     expect(resolutions['dupe'].rootVersion).toBe('1.0.0');
   });
 
-  it('warns and returns empty object on a corrupt lockfile', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('throws on a corrupt lockfile', () => {
     const corrupt = join(FIXTURES, 'corrupt-package-lock.json');
     writeFileSync(corrupt, '{ not valid json', 'utf8');
     try {
-      const resolutions = adapter.resolve(corrupt);
-      expect(resolutions).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('package-lock.json'),
-      );
+      expect(() => adapter.resolve(corrupt)).toThrow();
     } finally {
-      warnSpy.mockRestore();
       rmSync(corrupt);
     }
   });
@@ -462,36 +447,26 @@ describe('YarnLockfileAdapter', () => {
     expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
   });
 
-  it('warns and returns empty object when the parser reports a non-success result', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('throws when the parser reports a non-success result', () => {
     const parseSpy = vi
       .spyOn(lockfileLib, 'parse')
       .mockReturnValue({ type: 'merge', object: {} });
     try {
-      const resolutions = adapter.resolve(
-        join(FIXTURES, 'yarn.lock'),
-        FIXTURES,
-      );
-      expect(resolutions).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        'Warning: Failed to parse yarn.lock',
-      );
+      expect(() =>
+        adapter.resolve(join(FIXTURES, 'yarn.lock'), FIXTURES),
+      ).toThrow('merge');
     } finally {
       parseSpy.mockRestore();
-      warnSpy.mockRestore();
     }
   });
 
-  it('returns empty object when file does not exist', () => {
-    const resolutions = adapter.resolve(
-      join(FIXTURES, 'nonexistent.lock'),
-      FIXTURES,
-    );
-    expect(resolutions).toEqual({});
+  it('throws when the file does not exist', () => {
+    expect(() =>
+      adapter.resolve(join(FIXTURES, 'nonexistent.lock'), FIXTURES),
+    ).toThrow('ENOENT');
   });
 
-  it('warns and returns empty object on a corrupt lockfile', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('throws on a corrupt lockfile', () => {
     const corrupt = join(FIXTURES, 'corrupt-yarn.lock');
     // @yarnpkg/lockfile's parser is lenient about plain text (it doesn't
     // reliably return `type: 'error'`), but an unexpected token throws
@@ -499,13 +474,8 @@ describe('YarnLockfileAdapter', () => {
     // this parser can take several seconds to reject.
     writeFileSync(corrupt, '{{{ not yaml-ish at all }}}', 'utf8');
     try {
-      const resolutions = adapter.resolve(corrupt, FIXTURES);
-      expect(resolutions).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('yarn.lock'),
-      );
+      expect(() => adapter.resolve(corrupt, FIXTURES)).toThrow();
     } finally {
-      warnSpy.mockRestore();
       rmSync(corrupt);
     }
   });
@@ -539,6 +509,26 @@ describe('findAndParseLockfile', () => {
       join(FIXTURES, 'yarn-with-pkgjson'),
     );
     expect(resolutions['lodash'].rootVersion).toBe('4.17.21');
+  });
+
+  it('warns and flags a lockfile it cannot parse, instead of reporting a repo with no packages (#129)', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const dir = mkdtempSync(join(tmpdir(), 'hermex-lockfile-'));
+    try {
+      writeFileSync(join(dir, 'package-lock.json'), '{ not valid json');
+      const broken = findAndParseLockfile(dir);
+      expect(broken.parseFailed).toBe(true);
+      expect(broken.versions).toEqual({});
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Could not parse package-lock.json'),
+      );
+
+      writeFileSync(join(dir, 'package-lock.json'), '{"packages":{}}');
+      expect(findAndParseLockfile(dir).parseFailed).toBe(false);
+    } finally {
+      warnSpy.mockRestore();
+      rmSync(dir, { recursive: true });
+    }
   });
 
   it('throws when no supported lockfile is found', () => {
@@ -591,28 +581,5 @@ describe('compareVersions', () => {
       '1.0.0-beta.1',
       '1.0.0',
     ]);
-  });
-});
-
-describe('readAndParseLockfile', () => {
-  it('stringifies a thrown non-Error value in the warning message', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const result = readAndParseLockfile(
-        join(FIXTURES, 'yarn.lock'),
-        () => {
-          // eslint-disable-next-line no-throw-literal
-          throw 'plain string failure';
-        },
-        {},
-        'test-label',
-      );
-      expect(result).toEqual({});
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('plain string failure'),
-      );
-    } finally {
-      warnSpy.mockRestore();
-    }
   });
 });

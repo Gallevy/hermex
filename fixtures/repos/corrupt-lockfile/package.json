@@ -1,0 +1,10 @@
+{
+  "name": "hermex-fixture-corrupt-lockfile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A repo whose package-lock.json was cut off mid-write, so no installed version is known. comply must answer 'could not verify' instead of passing a repo with 0 packages (#129).",
+  "type": "module",
+  "dependencies": {
+    "react": "^18.3.0"
+  }
+}

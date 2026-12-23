@@ -90,6 +90,12 @@ export interface HermexScanResult {
   version: string;
   summary: {
     filesAnalyzed: number;
+    /** Files that couldn't be parsed. Nothing in them is in this report. */
+    filesFailed: number;
+    /** The lockfile couldn't be parsed, so installed versions are missing. */
+    lockfileFailed: boolean;
+    /** Registry lookups that failed. A package the registry doesn't have isn't one. */
+    registryLookupsFailed: number;
     totalImports: number;
     totalComponents: number;
   };
@@ -119,8 +125,9 @@ export interface HermexScanResult {
   ruleViolations: import('./rules/evaluator').RuleViolation[];
   /**
    * The compliance verdict; read `status` rather than re-deriving it (#55).
-   * `compliant` mirrors the `comply` exit code; `status: 'warning'` doesn't
-   * change it.
+   * `compliant` is true exactly when `comply` exits 0; `status: 'warning'`
+   * doesn't change that. `'incomplete'` is exit 2: no error was found, but
+   * part of the repo couldn't be read (#129).
    */
   compliance: {
     status: import('./utils/compliance').ComplianceStatus;
