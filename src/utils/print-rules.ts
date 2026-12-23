@@ -160,16 +160,6 @@ export interface Row {
 }
 
 /**
- * Describes a single violation on its own, as if it were the only member of
- * its group.
- */
-export function describeViolation(v: RuleViolation): string {
-  if (isPluginViolation(v)) return describePlugin(v);
-  if (ONE_ROW_PER_VIOLATION.has(v.ruleId)) return describeIndividual(v);
-  return describeGroup([v]);
-}
-
-/**
  * Turns atomic violations into display rows: one per group for fold-style
  * rules, one per violation for `ONE_ROW_PER_VIOLATION` and plugins, none for
  * `no-outdated-packages`. Shared by `printRules` and `--summary-file` so both
