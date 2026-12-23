@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/version-conflict` → exit 1, as asserted
 
-**Config** [`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/version-conflict/hermex.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-root-scope`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/cases/release-age-root-scope.md))
+**Config** [`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/version-conflict/hermex.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-root-scope`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/cases/release-age-root-scope.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/version-conflict/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/version-conflict/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/version-conflict/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {

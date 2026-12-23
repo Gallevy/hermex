@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/compliant` → exit 0, as asserted
 
-**Config** [`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/compliant/hermex.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/compliant/README.md)) · **Case** [`comply-human-pass`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/cases/comply-human-pass.md))
+**Config** [`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/compliant/hermex.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/compliant/README.md)) · **Case** [`comply-human-pass`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/cases/comply-human-pass.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-human-pass`</sub>
 
 ## Config
 
-[`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/196f8ab0716c79b3e1d4caebf65a84e6fe9a3ab5/fixtures/repos/compliant/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/e8b0a2904a9bb170e8af01c896d8699b133c2e7d/fixtures/repos/compliant/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
