@@ -1,8 +1,8 @@
 ---
-"hermex": patch
+"hermex": major
 ---
 
-Upgrade notes for release-age from 2.x, and a fix to the `['**']` advice in the 3.0.0-beta.0 notes (#219).
+Upgrade notes for release-age from 2.x (#219).
 
 **The config moved.** The `releaseAge` policy keys became entries under `rules['no-outdated-packages']` (#183), and the strict config schema rejects the old keys. Only connection settings (`registry`, `authToken`, `cacheTtlMs`, `cacheDisabled`, `concurrency`) stay under `releaseAge`.
 
@@ -16,7 +16,7 @@ Upgrade notes for release-age from 2.x, and a fix to the `['**']` advice in the 
 
 Every package that no entry matches gets an implicit `warn` entry with the default thresholds, so it is checked and shown but can't fail `comply`.
 
-**Replacing an empty `enforceOn`.** The 3.0.0-beta.0 notes said to write `releaseAge: { enforceOn: ['**'] }`, a key that no longer exists. The 3.x form is:
+**Replacing an empty `enforceOn`.** To keep every package mandatory, write:
 
 ```ts
 rules: {
@@ -35,4 +35,4 @@ Under the default `scope: 'root'` this looks up the packages the repo owns and n
 | 3.x, `['**']` at `error` with `scope: 'tree'` | 6.8 s, 720 MB | 0.9 s, 220 MB | 975 KB |
 | 3.x, no registry rule | 0.4 s, 135 MB | | 69 KB |
 
-These include this release's registry fixes: a trimmed disk cache (#215), lookups 16 at a time with `releaseAge.concurrency` to tune it (#217), and per-tier summaries in place of `packages[].releases.resolved[].newer[]` (#216). With neither `no-outdated-packages` nor `no-deprecated-packages` configured, hermex makes no network requests and is as fast as 2.x or faster.
+With neither `no-outdated-packages` nor `no-deprecated-packages` configured, hermex makes no network requests and is as fast as 2.x or faster.

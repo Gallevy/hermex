@@ -21,9 +21,8 @@ and a repo that configures neither still makes no network calls.
 
 Breaking changes:
 
-- `--format json`: `packages[].releaseAge.deprecated` moved to `packages[].deprecated`, and `deprecated`
-  was removed from `release-age` entries in `ruleViolations[]`. Deprecation is now reported as its own
-  `ruleId: "no-deprecated-packages"` entry, which also means a repo with `release-age` configured gains
+- `--format json`: `packages[].releaseAge.deprecated` moved to `packages[].deprecated`. Deprecation is now reported as its own
+  `ruleId: "no-deprecated-packages"` entry, which also means a repo with `no-outdated-packages` configured gains
   `info`-severity violations it did not have before (they do not affect `compliance.status` or the exit
   code).
 - The packages table's `Target` column is now `Minimum target`, in both the human table and
@@ -40,11 +39,9 @@ Breaking changes:
 
 Fixes, visible in the same output:
 
-- A release-age breach governed by an `info`-severity entry rendered red, and so did one governed by an
-  `'off'` entry that produced no violation at all. They now render blue and unadorned respectively.
 - 🔵 meant two unrelated things at once — "an info-severity violation exists" and "an upgrade is coming
   due". A pending upgrade now carries the all-clear 🟢 instead, since nothing about it is a verdict.
-- `release-age` named a version and then said none was available: `minor 2.30.1 (no compliant release
+- Release-age named a version and then said none was available: `minor 2.30.1 (no compliant release
   available)`. That branch is only reachable when a newer release exists and simply has not been taken
   — being on the newest release that exists breaches nothing, so no row is produced — and it
   contradicted `minCompliantVersion`'s own rule that being on latest counts as compliant. It now reads

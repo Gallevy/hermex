@@ -24,12 +24,15 @@ on which rules were switched on.
     {
       "version": "18.3.1",
       "isRoot": true,
-      "newer": [
-        { "version": "19.0.0", "releasedDaysAgo": 400, "semverBump": "major" },
-        { "version": "19.1.0", "releasedDaysAgo": 10, "semverBump": "major", "isLatest": true }
-      ]
+      "tiers": {
+        "major": {
+          "count": 2,
+          "oldest": { "version": "19.0.0", "releasedDaysAgo": 400 },
+          "newest": { "version": "19.1.0", "releasedDaysAgo": 10 }
+        }
+      }
     },
-    { "version": "17.0.2", "isRoot": false, "newer": [ … ] }
+    { "version": "17.0.2", "isRoot": false, "tiers": { … } }
   ],
   "latestVersion": "19.1.0",
   "latestReleasedDaysAgo": 10
@@ -38,8 +41,12 @@ on which rules were switched on.
 
 Every resolved copy is listed, root and nested alike, with no judgment about
 which ones count — that is the `scope` decision and it belongs to the rule.
-This object is byte-identical whatever your thresholds, severity or scope
-say, because none of them are inputs to producing it.
+Thresholds, severity and scope never change this object, because none of them
+are inputs to producing it.
+
+`tiers` groups the newer releases by semver bump, which is enough to re-apply
+any thresholds. Set `output.releases: 'full'` to also list every newer release
+as `newer[]` (#216).
 
 **The verdict moved to the violation**, which is the only place policy is
 applied:
@@ -52,7 +59,8 @@ applied:
   "measuredVersion": "2.29.4",
   "overdueTier": "minor",
   "daysOverdue": 946,
-  "scope": "root"
+  "scope": "root",
+  "target": { "version": "2.30.1", "semverBump": "minor", "releasedDaysAgo": 600 }
 }
 ```
 
@@ -68,7 +76,7 @@ applied:
 - `minCompliantVersion` + `…ReleasedDaysAgo` + `…InWindow` + `…Bump` gone.
   The old shape let `minCompliantVersion` hold a version that was *not*
   compliant, rescued only by `minCompliantInWindow: false` beside it. The
-  recommendation is now computed on demand and never stored.
+  recommendation is now `target`, on the violation.
 - `advisoryBreaches` and `evaluatedVersions` gone from the payload; both are
   derived from `releases.resolved` plus the governing entry.
 
