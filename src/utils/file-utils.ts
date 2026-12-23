@@ -1,4 +1,3 @@
-import fs from 'fs';
 import { glob } from 'glob';
 
 /**
@@ -23,13 +22,4 @@ export async function findFiles(
   // reported in — so leaving it unsorted makes hermex's own output differ
   // between two machines analyzing the identical repo.
   return files.map((f) => f.replace(/\\/g, '/')).sort();
-}
-
-/**
- * Read file content
- * @param filePath - Path to file
- * @returns File content
- */
-export function readFile(filePath: string): string {
-  return fs.readFileSync(filePath, 'utf8');
 }

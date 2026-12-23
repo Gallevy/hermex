@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatCount,
-  formatDuration,
   formatDaysOverdue,
   formatDaysRemaining,
   formatTruncatedList,
@@ -10,12 +9,6 @@ import {
 describe('formatCount', () => {
   it('adds thousand separators', () => {
     expect(formatCount(1234567)).toBe('1,234,567');
-  });
-});
-
-describe('formatDuration', () => {
-  it('formats seconds to two decimal places', () => {
-    expect(formatDuration(10.2)).toBe('10.20s');
   });
 });
 
