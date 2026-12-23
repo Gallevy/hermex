@@ -2,6 +2,7 @@ import chalk from 'chalk';
 import type { ResolvedHermexConfig } from '../config/overrides';
 import type { RuleViolation } from '../rules/shared';
 import type { AnalysisFacts } from '../utils/aggregator';
+import { sortViolationsBySeverity } from '../utils/severity-format';
 import type {
   HermexPlugin,
   PluginContext,
@@ -50,8 +51,11 @@ function buildInventoryView(
     components: facts.topComponents,
     versus: facts.versusResults,
     // Rebuilt per plugin, so a reporter running last sees earlier plugins'
-    // findings too.
-    violations: [...hermexViolations, ...pluginViolations],
+    // findings too. Sorted like the Rules table and the JSON (#166).
+    violations: sortViolationsBySeverity([
+      ...hermexViolations,
+      ...pluginViolations,
+    ]),
   };
 }
 

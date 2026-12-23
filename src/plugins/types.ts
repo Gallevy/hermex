@@ -83,7 +83,10 @@ export interface PluginInventoryView {
   readonly packages: readonly PackageDistribution[];
   readonly components: readonly ComponentUsage[];
   readonly versus: readonly VersusResult[];
-  /** Everything found so far: hermex's violations plus earlier plugins'. */
+  /**
+   * Everything found so far: hermex's violations plus earlier plugins',
+   * errors first, then warnings, then info.
+   */
   readonly violations: readonly RuleViolation[];
 }
 

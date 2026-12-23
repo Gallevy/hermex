@@ -313,6 +313,16 @@ export const cases: FixtureCase[] = [
     expectExit: 0,
   },
 
+  // ── plugins ──────────────────────────────────────────────────────────────
+  {
+    name: 'comply-plugins',
+    proves:
+      "Plugin findings are first-class (#102, #166): the linter plugin's error sorts to the top of the Rules table, above hermex's own warning, and fails the run. The second plugin prints the findings it was given, and that list must be in the same order as the table: errors, then warnings, then info.",
+    cwd: 'repos/compliant',
+    args: ['comply', '--config', '../../configs/plugins.config.ts'],
+    expectExit: 1,
+  },
+
   // ── error and colour paths ───────────────────────────────────────────────
   {
     name: 'parse-errors',
