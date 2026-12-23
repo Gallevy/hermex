@@ -5,19 +5,22 @@ import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
 const BAR_WIDTH = 30;
 
 /**
- * The counts behind one bar: files, then renders when there are any.
- * Renders are left out for function-only packages, where `0 renders` would
- * read as a finding.
+ * The counts behind one bar: files, then each kind of use there is. A zero is
+ * left out, because `0 renders` for a hook library reads as a finding.
  */
 function describeEntry(
-  entry: Pick<VersusEntry, 'count' | 'renderCount'>,
+  entry: Pick<
+    VersusEntry,
+    'count' | 'renderCount' | 'callCount' | 'otherCount'
+  >,
 ): string {
-  const files = `${entry.count} ${entry.count === 1 ? 'file' : 'files'}`;
-  if (entry.renderCount === 0) return `(${files})`;
-  const renders = `${entry.renderCount} ${
-    entry.renderCount === 1 ? 'render' : 'renders'
-  }`;
-  return `(${files}, ${renders})`;
+  const plural = (n: number, noun: string) =>
+    `${n} ${n === 1 ? noun : `${noun}s`}`;
+  const parts = [plural(entry.count, 'file')];
+  if (entry.renderCount > 0) parts.push(plural(entry.renderCount, 'render'));
+  if (entry.callCount > 0) parts.push(plural(entry.callCount, 'call'));
+  if (entry.otherCount > 0) parts.push(plural(entry.otherCount, 'other use'));
+  return `(${parts.join(', ')})`;
 }
 
 /**

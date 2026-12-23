@@ -52,8 +52,9 @@ describe('traceUses', () => {
   it('lists as many uses as usageCount counts', () => {
     const reports = parse(
       [
-        "import { A, B } from '@ui/kit';",
+        "import { A, B, useKit } from '@ui/kit';",
         'const Local = A;',
+        'const kit = useKit();',
         'const App = () => <A slot={<B />}><A /><Local /></A>;',
       ].join('\n'),
     );
@@ -62,9 +63,9 @@ describe('traceUses', () => {
     const listed = traceUses(reports, VERSIONS, repo).filter(
       (use) => use.package === '@ui/kit',
     );
-    expect(listed).toHaveLength(3);
+    expect(listed).toHaveLength(5);
     expect(
       packageInventory.find((p) => p.packageName === '@ui/kit')?.usageCount,
-    ).toBe(3);
+    ).toBe(5);
   });
 });

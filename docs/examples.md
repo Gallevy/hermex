@@ -94,16 +94,16 @@ export default defineConfig({
 ```
 
 A pooled side counts **distinct files** importing any of its packages — a file importing both
-`@acme/ui` and `@acme/core` counts once — and sums their renders. A glob only matches packages
+`@acme/ui` and `@acme/core` counts once — and sums their uses. A glob only matches packages
 hermex found in this repo (and never one under `packages.ignore`).
 
 Under a pooled side (an array or a glob), each package it matched gets its own row, so you see both
 the family against its replacement and which of the old packages is holding the migration back:
 
 ```
-  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders, 1 call)
     ↳ @acme/ui     (2 files, 3 renders)
-    ↳ @acme/core   (1 file)
+    ↳ @acme/core   (1 file, 1 call)
     ↳ @acme/icons  (1 file, 1 render)
   @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 ```
@@ -117,7 +117,7 @@ package holds.
 **What the split is measured in.** Each package's share is **how many scanned files import it**.
 That matters because most migrations worth tracking are function-only (`moment` → `date-fns`,
 `lodash` → `es-toolkit`, `redux` → `zustand`), and those packages never appear in JSX at all —
-scored on renders, both sides of such a group read 0 forever. One unit for every group also keeps
+scored on renders, both sides of such a group would read 0 forever. One unit for every group also keeps
 the two sides comparable: a group with a component library on one side and a hook library on the
 other would otherwise be measured one way on the left and another on the right.
 
@@ -125,17 +125,18 @@ A file importing three helpers from one package still depends on it once, so con
 import does not read as progress. A file importing both packages counts for both — percentages
 are a share of the group, not of your file count.
 
-**Renders are shown too.** For a package that renders components, the render count appears beside
-the file count, because the two answer different questions:
+**Uses are shown too.** Beside the file count is how often those files use the package, split into
+renders (`<Button />`), calls (`debounce()`, `useQuery()`, `new Client()`) and other uses
+(`extends Base`, `styled(Button)`), because files and uses answer different questions:
 
 ```
-  @design-system/foundation  ██████████████████████████████ 100.0% (8 files, 33 renders)
+  @design-system/foundation  ██████████████████████████████ 100.0% (8 files, 33 renders, 4 other uses)
 ```
 
-Files are **progress** — 7 of 15 files converted is about half done. Renders are **effort** — the
+Files are **progress** — 7 of 15 files converted is about half done. Uses are **effort** — the
 same repo can be half converted by file and still have most of its call sites left, because the
-old library is used densely in the files nobody has touched. A package that renders nothing shows
-files alone rather than a `0 renders` that would read as a finding.
+old library is used densely in the files nobody has touched. A kind with no
+uses is left out, rather than shown as a `0 renders` that would read as a finding.
 
 **A package that isn't there.** A group can name a package this repo does not have — a typo, one
 under `packages.ignore`, or one that was never installed. That is reported as *not found in this
@@ -145,8 +146,8 @@ call for opposite reactions:
 ```
   Date Library
   ──────────────────────────────────────────────────
-  moment      ███████████████████████░░░░░░░ 75.0% (3 files)
-  date-fns    ████████░░░░░░░░░░░░░░░░░░░░░░ 25.0% (1 file)
+  moment      ███████████████████████░░░░░░░ 75.0% (3 files, 9 calls)
+  date-fns    ████████░░░░░░░░░░░░░░░░░░░░░░ 25.0% (1 file, 2 calls)
 
   Icon Library
   ──────────────────────────────────────────────────
@@ -155,12 +156,11 @@ call for opposite reactions:
   None of these packages was found in this repo.
 ```
 
-In `--format json`, the same split is under `versus[].entries[]` as `count`, `renderCount`,
-`percentage` and `present` (`packageName` is the side's label). A pooled side also carries
-`members[]` — `packageName`, `count` and `renderCount` for each package it matched; a side that is
-one exact name has no `members`, so existing configs produce the same JSON as before. The per-package count is also on every row of `packages[]` as `importingFileCount`,
-beside `usageCount` — the first is imports, the second is JSX renders, and for a package used
-only as a function the second is always 0.
+In `--format json`, the same split is under `versus[].entries[]` as `count`, `usageCount`
+(with its `renderCount`, `callCount` and `otherCount`), `percentage` and `present` (`packageName` is the side's label). A pooled side also carries
+`members[]` — `packageName`, `count` and the same usage counts for each package it matched; a side that is
+one exact name has no `members`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
+beside `usageCount` — the first counts files, the second counts uses.
 
 ## Overrides — Repo-Scoped Rules
 
@@ -879,17 +879,31 @@ Every package the repo **owns**: declared in `package.json` (any dependency buck
   "packageName": "moment",
   "version": "2.29.4",           // null when declared but not installed
   "declaredIn": ["devDependencies"],  // empty for a phantom/lockfile-only dep
-  "usageCount": 0,                    // component usage — see the caveat below
+  "importingFileCount": 3,            // scanned files that import it
+  "usageCount": 4,                    // renderCount + callCount + otherCount
+  "renderCount": 0,                   // <Button />, <Ds.Button />
+  "callCount": 3,                     // moment(), useQuery(), new Client(), css`…`
+  "otherCount": 1,                    // extends Base, styled(Button), Enum.Red, import()
   "componentCount": 0,
-  "percentage": 0,
+  "percentage": 12.5,                 // share of all packages' usageCount
   "hasVersionConflict": false,
   "allVersions": ["2.29.4"]
 }
 ```
 
-**`usageCount` measures component usage, not imports.** A package imported and called as a function (`lodash`, `moment`, `axios`) reads `0` while still being a real dependency — so use the *presence of a row* to answer "does this repo depend on X?", not `usageCount > 0`. Per-import detail is not currently in the output.
+**What counts as a use.** Every place an imported name appears in the code, apart from the import itself. Each one is a render, a call, or another use, and the three add up to `usageCount`:
 
-Before v3, `packages[]` held only packages with measured component usage, which made it empty for any project without JSX and silently omitted every function-only dependency.
+| Field | Counts |
+| --- | --- |
+| `renderCount` | `<Button />`, `<Ds.Button />` — every render, not one per file |
+| `callCount` | `get()`, `useQuery()`, `_.get()`, `new Client()`, `` css`…` ``, `@Decorator()` |
+| `otherCount` | everything else: `extends Base`, `styled(Button)`, `onClick={fn}`, `Enum.Red`, `export { X }`; also `import('pkg')`, `require('pkg')` and `export … from 'pkg'`, one each |
+
+Unused imports, types and side-effect imports (`import 'pkg/styles.css'`) count 0. A local variable that shares an import's name isn't counted as the import. hermex doesn't follow a value into a new name: after `const Fancy = styled(Button)`, ten `<Fancy />` are still one use of `Button`.
+
+A package can be a real dependency with `usageCount: 0` (a CLI, a CSS package), so use the *presence of a row* to answer "does this repo depend on X?".
+
+Before v3, `usageCount` counted components once per file, and `packages[]` held only packages with component usage, which made it empty for any project without JSX and silently omitted every function-only dependency.
 
 Component **names** are not on these rows — they live in `components[]`, keyed by `source`. To list one package's components: `components.filter(c => c.source === pkg.packageName)`.
 

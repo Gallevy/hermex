@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { UsageReport } from '../analyzer/types';
 import { createState } from '../analyzer/core/state';
 import { visitNode } from '../analyzer/core/visitor';
+import { collectImportUses } from '../analyzer/patterns/uses';
 import { generateReport } from '../analyzer/core/report';
 
 /** Parses with oxc-parser. The analyzers read its ESTree AST directly. */
@@ -47,7 +48,7 @@ export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
   }
 
   visitNode(result.program, state);
-  return generateReport(state, filePath);
+  return generateReport(state, filePath, collectImportUses(result.program));
 }
 
 export function parseFile(filePath: string): UsageReport | null {

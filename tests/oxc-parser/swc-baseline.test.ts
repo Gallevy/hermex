@@ -16,7 +16,8 @@ const ROOT = resolve(__dirname, '../..');
  * was added later (#234); it is the length of the report's `offsets`.
  */
 function expectBaseline(code: string, filePath: string): void {
-  const report = parseCode(code, filePath);
+  // `uses` postdates the baseline; tests/analyzer/patterns/uses.test.ts covers it.
+  const { uses: _uses, ...report } = parseCode(code, filePath);
   const { usage } = report.patterns;
   expect({
     ...report,

@@ -1716,14 +1716,20 @@ describe('printVersus', () => {
             {
               packageName: 'react',
               count: 3,
+              usageCount: 9,
               renderCount: 9,
+              callCount: 0,
+              otherCount: 0,
               percentage: 100,
               present: true,
             },
             {
               packageName: 'vue',
               count: 0,
+              usageCount: 0,
               renderCount: 0,
+              callCount: 0,
+              otherCount: 0,
               percentage: 0,
               present: true,
             },
@@ -1751,14 +1757,20 @@ describe('printVersus', () => {
             {
               packageName: 'react',
               count: 3,
+              usageCount: 9,
               renderCount: 9,
+              callCount: 0,
+              otherCount: 0,
               percentage: 100,
               present: true,
             },
             {
               packageName: 'vue',
               count: 0,
+              usageCount: 0,
               renderCount: 0,
+              callCount: 0,
+              otherCount: 0,
               percentage: 0,
               present: true,
             },
@@ -1786,14 +1798,20 @@ describe('printVersus', () => {
               {
                 packageName: 'moment',
                 count: 3,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 75,
                 present: true,
               },
               {
                 packageName: 'date-fns',
                 count: 1,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 25,
                 present: true,
               },
@@ -1825,14 +1843,20 @@ describe('printVersus', () => {
               {
                 packageName: '@acme/ui',
                 count: 8,
+                usageCount: 33,
                 renderCount: 33,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 80,
                 present: true,
               },
               {
                 packageName: 'lodash',
                 count: 2,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 20,
                 present: true,
               },
@@ -1852,6 +1876,42 @@ describe('printVersus', () => {
     expect(output).not.toContain('0 renders');
   });
 
+  it('shows calls and other uses, each only when there are any', () => {
+    const entry = { percentage: 50, present: true, count: 3, renderCount: 0 };
+    printVersus(
+      makeAggregated({
+        versusResults: [
+          {
+            name: 'utilities',
+            packages: ['lodash', 'es-toolkit'],
+            entries: [
+              {
+                ...entry,
+                packageName: 'lodash',
+                usageCount: 4,
+                callCount: 3,
+                otherCount: 1,
+              },
+              {
+                ...entry,
+                packageName: 'es-toolkit',
+                usageCount: 1,
+                callCount: 1,
+                otherCount: 0,
+              },
+            ],
+            totalCount: 6,
+          },
+        ],
+      }),
+    );
+    const output = consoleSpy.mock.calls
+      .map((call) => call.join(' '))
+      .join('\n');
+    expect(output).toContain('(3 files, 3 calls, 1 other use)');
+    expect(output).toContain('(3 files, 1 call)');
+  });
+
   it('uses the singular for a lone file and a lone render', () => {
     printVersus(
       makeAggregated({
@@ -1863,7 +1923,10 @@ describe('printVersus', () => {
               {
                 packageName: '@acme/ui',
                 count: 1,
+                usageCount: 1,
                 renderCount: 1,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 100,
                 present: true,
               },
@@ -1890,14 +1953,20 @@ describe('printVersus', () => {
               {
                 packageName: 'react',
                 count: 0,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 0,
                 present: true,
               },
               {
                 packageName: 'vue',
                 count: 0,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 0,
                 present: true,
               },
@@ -1930,14 +1999,20 @@ describe('printVersus', () => {
               {
                 packageName: 'raect',
                 count: 0,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 0,
                 present: false,
               },
               {
                 packageName: 'voo',
                 count: 0,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 0,
                 present: false,
               },
@@ -1966,14 +2041,20 @@ describe('printVersus', () => {
               {
                 packageName: 'moment',
                 count: 4,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 100,
                 present: true,
               },
               {
                 packageName: 'dat-fns',
                 count: 0,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 0,
                 present: false,
               },
@@ -2004,18 +2085,38 @@ describe('printVersus', () => {
               {
                 packageName: '@acme/*',
                 members: [
-                  { packageName: '@acme/ui', count: 3, renderCount: 7 },
-                  { packageName: '@acme/core', count: 1, renderCount: 0 },
+                  {
+                    packageName: '@acme/ui',
+                    count: 3,
+                    usageCount: 7,
+                    renderCount: 7,
+                    callCount: 0,
+                    otherCount: 0,
+                  },
+                  {
+                    packageName: '@acme/core',
+                    count: 1,
+                    usageCount: 0,
+                    renderCount: 0,
+                    callCount: 0,
+                    otherCount: 0,
+                  },
                 ],
                 count: 3,
+                usageCount: 7,
                 renderCount: 7,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 75,
                 present: true,
               },
               {
                 packageName: '@new/ds',
                 count: 1,
+                usageCount: 0,
                 renderCount: 0,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 25,
                 present: true,
               },
@@ -2046,7 +2147,10 @@ describe('printVersus', () => {
               {
                 packageName: 'react',
                 count: 1,
+                usageCount: 2,
                 renderCount: 2,
+                callCount: 0,
+                otherCount: 0,
                 percentage: 100,
                 present: true,
               },

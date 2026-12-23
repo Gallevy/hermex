@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { UsageReport } from '../analyzer/types';
-import { resolveRender } from './package-distribution';
+import type { ImportUseKind, UsageReport } from '../analyzer/types';
+import { importedLocalNames } from './aggregator-core';
+import { resolvePackageFromImportPath } from './package-distribution';
 
 /** One use that hermex counted, and the code it counted. */
 export interface TracedUse {
   package: string;
-  kind: 'render';
-  component: string;
+  kind: ImportUseKind;
+  /** Set only for a render. */
+  component?: string;
   /** Relative to the scanned repo, with `/` separators. */
   file: string;
   /** 1-based, as is `column`. */
@@ -32,20 +34,31 @@ export function traceUses(
     const locate = locator(fs.readFileSync(file, 'utf8'));
     const relative = path.relative(repoPath, file).replaceAll('\\', '/');
 
-    const uses = report.patterns.usage.jsx.flatMap(({ component, offsets }) => {
-      const { source, name } = resolveRender(
-        component,
-        report,
-        availablePackages,
-      );
-      return offsets.map((offset): TracedUse => ({
-        package: source,
-        kind: 'render',
-        component: name,
+    const imported = importedLocalNames(report);
+    const counted = [
+      ...report.uses.map((use) => ({
+        ...use,
+        package: resolvePackageFromImportPath(use.source, availablePackages),
+      })),
+      // Components with no import of their own, which count for no package.
+      ...report.patterns.usage.jsx
+        .filter((jsx) => !imported.has(jsx.component.split('.')[0]))
+        .map((jsx) => ({
+          ...jsx,
+          kind: 'render' as const,
+          package: 'unknown',
+        })),
+    ];
+
+    const uses = counted.flatMap(({ offsets, kind, component, ...use }) =>
+      offsets.map((offset): TracedUse => ({
+        package: use.package,
+        kind,
+        ...(component === undefined ? {} : { component }),
         file: relative,
         ...locate(offset),
-      }));
-    });
+      })),
+    );
     return uses.sort((a, b) => a.line - b.line || a.column - b.column);
   });
 }

@@ -80,18 +80,17 @@ describe('calculateVersusResults', () => {
     });
   });
 
-  // The number the old implementation used as `count`. It is carried through
-  // so a component migration keeps the figure that was most useful for it,
-  // but the split is measured in files regardless — otherwise a group with a
-  // hook or function library on one side would be measured one way on the
-  // left and another on the right.
-  it('carries usageCount through as renderCount without letting it drive the split', () => {
+  it('reports usage by kind without letting it drive the split', () => {
     const chakra = createMockInventoryEntry('@chakra-ui/react', {
       usageCount: 90,
+      renderCount: 70,
+      callCount: 15,
+      otherCount: 5,
       importingFileCount: 1,
     });
     const mui = createMockInventoryEntry('@mui/material', {
       usageCount: 2,
+      renderCount: 2,
       importingFileCount: 3,
     });
 
@@ -103,13 +102,16 @@ describe('calculateVersusResults', () => {
     const byName = new Map(result.entries.map((e) => [e.packageName, e]));
     expect(byName.get('@chakra-ui/react')).toMatchObject({
       count: 1,
-      renderCount: 90,
+      usageCount: 90,
+      renderCount: 70,
+      callCount: 15,
+      otherCount: 5,
     });
     expect(byName.get('@mui/material')).toMatchObject({
       count: 3,
       renderCount: 2,
     });
-    // 3 of 4 files, not 2 of 92 renders.
+    // 3 of 4 files, not 2 of 92 uses.
     expect(byName.get('@mui/material')?.percentage).toBeCloseTo(75);
   });
 
@@ -155,13 +157,13 @@ describe('calculateVersusResults', () => {
     expect(byName.get('dat-fns')).toMatchObject({ count: 0, present: false });
   });
 
-  // `packageDistribution` drops purely transitive packages, and the clause
-  // that would otherwise keep an undeclared one in (`isUsed`) counts renders.
-  // So a package imported as a function without being declared is missing
+  // `packageDistribution` drops purely transitive packages, and an
+  // undeclared one stays in only while something uses it (`isUsed`).
+  // So a package imported but unused, and not declared, is missing
   // from that view while the repo demonstrably imports it — reading the
   // inventory instead is what stops versus reporting "not here" about
   // something it just counted three imports of.
-  it('counts a package the repo imports as a function but never declares', () => {
+  it('counts a package the repo imports but never uses or declares', () => {
     const phantom = createMockInventoryEntry('lodash', {
       declaredIn: [],
       rootVersion: null,
@@ -236,21 +238,32 @@ describe('calculateVersusResults', () => {
     const memberNames = (entry: VersusEntry) =>
       (entry.members ?? []).map((m) => m.packageName);
 
+    const renders = (n: number) => ({
+      usageCount: n,
+      renderCount: n,
+      callCount: 0,
+      otherCount: 0,
+    });
+
     const family = [
       createMockInventoryEntry('@acme/ui', {
         usageCount: 10,
+        renderCount: 10,
         importingFileCount: 3,
       }),
       createMockInventoryEntry('@acme/core', {
         usageCount: 0,
+        renderCount: 0,
         importingFileCount: 2,
       }),
       createMockInventoryEntry('@acme/blabla', {
         usageCount: 4,
+        renderCount: 4,
         importingFileCount: 1,
       }),
       createMockInventoryEntry('@new/ds', {
         usageCount: 6,
+        renderCount: 6,
         importingFileCount: 2,
       }),
     ];
@@ -287,9 +300,9 @@ describe('calculateVersusResults', () => {
       // The breakdown, by count: members overlap (a.tsx imports two), so
       // they sum to 6 against the side's 5.
       expect(old.members).toEqual([
-        { packageName: '@acme/ui', count: 3, renderCount: 10 },
-        { packageName: '@acme/core', count: 2, renderCount: 0 },
-        { packageName: '@acme/blabla', count: 1, renderCount: 4 },
+        { packageName: '@acme/ui', count: 3, ...renders(10) },
+        { packageName: '@acme/core', count: 2, ...renders(0) },
+        { packageName: '@acme/blabla', count: 1, ...renders(4) },
       ]);
       expect(next).toMatchObject({ packageName: '@new/ds', count: 2 });
       // A plain side has no breakdown: it would only repeat the entry.

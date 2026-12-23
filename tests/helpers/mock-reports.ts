@@ -46,6 +46,7 @@ export function createMockReport(
       props: [],
     },
     components: [],
+    uses: [],
     ...overrides,
   };
 }
@@ -69,6 +70,9 @@ export function createMockPackage(
     rootVersion: version,
     componentCount: 1,
     usageCount: 1,
+    renderCount: 1,
+    callCount: 0,
+    otherCount: 0,
     // Defaults to 1 alongside `usageCount`: the default mock is a package
     // present on every axis, and a component rendered once came from a file
     // that imported it once. Override to 0 for the function-only /
@@ -109,6 +113,9 @@ export function createMockInventoryEntry(
     hasVersionConflict: false,
     ignored: false,
     usageCount: 1,
+    renderCount: 1,
+    callCount: 0,
+    otherCount: 0,
     componentCount: 1,
     importingFileCount: 1,
     ...overrides,

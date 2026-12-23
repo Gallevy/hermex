@@ -40,6 +40,7 @@ function reportWithNamedImport(name: string, source: string): UsageReport {
   report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
+  report.uses.push({ source, kind: 'render', component: name, offsets: [0] });
   return report;
 }
 

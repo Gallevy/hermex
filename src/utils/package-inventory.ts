@@ -28,11 +28,9 @@ export interface ComponentUsage {
  *   (`rootVersion`) and/or as one or more resolved copies (`allVersions`).
  *   This is the `root` vs `tree` distinction the release-age rule's `scope` field already
  *   exposes to users.
- * - **used** — imported by scanned source. Measured on two independent
- *   axes: `usageCount` counts JSX component *renders*, `importingFileCount`
- *   counts the files that *import* the package at all. A package called as a
- *   function or hook — `moment`, `lodash`, `zustand` — is invisible to the
- *   first and visible to the second (#174).
+ * - **used** — imported by scanned source. Measured on two axes:
+ *   `importingFileCount` counts the files that import the package, and
+ *   `usageCount` counts the places those files use it (#193).
  *
  * A transitive dependency is installed but neither declared nor used; a
  * build tool run via `npx` is declared and installed but not used; a phantom
@@ -51,16 +49,34 @@ export interface PackageInventoryEntry {
   hasVersionConflict: boolean;
   /** Matches `packages.ignore`. Kept in the inventory rather than filtered out at construction so each consumer can decide — the packages table and forbid rules skip these, `require-packages` deliberately does not. */
   ignored: boolean;
+  /**
+   * How many times scanned source uses this package: `renderCount` +
+   * `callCount` + `otherCount`. Unused and type-only imports count 0 (#193).
+   */
   usageCount: number;
+  /** JSX renders: `<Button />`, `<Ds.Button />`. */
+  renderCount: number;
+  /** `x()`, `new X()`, tagged templates and decorators. Hooks are calls. */
+  callCount: number;
+  /**
+   * Every other use: `extends X`, `styled(X)`, `onClick={x}`, `Enum.Red`,
+   * and loading the package with `import()`, `require()` or `export … from`.
+   */
+  otherCount: number;
   /** How many distinct components this package supplies. The names live in the aggregator's component list (#79). */
   componentCount: number;
   /**
    * How many scanned files import this package, once per file however many
-   * specifiers it imports. Files are the unit a migration is done in, and
-   * unlike `usageCount` this sees packages that render nothing (#174). The
-   * full imported axis is #163.
+   * specifiers it imports. Files are the unit a migration is done in (#174).
+   * The full imported axis is #163.
    */
   importingFileCount: number;
+}
+
+/** A package's non-JSX uses; renders come from its components. */
+export interface FunctionUsage {
+  callCount: number;
+  otherCount: number;
 }
 
 export interface BuildInventoryInput {
@@ -72,6 +88,8 @@ export interface BuildInventoryInput {
   declared?: DeclaredPackages;
   /** Component usage keyed by `source::component`, from the aggregator. */
   componentUsage?: Map<string, ComponentUsage>;
+  /** Package name → its calls and other uses, from the aggregator. */
+  functionUsage?: ReadonlyMap<string, FunctionUsage>;
   /** Package name → how many scanned files import it, from the aggregator. */
   importingFiles?: ReadonlyMap<string, number>;
   config?: ResolvedHermexConfig;
@@ -146,6 +164,7 @@ export function buildPackageInventory(
     resolutions = {},
     declared = {},
     componentUsage,
+    functionUsage,
     importingFiles,
     config,
   } = input;
@@ -156,26 +175,25 @@ export function buildPackageInventory(
   // components can come from the same source.
   const usage = new Map<
     string,
-    { usageCount: number; componentCount: number }
+    { renderCount: number; componentCount: number }
   >();
   for (const component of componentUsage?.values() ?? []) {
     if (NON_PACKAGE_SOURCES.has(component.source)) continue;
 
     const existing = usage.get(component.source);
     if (existing) {
-      existing.usageCount += component.count;
+      existing.renderCount += component.count;
       existing.componentCount++;
     } else {
       usage.set(component.source, {
-        usageCount: component.count,
+        renderCount: component.count,
         componentCount: 1,
       });
     }
   }
 
   // Insertion order ranks the tail: the sort below is by `usageCount` alone,
-  // so everything that renders nothing ties at 0. Rendered, then imported,
-  // then the rest.
+  // so everything unused ties at 0. Imported packages come before the rest.
   const names = new Set<string>([
     ...usage.keys(),
     ...(importingFiles?.keys() ?? []),
@@ -187,6 +205,9 @@ export function buildPackageInventory(
   const entries: PackageInventoryEntry[] = [];
   for (const packageName of names) {
     const packageUsage = usage.get(packageName);
+    const renderCount = packageUsage?.renderCount ?? 0;
+    const { callCount = 0, otherCount = 0 } =
+      functionUsage?.get(packageName) ?? {};
     const allVersions = multiVersions[packageName] ?? [];
 
     entries.push({
@@ -197,7 +218,10 @@ export function buildPackageInventory(
       allVersions,
       hasVersionConflict: allVersions.length > 1,
       ignored: isIgnored(packageName),
-      usageCount: packageUsage?.usageCount ?? 0,
+      usageCount: renderCount + callCount + otherCount,
+      renderCount,
+      callCount,
+      otherCount,
       componentCount: packageUsage?.componentCount ?? 0,
       importingFileCount: importingFiles?.get(packageName) ?? 0,
     });
@@ -214,9 +238,8 @@ export function isDeclared(entry: PackageInventoryEntry): boolean {
 }
 
 /**
- * Rendered as a JSX component by scanned source. Imports alone don't count,
- * which costs nothing in practice: every imported package it could resolve
- * is in the lockfile, so `isOwnedByRepo` already includes it.
+ * Used by scanned source in any way: rendered, called or otherwise
+ * referenced. An import that is never used doesn't count.
  */
 export function isUsed(entry: PackageInventoryEntry): boolean {
   return entry.usageCount > 0;

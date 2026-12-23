@@ -9,12 +9,9 @@ import { readFixture } from '../helpers/read-fixture';
  * The imported axis, end to end through the real parser over the real
  * fixtures — #174.
  *
- * `usageCount` counts JSX component renders, so for a package consumed as a
- * function it is 0 no matter how much of the repo depends on it, and a
- * `versus` group over two such packages read 0 vs 0 whatever the state of the
- * migration. `importingFileCount` is the axis that has an answer for them,
- * and these fixtures are function-only precisely so that the two axes cannot
- * be confused for one another: every expectation below asserts both.
+ * `importingFileCount` counts files and `usageCount` counts uses. These
+ * fixtures are function-only, so every use is a call or `other` and the two
+ * axes give different numbers for the same package.
  */
 const VERSIONS = {
   lodash: '4.17.21',
@@ -39,10 +36,9 @@ async function aggregateFixtures(paths: string[]) {
 /**
  * Reads the **inventory**, which is where the axis lives and what versus
  * selects from. `packageDistribution` is the packages-table view and drops
- * anything `isOwnedByRepo` rejects — with no lockfile resolutions passed
- * here, a function-only package is exactly that, since the clause that would
- * keep an undeclared package in counts renders. The last test below passes
- * resolutions and asserts the distribution carries the axis too.
+ * anything `isOwnedByRepo` rejects, such as an undeclared package that is
+ * imported but never used. The last test below asserts the distribution
+ * carries the axis too.
  */
 function inventoryFor(
   result: Awaited<ReturnType<typeof aggregateFixtures>>,
@@ -52,7 +48,7 @@ function inventoryFor(
 }
 
 describe('aggregateReports — the imported axis, through the full parse pipeline', () => {
-  it('counts the files importing a function-only package, while its render count stays zero', async () => {
+  it('counts the files importing a function-only package, and its uses by kind', async () => {
     const result = await aggregateFixtures([
       ...LODASH_FILES,
       ...ES_TOOLKIT_FILES,
@@ -60,13 +56,18 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
 
     const lodash = inventoryFor(result, 'lodash');
     expect(lodash?.importingFileCount).toBe(3);
-    // The axis this fixture exists to distinguish: nothing here renders.
-    expect(lodash?.usageCount).toBe(0);
+    // groupBy(), uniqBy() and debounce(), plus one dynamic import().
+    expect(lodash).toMatchObject({
+      usageCount: 4,
+      renderCount: 0,
+      callCount: 3,
+      otherCount: 1,
+    });
     expect(lodash?.componentCount).toBe(0);
 
     const esToolkit = inventoryFor(result, 'es-toolkit');
     expect(esToolkit?.importingFileCount).toBe(1);
-    expect(esToolkit?.usageCount).toBe(0);
+    expect(esToolkit).toMatchObject({ usageCount: 2, callCount: 2 });
   });
 
   it('resolves a subpath import back to its package rather than dropping it', async () => {
@@ -137,14 +138,20 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
       {
         packageName: 'lodash',
         count: 3,
+        usageCount: 4,
         renderCount: 0,
+        callCount: 3,
+        otherCount: 1,
         percentage: 75,
         present: true,
       },
       {
         packageName: 'es-toolkit',
         count: 1,
+        usageCount: 2,
         renderCount: 0,
+        callCount: 2,
+        otherCount: 0,
         percentage: 25,
         present: true,
       },
@@ -200,7 +207,7 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
   it('carries the axis into packages[] for a package the lockfile records as a root dependency', async () => {
     // The real pipeline's shape: with resolutions present, lodash clears
     // `isOwnedByRepo` and reaches the packages table — where the two axes sit
-    // side by side and read 3 and 0 for the same package.
+    // side by side and read 3 and 4 for the same package.
     const reports = await Promise.all(
       LODASH_FILES.map(async (path) =>
         parseCode(await readFixture(path), path),
@@ -221,13 +228,10 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
       (p) => p.packageName === 'lodash',
     );
     expect(lodash?.importingFileCount).toBe(3);
-    expect(lodash?.usageCount).toBe(0);
+    expect(lodash?.usageCount).toBe(4);
   });
 
-  it('still counts a component package by renders and by files independently', async () => {
-    // The pair versus already worked for. Both axes stay populated and they
-    // are not the same number — 33 renders across 8 files — which is what
-    // makes reading the wrong one a silent error rather than an obvious one.
+  it('counts a component package by uses and by files independently', async () => {
     const result = await aggregateFixtures([
       'versus/03-function-only-lodash.ts',
       'patterns/01-direct-usage.tsx',

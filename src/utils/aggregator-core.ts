@@ -9,10 +9,11 @@ import type {
 import {
   calculatePackageDistribution,
   collectImportedPackages,
-  resolveRender,
+  resolvePackageFromImportPath,
 } from './package-distribution';
 import type {
   DeclaredPackages,
+  FunctionUsage,
   PackageInventoryEntry,
 } from './package-inventory';
 import { buildPackageInventory } from './package-inventory';
@@ -45,6 +46,20 @@ export interface AggregatedReport extends AnalysisFacts {
   ruleViolations: RuleViolation[];
 }
 
+/** The names a file's imports are bound to: the alias where there is one. */
+export function importedLocalNames(report: UsageReport): Set<string> {
+  const {
+    default: defaults,
+    named,
+    namespace,
+    aliased,
+  } = report.patterns.imports;
+  return new Set([
+    ...[...defaults, ...named, ...namespace].map((imp) => imp.name),
+    ...aliased.map((imp) => imp.local),
+  ]);
+}
+
 export function aggregateReports(
   reports: UsageReport[],
   versions: Record<string, string> = {},
@@ -57,19 +72,18 @@ export function aggregateReports(
   // Package name → the files importing it. Sets, so a file counts once per
   // package, and once per pooled versus side (#206).
   const importingFiles = new Map<string, Set<string>>();
+  const functionUsage = new Map<string, FunctionUsage>();
   let totalImports = 0;
   let totalUsagePatterns = 0;
   const patternCountMap = new Map<string, number>();
 
-  // A Set: `resolveRender` probes it once per JSX element.
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
     totalImports += report.summary.totalImports;
     totalUsagePatterns += report.summary.totalUsagePatterns;
 
-    // The imported axis, counted separately because function-only packages
-    // render nothing (#174).
+    // Files, counted separately from uses: a migration is done per file (#174).
     for (const packageName of collectImportedPackages(
       report,
       availablePackages,
@@ -79,27 +93,46 @@ export function aggregateReports(
       else importingFiles.set(packageName, new Set([report.filePath]));
     }
 
-    for (const jsx of report.patterns.usage.jsx) {
+    const addComponent = (name: string, source: string, count: number) => {
       // Keyed by source and name: `Button` from two packages is two components.
-      const { source, name } = resolveRender(
-        jsx.component,
-        report,
-        availablePackages,
-      );
       const key = `${source}::${name}`;
       const existing = componentUsageMap.get(key);
-
       if (existing) {
-        existing.count += jsx.offsets.length;
+        existing.count += count;
         existing.files.add(report.filePath);
       } else {
         componentUsageMap.set(key, {
           name,
           source,
-          count: jsx.offsets.length,
+          count,
           files: new Set([report.filePath]),
         });
       }
+    };
+
+    for (const use of report.uses) {
+      const source = resolvePackageFromImportPath(
+        use.source,
+        availablePackages,
+      );
+      if (use.kind === 'render') {
+        addComponent(use.component ?? '', source, use.offsets.length);
+        continue;
+      }
+      const usage = functionUsage.get(source) ?? {
+        callCount: 0,
+        otherCount: 0,
+      };
+      if (use.kind === 'call') usage.callCount += use.offsets.length;
+      else usage.otherCount += use.offsets.length;
+      functionUsage.set(source, usage);
+    }
+
+    // Components with no import of their own, such as `const Fancy = Button`.
+    const imported = importedLocalNames(report);
+    for (const jsx of report.patterns.usage.jsx) {
+      if (imported.has(jsx.component.split('.')[0])) continue;
+      addComponent(jsx.component, 'unknown', jsx.offsets.length);
     }
 
     countPatterns(report, patternCountMap);
@@ -123,6 +156,7 @@ export function aggregateReports(
     resolutions,
     declared: declaredPackages,
     componentUsage: componentUsageMap,
+    functionUsage,
     importingFiles: new Map(
       Array.from(importingFiles, ([name, files]) => [name, files.size]),
     ),
