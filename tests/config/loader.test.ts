@@ -143,22 +143,6 @@ describe('loadConfig', () => {
     expect(result.releaseAge.registry).toBeUndefined();
   });
 
-  it('ignores the deprecated `parser` key and warns on stderr', async () => {
-    const cwd = scratchDir();
-    const configPath = writeConfig(
-      cwd,
-      `export default { parser: 'oxc-experimental' };`,
-    );
-    const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    const result = await loadConfig(cwd, configPath);
-
-    expect(result).not.toHaveProperty('parser');
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toContain('`parser` is deprecated');
-    warn.mockRestore();
-  });
-
   // The deprecated-key migration runs inside loadConfig, before Zod — these
   // pin the seam itself, not just `migrateDeprecatedConfig` in isolation
   // (tests/config/deprecations.test.ts covers the migration rules).

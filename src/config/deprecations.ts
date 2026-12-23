@@ -64,16 +64,6 @@ export function migrateDeprecatedConfig(config: unknown): {
   const warnings: string[] = [];
   let next = config;
 
-  // Dropped whatever its value: oxc-parser is the only parser (#218).
-  if ('parser' in config) {
-    const { parser: _parser, ...rest } = config;
-    next = rest;
-    warnings.push(
-      '`parser` is deprecated — hermex always parses with oxc-parser now, so remove the key. ' +
-        'It is ignored for now and will be rejected in a later release.',
-    );
-  }
-
   const authoredOutput = config['output'];
   const removedKeys = isRecord(authoredOutput)
     ? REMOVED_OUTPUT_KEYS.filter((key) => key in authoredOutput)
