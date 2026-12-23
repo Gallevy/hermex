@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/no-files.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases/scan-no-files.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases/scan-no-files.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-no-files`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -116,10 +116,6 @@ _unchanged_
       "range": ">=20",
       "message": "Minimum Node 20 required"
     }
-  },
-  "output": {
-    "details": false,
-    "patterns": false
   },
   "includes": [
     "no-such-directory/**/*.{tsx,jsx,ts,js}"

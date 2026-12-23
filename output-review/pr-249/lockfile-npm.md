@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-npm` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases/lockfile-npm.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases/lockfile-npm.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-npm`</sub>
 
@@ -32,7 +32,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
 
 </details>
 
@@ -40,8 +40,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
-| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
 
 </details>
 
@@ -49,7 +49,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
 
 </details>
 
@@ -63,95 +63,7 @@ Every use this branch counts:
   "summary": {
     "filesAnalyzed": 1,
     "totalImports": 4,
-    "totalComponents": 3,
-    "totalUsagePatterns": 10,
-    "patternCounts": [
-      {
-        "patternType": "imports.named",
-        "displayName": "Named Imports",
-        "count": 4
-      },
-      {
-        "patternType": "usage.jsx",
-        "displayName": "JSX Usage",
-        "count": 3
-      },
-      {
-        "patternType": "usage.props",
-        "displayName": "Props Analyzed",
-        "count": 3
-      },
-      {
-        "patternType": "imports.default",
-        "displayName": "Default Imports",
-        "count": 0
-      },
-      {
-        "patternType": "imports.namespace",
-        "displayName": "Namespace Imports",
-        "count": 0
-      },
-      {
-        "patternType": "imports.named.aliased",
-        "displayName": "Named Imports (aliased)",
-        "count": 0
-      },
-      {
-        "patternType": "usage.variables",
-        "displayName": "Variable Assignments",
-        "count": 0
-      },
-      {
-        "patternType": "usage.destructuring",
-        "displayName": "Destructuring",
-        "count": 0
-      },
-      {
-        "patternType": "usage.conditional",
-        "displayName": "Conditional Usage",
-        "count": 0
-      },
-      {
-        "patternType": "usage.arrays",
-        "displayName": "Array Mappings",
-        "count": 0
-      },
-      {
-        "patternType": "usage.objects",
-        "displayName": "Object Mappings",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.lazy",
-        "displayName": "Lazy Loading",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.dynamic",
-        "displayName": "Dynamic Imports",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.hoc",
-        "displayName": "Higher-Order Components",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.memo",
-        "displayName": "Memoized Components",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.forwardRef",
-        "displayName": "Forward Refs",
-        "count": 0
-      },
-      {
-        "patternType": "advanced.portal",
-        "displayName": "Portal Usage",
-        "count": 0
-      }
-    ]
+    "totalComponents": 3
   },
   "packages": [
     {

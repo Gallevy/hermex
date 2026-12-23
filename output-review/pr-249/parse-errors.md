@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/parse-errors.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/cases/parse-errors.md))
+**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/cases/parse-errors.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter parse-errors`</sub>
 
 ## Config
 
-[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/8381a3d5cf4853e96fa3c69f3c1ef22b2deb9716/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/f98dd76217085e37328c1e7a2c475e329483b45e/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -117,18 +117,16 @@ _unchanged_
       "message": "Minimum Node 20 required"
     }
   },
+  "includes": [
+    "broken/**/*.{tsx,jsx,ts,js}"
+  ],
   "output": {
     "summary": "log",
     "packages": false,
     "components": false,
-    "patterns": false,
-    "details": false,
     "versus": false,
     "rules": false
-  },
-  "includes": [
-    "broken/**/*.{tsx,jsx,ts,js}"
-  ]
+  }
 }
 ```
 
