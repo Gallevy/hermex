@@ -310,9 +310,6 @@ export interface PackageAssessment {
     semverBump: SemverBump;
     releasedDaysAgo: number;
   };
-  /** Whether adopting `target` clears the breach: true whenever there is a
-   * target (#228). */
-  targetClearsBreach: boolean;
   pendingUpgrade?: PendingUpgrade;
   /** Overdue copies the scope excludes. They never block `comply` but stay
    * visible (#57). */
@@ -368,22 +365,19 @@ export function assessPackage(
       overdueTier: null,
       daysOverdue: 0,
       breaches: [],
-      targetClearsBreach: false,
       advisoryBreaches,
     };
   }
 
   const governing = enforced.reduce(worseOf);
   const top = governing.breaches[0];
-  const target = governing.minimumUpgrade;
 
   return {
     measuredVersion: governing.version,
     overdueTier: worstTier(governing),
     daysOverdue: top?.daysOverdue ?? 0,
     breaches: governing.breaches,
-    target,
-    targetClearsBreach: target !== undefined,
+    target: governing.minimumUpgrade,
     pendingUpgrade: governing.pendingUpgrade,
     advisoryBreaches,
   };
@@ -422,7 +416,6 @@ export function evaluateOutdatedPackages(
       overdueTier: assessment.overdueTier,
       daysOverdue: assessment.daysOverdue,
       target: assessment.target,
-      targetClearsBreach: assessment.targetClearsBreach,
       scope: rule.scope,
     });
   }
