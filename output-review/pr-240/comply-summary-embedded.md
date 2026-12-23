@@ -14,7 +14,7 @@ _changed_
 
 **Ran** `hermex comply --summary-file $OUT/summary.md --no-summary-title --no-summary-verdict` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/README.md)) · **Case** [`comply-summary-embedded`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/cases/comply-summary-embedded.md))
+**Config** [`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures/hermex.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures/README.md)) · **Case** [`comply-summary-embedded`](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures/cases/comply-summary-embedded.md))
 
 **Writes** `summary.md` into `$OUT` — captured and diffed the same as stdout
 
@@ -22,7 +22,7 @@ _changed_
 
 ## Config
 
-[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/437815a5c4a4e9eb475fe74b00184af793884f83/fixtures/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
