@@ -30,10 +30,10 @@ field reports the offending value.
 | `no-package-fields` | warn | `publishConfig.registry` points at an internal registry |
 | `require-engine-version` | error | `engines.node` is `>=16`, below the required `>=20` |
 | `codeowners` | info | fires **twice** — see below |
-| `release-age` | error | `react@18.3.1` is overdue on a major, with `19.1.0` still in-window |
+| `no-outdated-packages` | error | `react@18.3.1` is overdue on a major, with `19.1.0` still in-window |
 | `no-deprecated-packages` | warn | the registry reports `moment@2.29.4` deprecated |
 
-`release-age` is the only rule that renders no row in the Rules table at
+`no-outdated-packages` is the only rule that renders no row in the Rules table at
 all — its display is the Packages table. `no-deprecated-packages` renders in
 both: a Rules row carrying npm's own notice, and a Status badge on the
 Packages row. Since `moment` is also forbidden, that row is the one place in

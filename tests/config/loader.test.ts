@@ -145,27 +145,26 @@ describe('loadConfig', () => {
 
   // The deprecated-key migration runs inside loadConfig, before Zod — these
   // pin the seam itself, not just `migrateDeprecatedConfig` in isolation
-  // (tests/config/deprecations.test.ts covers the migration rules).
-  it('migrates a legacy `release-age` rule and warns on stderr', async () => {
+  // (tests/config/deprecations.test.ts covers which keys).
+  it('drops a removed output key and warns on stderr', async () => {
     const cwd = scratchDir();
     const configPath = writeConfig(
       cwd,
-      `export default { rules: { 'release-age': [{ severity: 'error', patterns: ['moment'] }] } };`,
+      `export default { output: { patterns: 'chart', packages: 'chart' } };`,
     );
     const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const result = await loadConfig(cwd, configPath);
 
-    expect(result.rules['no-outdated-packages']).toEqual([
-      expect.objectContaining({ severity: 'error', patterns: ['moment'] }),
-    ]);
+    expect(result.output.packages).toBe('chart');
+    expect(result.output).not.toHaveProperty('patterns');
     // Warnings go to stderr so `--format json` on stdout stays parseable.
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toContain("rules['release-age']");
+    expect(warn.mock.calls[0][0]).toContain('`output.patterns` is deprecated');
     warn.mockRestore();
   });
 
-  it('loads a config using the current rule key without warning', async () => {
+  it('loads a config with no removed keys without warning', async () => {
     const cwd = scratchDir();
     const configPath = writeConfig(
       cwd,

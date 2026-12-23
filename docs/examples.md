@@ -628,10 +628,8 @@ registry request but does not depend on it.
 > threshold for its bump tier, so a patch published yesterday is not a violation. The thresholds are the
 > policy — the rule is quieter than `npm outdated` by design.
 
-> **Renamed in v3.** This rule was `release-age`. The old key still works and behaves identically but
-> warns on load — rename `rules['release-age']` to `rules['no-outdated-packages']`. It was the only rule
-> id naming the thing measured rather than the policy, and `minimumReleaseAge` (Renovate, pnpm) means the
-> *opposite* check: don't install anything *younger* than N days.
+> **Not the same as `minimumReleaseAge`.** That setting in Renovate and pnpm is the opposite check: don't
+> install anything *younger* than N days.
 
 ### Resolution: one governing entry per package, last match wins
 
