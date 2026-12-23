@@ -35,6 +35,9 @@ export function analyzeJSXOpeningElement(
     return;
   }
 
+  const existing = state.usagePatterns.jsxUsage.get(elementName);
+  if (existing) existing.count++;
+
   const propsAnalysis = analyzePropsInDetail(
     node.attributes,
     elementName,
@@ -42,6 +45,7 @@ export function analyzeJSXOpeningElement(
   );
   const usage: JSXUsage = {
     component: elementName,
+    count: 1,
     props: extractJSXProps(node.attributes).map((p) => p.name),
     propsAnalysis,
     line: lineOf(node),
@@ -49,7 +53,7 @@ export function analyzeJSXOpeningElement(
   };
 
   // Track JSX usage
-  if (!state.usagePatterns.jsxUsage.has(elementName)) {
+  if (!existing) {
     state.usagePatterns.jsxUsage.set(elementName, usage);
   }
 }

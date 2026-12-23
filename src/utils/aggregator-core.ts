@@ -99,13 +99,13 @@ export function aggregateReports(
       const existing = componentUsageMap.get(key);
 
       if (existing) {
-        existing.count++;
+        existing.count += jsx.count;
         existing.files.add(report.filePath);
       } else {
         componentUsageMap.set(key, {
           name: canonicalName,
           source,
-          count: 1,
+          count: jsx.count,
           files: new Set([report.filePath]),
         });
       }

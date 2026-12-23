@@ -13,6 +13,21 @@ describe('Parser - JSX usage', () => {
     expect(report.patterns.usage.jsx[0].component).toBe('Button');
   });
 
+  // #234
+  test('every render of a component is counted, aliased or not', () => {
+    const code = `import { Button as Btn } from '@ui/components';
+export const D = () => <div><Btn /><Btn>hi</Btn></div>;
+export const E = () => <Btn />;`;
+
+    const report = parseCode(code, 'file.tsx');
+
+    expect(report.patterns.usage.jsx).toHaveLength(1);
+    expect(report.patterns.usage.jsx[0]).toMatchObject({
+      component: 'Btn',
+      count: 3,
+    });
+  });
+
   test('unknown host elements (div, span) are not tracked', () => {
     const code = `${PREAMBLE}function App() { return <div><span /></div>; }`;
 
@@ -193,6 +208,7 @@ describe('Parser - JSX nested inside attribute values (issue #64)', () => {
       (u) => u.component === 'Both',
     );
     expect(bothEntries).toHaveLength(1);
+    expect(bothEntries[0].count).toBe(2);
   });
 
   test('a component imported but never rendered (including in props) stays untracked', () => {

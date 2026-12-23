@@ -20,6 +20,7 @@ function createConfig(input: HermexConfigInput = {}) {
 function jsxUsage(component: string): JSXUsage {
   return {
     component,
+    count: 1,
     props: [],
     propsAnalysis: {
       namedProps: [],
@@ -119,7 +120,7 @@ describe('aggregateReports — component files', () => {
   it('dedupes the same file when a component is used multiple times in it', () => {
     const report = reportWithNamedImport('Button', 'react');
     report.filePath = 'a.tsx';
-    report.patterns.usage.jsx.push(jsxUsage('Button'));
+    report.patterns.usage.jsx[0].count = 2;
 
     const result = aggregateReports([report], { react: '18.0.0' });
 
