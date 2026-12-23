@@ -94,11 +94,6 @@ section around lines 116–122) but not the two cache vars.
   `aggregateReports` and stays
 - Actual yarn berry parsing support — that is a feature decision recorded in
   `plans/README.md` under direction options
-- `docs-templates/`/`scripts/update-docs.js` — the docs-generation flow has
-  its own README note; only edit `README.md` directly if the environment
-  section is NOT inside a template-generated region (check
-  `docs-templates/__README.md` first — if the env section lives in the
-  template, edit the template and run `node scripts/update-docs.js` instead)
 
 ## Git workflow
 
@@ -159,17 +154,13 @@ In `src/lock-parser/patterns/yarn.ts:17` change to
 
 ### Step 5: Document the cache env vars
 
-Per the scope note, first check whether README's environment section is
-generated from `docs-templates/__README.md`. Edit the correct source and add,
+Edit `README.md` and add,
 alongside the existing `HERMEX_REGISTRY_AUTH_TOKEN` entry:
 
 - `HERMEX_REGISTRY_CACHE_TTL_MS` — overrides the registry cache TTL
   (milliseconds; default 1 hour, config: `releaseAge.cacheTtlMs`)
 - `HERMEX_REGISTRY_CACHE_DISABLED` — set to `1` to bypass the on-disk
   registry cache (config: `releaseAge.cacheDisabled`)
-
-If you edited the template, run `node scripts/update-docs.js` and commit both
-files.
 
 **Verify**: `grep -n "HERMEX_REGISTRY_CACHE" README.md` → 2 matches.
 
