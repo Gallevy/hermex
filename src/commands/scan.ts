@@ -2,9 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import type { AggregatedReport } from '../utils/aggregator';
 import { printSummary } from '../utils/print-summary';
-import { printDetails } from '../utils/print-details';
 import { printComponents } from '../utils/print-components';
-import { printPatterns } from '../utils/print-patterns';
 import { printPackages } from '../utils/print-packages';
 import { printVersus } from '../utils/print-versus';
 import { printRules } from '../utils/print-rules';
@@ -93,16 +91,8 @@ function printScanResults(
     printRules(aggregated);
   }
 
-  if (config.output.details) {
-    printDetails(aggregated);
-  }
-
   if (config.output.components) {
     printComponents(aggregated, config.output.components);
-  }
-
-  if (config.output.patterns) {
-    printPatterns(aggregated, config.output.patterns);
   }
 
   if (config.output.summary) {

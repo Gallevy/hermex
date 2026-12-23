@@ -3,7 +3,7 @@
 
 # `scan-human-charts`
 
-The bar-chart renderer: bar scaling and label alignment for packages, components and patterns.
+The bar-chart renderer: bar scaling and label alignment for packages and components.
 
 ## What runs
 

@@ -7,8 +7,6 @@ export default {
     summary: 'log',
     packages: 'chart',
     components: 'chart',
-    patterns: 'chart',
-    details: false,
     versus: true,
     rules: true,
   },

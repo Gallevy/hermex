@@ -45,7 +45,6 @@ function buildInventoryView(
       filesAnalyzed: facts.filesAnalyzed,
       totalImports: facts.totalImports,
       totalComponents: facts.totalComponents,
-      totalUsagePatterns: facts.totalUsagePatterns,
     },
     packages: facts.packageDistribution,
     components: facts.topComponents,

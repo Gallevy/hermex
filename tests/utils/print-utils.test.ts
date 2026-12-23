@@ -25,8 +25,6 @@ import {
 } from '../../src/utils/print-packages';
 import { enrichFromRegistry } from '../../src/npm-registry/enricher';
 import { printComponents } from '../../src/utils/print-components';
-import { printPatterns } from '../../src/utils/print-patterns';
-import { printDetails } from '../../src/utils/print-details';
 import { printVersus } from '../../src/utils/print-versus';
 import {
   printRules,
@@ -115,10 +113,6 @@ function makeAggregated(
     filesAnalyzed: 5,
     totalImports: 10,
     totalComponents: 3,
-    totalUsagePatterns: 7,
-    patternCounts: [
-      { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 5 },
-    ],
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],
@@ -1021,69 +1015,6 @@ describe('printComponents', () => {
   it('does nothing for an unrecognized mode value', () => {
     printComponents(makeAggregated(), 'bogus' as unknown as 'table');
     expect(consoleSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe('printPatterns', () => {
-  it('prints table mode without throwing', () => {
-    expect(() => printPatterns(makeAggregated(), 'table')).not.toThrow();
-    expect(consoleSpy).toHaveBeenCalled();
-  });
-
-  it('prints chart mode without throwing', () => {
-    expect(() => printPatterns(makeAggregated(), 'chart')).not.toThrow();
-    expect(consoleSpy).toHaveBeenCalled();
-  });
-
-  it('table mode prints "No patterns found" when every pattern count is zero', () => {
-    const aggregated = makeAggregated({
-      patternCounts: [
-        { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 0 },
-      ],
-    });
-    printPatterns(aggregated, 'table');
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).toContain('No patterns found');
-  });
-
-  it('chart mode prints "No patterns found" when every pattern count is zero', () => {
-    const aggregated = makeAggregated({
-      patternCounts: [
-        { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 0 },
-      ],
-    });
-    printPatterns(aggregated, 'chart');
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).toContain('No patterns found');
-  });
-
-  it('does nothing for an unrecognized mode value', () => {
-    printPatterns(makeAggregated(), 'bogus' as unknown as 'table');
-    expect(consoleSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe('printDetails', () => {
-  it('prints without throwing on minimal data', () => {
-    expect(() => printDetails(makeAggregated())).not.toThrow();
-    expect(consoleSpy).toHaveBeenCalled();
-  });
-
-  it('skips a pattern line when its count is zero', () => {
-    const aggregated = makeAggregated({
-      patternCounts: [
-        { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 0 },
-      ],
-    });
-    printDetails(aggregated);
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).not.toContain('JSX Usage');
   });
 });
 
@@ -2242,33 +2173,6 @@ describe('printJson', () => {
     expect(parsed.summary.filesAnalyzed).toBe(5);
     expect(parsed.summary.totalImports).toBe(10);
     expect(parsed.summary.totalComponents).toBe(3);
-    expect(parsed.summary.totalUsagePatterns).toBe(7);
-  });
-
-  // #80: these are aggregate counts — the same kind of number as
-  // totalUsagePatterns beside them, just broken down by pattern type — so
-  // they belong in summary rather than alongside the per-item datasets.
-  it('nests pattern counts under summary rather than as a top-level field', () => {
-    printJson(
-      makeAggregated({
-        patternCounts: [
-          { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 5 },
-          {
-            patternType: 'imports.named',
-            displayName: 'Named Imports',
-            count: 2,
-          },
-        ],
-      }),
-      makeOutput(),
-    );
-
-    const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
-    expect(parsed).not.toHaveProperty('patterns');
-    expect(parsed.summary.patternCounts).toEqual([
-      { patternType: 'usage.jsx', displayName: 'JSX Usage', count: 5 },
-      { patternType: 'imports.named', displayName: 'Named Imports', count: 2 },
-    ]);
   });
 
   it('emits the official compliance verdict (status + counts) so consumers need not re-derive it (#55)', () => {
@@ -2509,33 +2413,6 @@ describe('printJson', () => {
       expect(parsed).not.toHaveProperty('versus');
     });
 
-    it('omits summary.patternCounts when output.patterns is false, keeping the counters', () => {
-      printJson(trimmable, makeOutput({ patterns: false, details: false }));
-
-      const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
-      expect(parsed.summary).not.toHaveProperty('patternCounts');
-      expect(parsed.summary.filesAnalyzed).toBe(5);
-      expect(parsed.summary.totalUsagePatterns).toBe(7);
-    });
-
-    // printDetails renders the same patternCounts array as printPatterns (a
-    // flat list rather than a table), so gating on output.patterns alone
-    // would strip the field while the terminal still printed it under
-    // Details — the JSON must never be lossier than the human output.
-    it('keeps summary.patternCounts when patterns is off but details is on', () => {
-      printJson(trimmable, makeOutput({ patterns: false, details: true }));
-
-      const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
-      expect(parsed.summary.patternCounts).toHaveLength(1);
-    });
-
-    it('keeps summary.patternCounts when details is off but patterns is on', () => {
-      printJson(trimmable, makeOutput({ patterns: 'chart', details: false }));
-
-      const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
-      expect(parsed.summary.patternCounts).toHaveLength(1);
-    });
-
     // A disabled section is absent, not `[]` — shrinking the payload is the
     // whole point, and an empty array still costs a key on every scan file.
     it('drops the keys rather than emitting empty arrays', () => {
@@ -2544,8 +2421,6 @@ describe('printJson', () => {
         makeOutput({
           packages: false,
           components: false,
-          patterns: false,
-          details: false,
           versus: false,
         }),
       );
@@ -2571,10 +2446,8 @@ describe('printJson', () => {
           summary: false,
           packages: false,
           components: false,
-          patterns: false,
           versus: false,
           rules: false,
-          details: false,
         }),
       );
 
@@ -2598,7 +2471,6 @@ describe('printJson', () => {
         'ruleViolations',
         'compliance',
       ]);
-      expect(parsed.summary.patternCounts).toHaveLength(1);
     });
   });
 });

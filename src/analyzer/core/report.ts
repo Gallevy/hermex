@@ -16,7 +16,6 @@ export function generateReport(
         state.usagePatterns.namedImports.size +
         state.usagePatterns.namespaceImports.size,
       totalComponents: state.componentNames.size,
-      totalUsagePatterns: calculateTotalPatterns(state),
     },
     patterns: {
       imports: {
@@ -58,16 +57,4 @@ export function generateReport(
   };
 
   return report;
-}
-
-/**
- * Calculates total number of usage patterns found
- */
-function calculateTotalPatterns(state: ParserState): number {
-  return Object.values(state.usagePatterns).reduce((sum, collection) => {
-    if (collection instanceof Set || collection instanceof Map) {
-      return sum + collection.size;
-    }
-    return sum;
-  }, 0);
 }

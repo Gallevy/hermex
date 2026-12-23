@@ -3,7 +3,7 @@
 
 # `scan-human-all-sections`
 
-Every human section rendered at once, including details and patterns, which the default config leaves off.
+Every human section switched on explicitly and rendered at once.
 
 ## What runs
 

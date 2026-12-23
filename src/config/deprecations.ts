@@ -11,6 +11,9 @@ const RENAMED_RULES: Record<string, string> = {
   'release-age': 'no-outdated-packages',
 };
 
+/** `output` keys whose section is gone. */
+const REMOVED_OUTPUT_KEYS = ['patterns', 'details'];
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -70,6 +73,22 @@ export function migrateDeprecatedConfig(config: unknown): {
       '`parser` is deprecated — hermex always parses with oxc-parser now, so remove the key. ' +
         'It is ignored for now and will be rejected in a later release.',
     );
+  }
+
+  const authoredOutput = config['output'];
+  const removedKeys = isRecord(authoredOutput)
+    ? REMOVED_OUTPUT_KEYS.filter((key) => key in authoredOutput)
+    : [];
+  if (isRecord(authoredOutput) && removedKeys.length > 0) {
+    const output = { ...authoredOutput };
+    for (const key of removedKeys) {
+      delete output[key];
+      warnings.push(
+        `\`output.${key}\` is deprecated — hermex has no such section any more, so remove the key. ` +
+          'It is ignored for now and will be rejected in a later release.',
+      );
+    }
+    next = { ...next, output };
   }
 
   if (isRecord(config['rules'])) {

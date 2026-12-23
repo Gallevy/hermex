@@ -45,7 +45,6 @@ export type {
   PluginViolationLocation,
 } from './plugins/types';
 
-export type { PatternCount } from './utils/pattern-counter';
 export type {
   ComponentUsage,
   PackageDistribution,
@@ -93,12 +92,6 @@ export interface HermexScanResult {
     filesAnalyzed: number;
     totalImports: number;
     totalComponents: number;
-    totalUsagePatterns: number;
-    /**
-     * `totalUsagePatterns` broken down by pattern type (#80). Omitted only
-     * when `output.patterns` and `output.details` are both false.
-     */
-    patternCounts?: import('./utils/pattern-counter').PatternCount[];
   };
   /**
    * Every package this repo owns: declared in `package.json`, a direct

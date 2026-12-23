@@ -91,7 +91,6 @@ export default {
   },
   output: {
     components: false,
-    patterns: false,
     versus: false,
   },
 } satisfies HermexConfigInput;

@@ -81,3 +81,24 @@ describe('migrateDeprecatedConfig — parser', () => {
     expect(warnings[0]).toContain('`parser` is deprecated');
   });
 });
+
+describe('migrateDeprecatedConfig — output.patterns and output.details', () => {
+  it('drops both, warns once per key, and keeps the other output settings', () => {
+    const { config, warnings } = migrateDeprecatedConfig({
+      output: { patterns: 'chart', details: false, packages: 'chart' },
+    });
+
+    expect(config).toEqual({ output: { packages: 'chart' } });
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain('`output.patterns` is deprecated');
+    expect(warnings[1]).toContain('`output.details` is deprecated');
+  });
+
+  it('leaves a config without them untouched, by reference', () => {
+    const input = { output: { packages: 'chart' } };
+    const { config, warnings } = migrateDeprecatedConfig(input);
+
+    expect(config).toBe(input);
+    expect(warnings).toEqual([]);
+  });
+});

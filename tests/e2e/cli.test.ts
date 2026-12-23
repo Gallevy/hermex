@@ -96,9 +96,12 @@ describe('CLI smoke tests', () => {
     expect(parsed).toHaveProperty('packages');
     expect(parsed).toHaveProperty('components');
     expect(parsed.summary).toHaveProperty('filesAnalyzed');
-    // Aggregate stats live under summary, not as a top-level field (#80).
-    expect(parsed).not.toHaveProperty('patterns');
-    expect(parsed.summary).toHaveProperty('patternCounts');
+    // `summary` is part of the public contract, so a new key is deliberate.
+    expect(Object.keys(parsed.summary)).toEqual([
+      'filesAnalyzed',
+      'totalImports',
+      'totalComponents',
+    ]);
     // scan --format json carries the same official compliance verdict as
     // comply, so consumers get a canonical status off either command (#55).
     expect(parsed).toHaveProperty('compliance');
@@ -125,7 +128,6 @@ describe('CLI smoke tests', () => {
     expect(parsed).not.toHaveProperty('components');
     expect(parsed).not.toHaveProperty('packages');
     expect(parsed).not.toHaveProperty('versus');
-    expect(parsed.summary).not.toHaveProperty('patternCounts');
     // The counters and the verdict are never gated — CI reads those.
     expect(parsed.summary).toHaveProperty('filesAnalyzed');
     expect(parsed).toHaveProperty('ruleViolations');
