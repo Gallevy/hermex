@@ -1,7 +1,15 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import { renderBarChart } from '../../src/utils/chart-renderer';
 
-let consoleSpy: ReturnType<typeof vi.spyOn>;
+let consoleSpy: MockInstance<typeof console.log>;
 
 beforeEach(() => {
   consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

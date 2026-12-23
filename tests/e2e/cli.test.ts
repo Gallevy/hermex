@@ -223,7 +223,7 @@ describe('CLI smoke tests', () => {
   });
 
   it('--no-color strips all ANSI escape codes from stdout, even when color would otherwise be forced on', () => {
-    const env = { ...process.env, FORCE_COLOR: '1' };
+    const env: NodeJS.ProcessEnv = { ...process.env, FORCE_COLOR: '1' };
     delete env.NO_COLOR;
     const result = spawnSync('node', [CLI, 'scan', '--no-color'], {
       cwd: FIXTURES,

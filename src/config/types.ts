@@ -21,11 +21,6 @@ export type {
 // part of the public `hermex.config.ts` authoring surface, so not re-exported
 // from src/index.ts.
 export type {
-  ResolvedRuleConfig,
-  ResolvedPackageFieldRule,
-  ResolvedMaxFileSizeRule,
-  ResolvedEngineVersionRule,
-  ResolvedCodeownersRule,
   ResolvedReleaseAgeRuleConfig,
   ResolvedDeprecatedPackagesRuleConfig,
   ResolvedRulesConfig,

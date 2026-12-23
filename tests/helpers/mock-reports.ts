@@ -226,6 +226,8 @@ export function createMockNoOutdatedPackagesViolation(
     measuredVersion: '1.0.0',
     overdueTier: 'major',
     daysOverdue: 40,
+    target: { version: '2.0.0', semverBump: 'major', releasedDaysAgo: 1 },
+    targetClearsBreach: true,
     scope: 'root',
     ...overrides,
   };

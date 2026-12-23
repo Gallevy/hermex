@@ -11,7 +11,10 @@ import {
   DEFAULT_SUMMARY_TITLE,
 } from '../../src/utils/write-summary-file';
 import type { SummaryFileOptions } from '../../src/utils/write-summary-file';
-import { describeMinimumTarget } from '../../src/utils/print-packages';
+import {
+  assessmentFor,
+  describeMinimumTarget,
+} from '../../src/utils/print-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import {
   createMockPackage,
@@ -49,10 +52,10 @@ function makeAggregated(
     patternCounts: [],
     componentUsage: new Map(),
     topComponents: [],
+    packageInventory: [],
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
-    reports: [],
     ...overrides,
   };
 }
@@ -82,6 +85,7 @@ describe('writeSummaryFile', () => {
       patterns: ['**'],
       thresholds: { patch: 30, minor: 45, major: 60 },
       scope: 'root',
+      target: 'oldest',
     },
   ];
 
@@ -244,7 +248,7 @@ describe('writeSummaryFile', () => {
     });
 
     // The row wording is unchanged from when banned packages had their own
-    // renderer here — describeViolation now produces it, so the two
+    // renderer here — buildRuleRows now produces it, so the two
     // duplicated loops could collapse into one (#77).
     it('still shows a banned package as a no-packages line', () => {
       const content = write(
@@ -509,17 +513,17 @@ describe('writeSummaryFile', () => {
 
     // Golden equivalence test: the human table (formatUpgradeCell) and the
     // summary file (buildPackagesSection) must derive the same recommended
-    // upgrade description from the same ReleaseAgeEntry — they diverged on
+    // upgrade description from the same facts — they diverged on
     // this once before (#57) because only one call site passed the
     // compliantTarget argument.
     it('renders the exact string describeMinimumTarget produces, not a re-derived one', () => {
-      const releaseAge = createOverdueReleases({
+      const releases = createOverdueReleases({
         target: '0.5.7',
         targetDaysAgo: 200,
         daysOverdue: 155,
         semverBump: 'minor',
       });
-      const pkg = createMockPackage('some-lib', { releaseAge });
+      const pkg = createMockPackage('some-lib', { releases });
       const content = write(
         makeAggregated({
           packageDistribution: [pkg],
@@ -533,7 +537,9 @@ describe('writeSummaryFile', () => {
       // same version" is structural rather than two call sites kept in step
       // by hand (#57) — and there is no icon to strip off first, since the
       // summary renders severity in its own leading column.
-      expect(content).toContain(describeMinimumTarget(releaseAge));
+      const target = describeMinimumTarget(assessmentFor(pkg, OUTDATED_RULES));
+      expect(target).toBe('0.5.7 (minor, 155 days overdue)');
+      expect(content).toContain(target);
     });
 
     // Notes (#57): a package that's compliant at the enforced scope but has
@@ -622,9 +628,16 @@ describe('writeSummaryFile', () => {
                 packageName: 'react',
                 count: 3,
                 percentage: 100,
-                components: [],
+                renderCount: 4,
+                present: true,
               },
-              { packageName: 'vue', count: 0, percentage: 0, components: [] },
+              {
+                packageName: 'vue',
+                count: 0,
+                percentage: 0,
+                renderCount: 0,
+                present: true,
+              },
             ],
             totalCount: 3,
           },
