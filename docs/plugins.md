@@ -161,7 +161,7 @@ const oxlintPlugin = ({ severity = 'warn' as const } = {}) => ({
           ruleId: d.code ?? 'unknown',
           severity,
           message: d.message,
-          location: { file: d.filename, line: d.labels?.[0]?.line },
+          location: { file: d.filename, line: d.labels?.[0]?.span?.line },
         });
       }
     },
