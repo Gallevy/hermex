@@ -11,7 +11,10 @@ import {
   DEFAULT_SUMMARY_TITLE,
 } from '../../src/utils/write-summary-file';
 import type { SummaryFileOptions } from '../../src/utils/write-summary-file';
-import { describeMinimumTarget } from '../../src/utils/print-packages';
+import {
+  assessmentFor,
+  describeMinimumTarget,
+} from '../../src/utils/print-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import {
   createMockPackage,
@@ -508,17 +511,17 @@ describe('writeSummaryFile', () => {
 
     // Golden equivalence test: the human table (formatUpgradeCell) and the
     // summary file (buildPackagesSection) must derive the same recommended
-    // upgrade description from the same ReleaseAgeEntry — they diverged on
+    // upgrade description from the same facts — they diverged on
     // this once before (#57) because only one call site passed the
     // compliantTarget argument.
     it('renders the exact string describeMinimumTarget produces, not a re-derived one', () => {
-      const releaseAge = createOverdueReleases({
+      const releases = createOverdueReleases({
         target: '0.5.7',
         targetDaysAgo: 200,
         daysOverdue: 155,
         semverBump: 'minor',
       });
-      const pkg = createMockPackage('some-lib', { releaseAge });
+      const pkg = createMockPackage('some-lib', { releases });
       const content = write(
         makeAggregated({
           packageDistribution: [pkg],
@@ -532,7 +535,9 @@ describe('writeSummaryFile', () => {
       // same version" is structural rather than two call sites kept in step
       // by hand (#57) — and there is no icon to strip off first, since the
       // summary renders severity in its own leading column.
-      expect(content).toContain(describeMinimumTarget(releaseAge));
+      const target = describeMinimumTarget(assessmentFor(pkg, OUTDATED_RULES));
+      expect(target).toBe('0.5.7 (minor, 155 days overdue)');
+      expect(content).toContain(target);
     });
 
     // Notes (#57): a package that's compliant at the enforced scope but has
