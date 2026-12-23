@@ -1,7 +1,7 @@
 # `configs/`
 
 Config variants over the **primary fixture repo** (`fixtures/`). Every one
-of them spreads `../hermex.config.ts` and changes exactly one thing, so the
+of them except `plugins.config.ts` spreads `../hermex.config.ts` and changes exactly one thing, so the
 difference between two outputs is never a difference between two policies.
 
 The files themselves are bare config objects. Why each exists is this
@@ -19,6 +19,7 @@ case's working directory.
 | [`no-files.config.ts`](./no-files.config.ts) | `includes` that match nothing. | A pipeline failure before analysis. `comply` exits **2** (could not run), `scan` exits **0**. That asymmetry is deliberate and both halves are cases. | `comply-exit-2`, `scan-no-files` |
 | [`overrides.config.ts`](./overrides.config.ts) | An `overrides[]` entry matching `hermex-fixtures`. | Resolved severities, not authored ones: `no-packages` on `moment` drops error → warn, and `require-files` on `.editorconfig` is off and **gone from the table**, not greyed out. Remaining error rules are untouched on purpose — an override that made the repo compliant would prove the rules vanished. | `comply-overrides` |
 | [`parse-errors.config.ts`](./parse-errors.config.ts) | `includes` scoped to `broken/`, every section off. | The parse-error report as the whole output instead of three lines buried above the packages table ([#13](https://github.com/Gallevy/hermex/issues/13)). | `parse-errors` |
+| [`plugins.config.ts`](./plugins.config.ts) | The exception: its own small policy over [`repos/compliant/`](../repos/compliant/README.md), with two inline plugins. | One plugin adds findings, the other prints the list it was given. That list and the Rules table must be in the same order: errors, warnings, info ([#166](https://github.com/Gallevy/hermex/issues/166)). | `comply-plugins` |
 | [`release-age.config.ts`](./release-age.config.ts) | `releaseAge.enabled`, pointed at the offline registry. | The flagged-packages table across both severity tiers — see below. | `comply-release-age` |
 | [`release-age-unscoped.config.ts`](./release-age-unscoped.config.ts) | The same, with `enforceOn` emptied — the default. | The same packages checked, all advisory. An empty `enforceOn` names no mandatory packages and so enforces none, and release age cannot fail `comply` at all. The only case covering that path. | `comply-release-age-unscoped` |
 | [`release-age-latest-patch.config.ts`](./release-age-latest-patch.config.ts) | The release-age config, plus a `react` entry with `target: 'latest-patch'`. | react's Minimum target moves from 19.0.2 (oldest that clears) to 19.0.3 (newest patch on that same 19.0 line), and never to the newer 19.1.0 ([#198](https://github.com/Gallevy/hermex/issues/198)). Every other row matches `comply-release-age`. | `comply-release-age-latest-patch` |

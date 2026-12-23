@@ -66,7 +66,8 @@ interface PluginContext {
 ```
 
 `inventory.violations` holds everything found so far — hermex's own rule violations plus
-anything earlier plugins contributed. That is what a **reporter** plugin reads: one that
+anything earlier plugins contributed — errors first, then warnings, then info, the same order
+as the Rules table and the JSON. That is what a **reporter** plugin reads: one that
 ships findings to SARIF, Slack or a dashboard and adds nothing itself.
 
 `meta` is a scratch channel shared across plugins for a single run, so one plugin can hand

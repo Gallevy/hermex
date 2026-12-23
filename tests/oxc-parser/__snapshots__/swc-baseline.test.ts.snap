@@ -797,6 +797,40 @@ exports[`swc baseline — fixture corpus > fixtures/configs/parse-errors.config.
 }
 `;
 
+exports[`swc baseline — fixture corpus > fixtures/configs/plugins.config.ts matches the swc baseline 1`] = `
+{
+  "components": [
+    "HermexConfigInput",
+  ],
+  "filePath": "fixtures/configs/plugins.config.ts",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "HermexConfigInput",
+          "source": "../../src/config/types.ts",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
+  },
+}
+`;
+
 exports[`swc baseline — fixture corpus > fixtures/configs/release-age.config.ts matches the swc baseline 1`] = `
 {
   "components": [

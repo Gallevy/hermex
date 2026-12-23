@@ -149,6 +149,35 @@ describe('runPlugins', () => {
     expect(violations.map((v) => v.ruleId)).toEqual(['first/a', 'second/b']);
   });
 
+  it('shows each plugin the findings so far, sorted by severity (#166)', async () => {
+    const own: RuleViolation[] = (['info', 'warn'] as const).map(
+      (severity) => ({
+        ruleId: 'require-files',
+        severity,
+        patterns: [`${severity}.md`],
+      }),
+    );
+    const seen: string[][] = [];
+    const record = (ctx: PluginContext) =>
+      void seen.push(ctx.inventory.violations.map((v) => v.severity));
+
+    await run(
+      [
+        plugin('linter', (ctx) => {
+          record(ctx);
+          ctx.violations.add({ ruleId: 'r', severity: 'error', message: 'm' });
+        }),
+        plugin('reporter', record),
+      ],
+      own,
+    );
+
+    expect(seen).toEqual([
+      ['warn', 'info'],
+      ['error', 'warn', 'info'],
+    ]);
+  });
+
   it('skips a plugin that declares no onRunComplete hook', async () => {
     const violations = await run([
       { name: 'inert', hooks: {} },
