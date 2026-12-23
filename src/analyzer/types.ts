@@ -14,8 +14,11 @@ export interface AliasedImport {
 
 export interface JSXUsage {
   component: string;
-  /** How many times this file renders it. The fields below describe the first. */
-  count: number;
+  /**
+   * Where each render starts, as a 0-based UTF-16 offset. The render count is
+   * this list's length. The fields below describe the first render.
+   */
+  offsets: number[];
   props: string[];
   propsAnalysis: PropsAnalysis;
   line?: number;

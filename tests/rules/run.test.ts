@@ -22,7 +22,7 @@ function createConfig(input: HermexConfigInput = {}) {
 function jsxUsage(component: string): JSXUsage {
   return {
     component,
-    count: 1,
+    offsets: [0],
     props: [],
     propsAnalysis: {
       namedProps: [],

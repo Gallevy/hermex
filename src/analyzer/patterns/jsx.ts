@@ -36,7 +36,7 @@ export function analyzeJSXOpeningElement(
   }
 
   const existing = state.usagePatterns.jsxUsage.get(elementName);
-  if (existing) existing.count++;
+  if (existing) existing.offsets.push(node.start);
 
   const propsAnalysis = analyzePropsInDetail(
     node.attributes,
@@ -45,7 +45,7 @@ export function analyzeJSXOpeningElement(
   );
   const usage: JSXUsage = {
     component: elementName,
-    count: 1,
+    offsets: [node.start],
     props: extractJSXProps(node.attributes).map((p) => p.name),
     propsAnalysis,
     line: lineOf(node),

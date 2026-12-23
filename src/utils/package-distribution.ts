@@ -150,6 +150,24 @@ export function findComponentSource(
   return 'unknown';
 }
 
+/** The package a rendered component comes from, and its export name there. */
+export function resolveRender(
+  component: string,
+  report: UsageReport,
+  availablePackages: ReadonlySet<string>,
+): { source: string; name: string } {
+  // `component` is the local alias (`ArcCard`); resolve it to the export name
+  // (`Card`) so aliases aggregate as one component. Default imports have no
+  // export name and pass through.
+  const aliased = report.patterns.imports.aliased.find(
+    (imp) => imp.local === component,
+  );
+  return {
+    source: findComponentSource(component, report, availablePackages),
+    name: aliased ? aliased.imported : component,
+  };
+}
+
 /**
  * The packages table and JSON `packages[]`: the packages this repo owns
  * (`isOwnedByRepo`), whether rendered, imported or only declared (#78).

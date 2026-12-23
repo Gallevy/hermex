@@ -24,7 +24,7 @@ export const E = () => <Btn />;`;
     expect(report.patterns.usage.jsx).toHaveLength(1);
     expect(report.patterns.usage.jsx[0]).toMatchObject({
       component: 'Btn',
-      count: 3,
+      offsets: [76, 83, 127],
     });
   });
 
@@ -208,7 +208,9 @@ describe('Parser - JSX nested inside attribute values (issue #64)', () => {
       (u) => u.component === 'Both',
     );
     expect(bothEntries).toHaveLength(1);
-    expect(bothEntries[0].count).toBe(2);
+    expect(
+      bothEntries[0].offsets.map((start) => code.slice(start, start + 8)),
+    ).toEqual(['<Both />', '<Both />']);
   });
 
   test('a component imported but never rendered (including in props) stays untracked', () => {

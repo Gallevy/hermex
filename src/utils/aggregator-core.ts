@@ -9,7 +9,7 @@ import type {
 import {
   calculatePackageDistribution,
   collectImportedPackages,
-  findComponentSource,
+  resolveRender,
 } from './package-distribution';
 import type {
   DeclaredPackages,
@@ -61,7 +61,7 @@ export function aggregateReports(
   let totalUsagePatterns = 0;
   const patternCountMap = new Map<string, number>();
 
-  // A Set: `findComponentSource` probes it once per JSX element.
+  // A Set: `resolveRender` probes it once per JSX element.
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
@@ -81,31 +81,22 @@ export function aggregateReports(
 
     for (const jsx of report.patterns.usage.jsx) {
       // Keyed by source and name: `Button` from two packages is two components.
-      const source = findComponentSource(
+      const { source, name } = resolveRender(
         jsx.component,
         report,
         availablePackages,
       );
-      // `jsx.component` is the local alias (`ArcCard`); resolve it to the
-      // export name (`Card`) so aliases aggregate as one component. Default
-      // imports have no export name and pass through.
-      const aliasedImport = report.patterns.imports.aliased.find(
-        (imp) => imp.local === jsx.component,
-      );
-      const canonicalName = aliasedImport
-        ? aliasedImport.imported
-        : jsx.component;
-      const key = `${source}::${canonicalName}`;
+      const key = `${source}::${name}`;
       const existing = componentUsageMap.get(key);
 
       if (existing) {
-        existing.count += jsx.count;
+        existing.count += jsx.offsets.length;
         existing.files.add(report.filePath);
       } else {
         componentUsageMap.set(key, {
-          name: canonicalName,
+          name,
           source,
-          count: jsx.count,
+          count: jsx.offsets.length,
           files: new Set([report.filePath]),
         });
       }
