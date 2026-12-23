@@ -15,8 +15,11 @@ export interface VersusMember {
   packageName: string;
   /** Files importing this package — its `importingFileCount`. */
   count: number;
-  /** This package's JSX renders — its `usageCount`. */
+  /** This package's `usageCount`: `renderCount` + `callCount` + `otherCount`. */
+  usageCount: number;
   renderCount: number;
+  callCount: number;
+  otherCount: number;
 }
 
 export interface VersusEntry {
@@ -31,19 +34,24 @@ export interface VersusEntry {
    */
   members?: VersusMember[];
   /**
-   * How many scanned files import this side. Files, not renders: a
-   * function-only migration (`moment` → `date-fns`) renders nothing, and
-   * files are one unit for every kind of package (#174). For a pooled side,
+   * How many scanned files import this side. Files, not uses: a migration is
+   * done one file at a time (#174). For a pooled side,
    * distinct files importing any member, so pooling a family doesn't inflate it.
    */
   count: number;
   percentage: number;
   /**
-   * How many times this side's components are rendered. Files measure
-   * progress, renders measure the effort left, so both are reported. The
-   * split uses `count` only, because renders are 0 for function libraries.
+   * How many times this side is used: `renderCount` + `callCount` +
+   * `otherCount`. Files measure progress, uses measure the effort left, so
+   * both are reported. The split uses `count` only.
    */
+  usageCount: number;
+  /** JSX renders of this side's components. */
   renderCount: number;
+  /** Function and hook calls, `new`, tagged templates and decorators. */
+  callCount: number;
+  /** Every other use, such as `extends X`, `fn(X)` or `import()`. */
+  otherCount: number;
   /**
    * Whether the package is in the repo at all. Separates "nobody imports it
    * yet" from "not here" (a typo, or `packages.ignore`), which both read as
@@ -80,12 +88,24 @@ function isPooled(patterns: string[]): boolean {
   return patterns.length > 1 || micromatch.scan(patterns[0]).isGlob;
 }
 
+function sumUsage(packages: PackageInventoryEntry[]) {
+  const sum = (
+    field: 'usageCount' | 'renderCount' | 'callCount' | 'otherCount',
+  ) => packages.reduce((total, p) => total + p[field], 0);
+  return {
+    usageCount: sum('usageCount'),
+    renderCount: sum('renderCount'),
+    callCount: sum('callCount'),
+    otherCount: sum('otherCount'),
+  };
+}
+
 function toMembers(matched: PackageInventoryEntry[]): VersusMember[] {
   return matched
     .map((p) => ({
       packageName: p.packageName,
       count: p.importingFileCount,
-      renderCount: p.usageCount,
+      ...sumUsage([p]),
     }))
     .sort(
       (a, b) => b.count - a.count || a.packageName.localeCompare(b.packageName),
@@ -113,7 +133,7 @@ function countImportingFiles(
  * included (`['@acme/*', '!@acme/icons']`) (#206).
  *
  * Reads the inventory, not `packageDistribution`: that view drops an
- * undeclared package imported only as a function, which versus would then
+ * undeclared package that is imported but never used, which versus would then
  * report as absent while counting its imports. Ignored packages read as
  * absent and globs don't match them.
  *
@@ -137,7 +157,7 @@ export function calculateVersusResults(
         packageName: toLabel(patterns),
         ...(isPooled(patterns) ? { members: toMembers(matched) } : {}),
         count: countImportingFiles(matched, importingFilesByPackage),
-        renderCount: matched.reduce((sum, p) => sum + p.usageCount, 0),
+        ...sumUsage(matched),
         percentage: 0,
         present: matched.length > 0,
       };

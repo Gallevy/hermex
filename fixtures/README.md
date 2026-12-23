@@ -32,7 +32,7 @@ case does not silently add rows to the primary repo's output.
 | --- | --- |
 | `patterns/` | Every import and usage shape the parser recognizes: direct usage, variable assignment, object mapping, lazy loading, namespace imports, JSX in attributes, and a kitchen-sink file combining them. |
 | `aliasing/` | The same component imported under three names still aggregates to one canonical component (#67). |
-| `versus/` | Two packages exporting the same component name stay attributed to their own source instead of collapsing into whichever file was parsed first (`01-`, `02-`). And the **function-only** half of a versus group (`03-`–`06-`): four files that import `lodash`/`es-toolkit` and render nothing, so `usageCount` is 0 for both while the group still has a real split to report (#174). Covers a named import, a subpath import, a dynamic `import()`, and the migrated side. |
+| `versus/` | Two packages exporting the same component name stay attributed to their own source instead of collapsing into whichever file was parsed first (`01-`, `02-`). And the **function-only** half of a versus group (`03-`–`06-`): four files that import `lodash`/`es-toolkit` and render nothing, so `renderCount` is 0 for both while the group still has a real split and call counts to report (#174, #193). Covers a named import, a subpath import, a dynamic `import()`, and the migrated side. |
 | `declarations/` | `.d.ts` files are skipped, not parsed and not reported as parse errors (#22). |
 | `broken/` | An unparseable file is reported as a parse error without taking the run down (#13). |
 

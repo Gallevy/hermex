@@ -257,11 +257,7 @@ describe('inventory predicates', () => {
     });
   });
 
-  // The narrowness is deliberate: widening `isUsed` to the imported axis
-  // would move packages in and out of `isOwnedByRepo`, and with it the
-  // packages table, no-packages and release-age enrichment — far past what
-  // #174 asked for.
-  it('isUsed stays the render axis and ignores importingFileCount', () => {
+  it('isUsed ignores a package that is imported but never used', () => {
     const inventory = buildPackageInventory({
       versions: { lodash: '4.17.21' },
       importingFiles: new Map([['lodash', 3]]),
@@ -270,11 +266,26 @@ describe('inventory predicates', () => {
     expect(isUsed(find(inventory, 'lodash')!)).toBe(false);
   });
 
-  // The sort is by usageCount alone, so everything that renders nothing ties
-  // at 0 and insertion order ranks the tail. Rendered, then imported, then
-  // neither — a package the repo imports must not sit below one nothing has
-  // ever referenced.
-  it('ranks an imported-but-unrendered package above one nothing references', () => {
+  it('isUsed is true for a package that is only called', () => {
+    const inventory = buildPackageInventory({
+      versions: { lodash: '4.17.21' },
+      functionUsage: new Map([['lodash', { callCount: 2, otherCount: 1 }]]),
+    });
+
+    const lodash = find(inventory, 'lodash')!;
+    expect(isUsed(lodash)).toBe(true);
+    expect(lodash).toMatchObject({
+      usageCount: 3,
+      renderCount: 0,
+      callCount: 2,
+      otherCount: 1,
+    });
+  });
+
+  // The sort is by usageCount alone, so everything unused ties at 0 and
+  // insertion order ranks the tail: a package the repo imports must not sit
+  // below one nothing references.
+  it('ranks an imported-but-unused package above one nothing references', () => {
     const inventory = buildPackageInventory({
       versions: { eslint: '9.0.0', lodash: '4.17.21', '@acme/ui': '1.0.0' },
       declared: { eslint: ['devDependencies'] },

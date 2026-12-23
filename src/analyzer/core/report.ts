@@ -1,4 +1,4 @@
-import type { ParserState, UsageReport } from '../types';
+import type { ImportUse, ParserState, UsageReport } from '../types';
 
 /**
  * Generates a comprehensive usage report from parser state
@@ -6,6 +6,7 @@ import type { ParserState, UsageReport } from '../types';
 export function generateReport(
   state: ParserState,
   filePath: string,
+  uses: ImportUse[],
 ): UsageReport {
   const report: UsageReport = {
     filePath,
@@ -53,6 +54,7 @@ export function generateReport(
       ),
     },
     components: Array.from(state.componentNames).sort(),
+    uses,
   };
 
   return report;

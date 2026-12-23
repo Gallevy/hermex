@@ -9,10 +9,11 @@ import type {
 import {
   calculatePackageDistribution,
   collectImportedPackages,
-  findComponentSource,
+  resolvePackageFromImportPath,
 } from './package-distribution';
 import type {
   DeclaredPackages,
+  FunctionUsage,
   PackageInventoryEntry,
 } from './package-inventory';
 import { buildPackageInventory } from './package-inventory';
@@ -45,6 +46,20 @@ export interface AggregatedReport extends AnalysisFacts {
   ruleViolations: RuleViolation[];
 }
 
+/** The names a file's imports are bound to: the alias where there is one. */
+function importedLocalNames(report: UsageReport): Set<string> {
+  const {
+    default: defaults,
+    named,
+    namespace,
+    aliased,
+  } = report.patterns.imports;
+  return new Set([
+    ...[...defaults, ...named, ...namespace].map((imp) => imp.name),
+    ...aliased.map((imp) => imp.local),
+  ]);
+}
+
 export function aggregateReports(
   reports: UsageReport[],
   versions: Record<string, string> = {},
@@ -57,19 +72,18 @@ export function aggregateReports(
   // Package name → the files importing it. Sets, so a file counts once per
   // package, and once per pooled versus side (#206).
   const importingFiles = new Map<string, Set<string>>();
+  const functionUsage = new Map<string, FunctionUsage>();
   let totalImports = 0;
   let totalUsagePatterns = 0;
   const patternCountMap = new Map<string, number>();
 
-  // A Set: `findComponentSource` probes it once per JSX element.
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
     totalImports += report.summary.totalImports;
     totalUsagePatterns += report.summary.totalUsagePatterns;
 
-    // The imported axis, counted separately because function-only packages
-    // render nothing (#174).
+    // Files, counted separately from uses: a migration is done per file (#174).
     for (const packageName of collectImportedPackages(
       report,
       availablePackages,
@@ -79,36 +93,46 @@ export function aggregateReports(
       else importingFiles.set(packageName, new Set([report.filePath]));
     }
 
-    for (const jsx of report.patterns.usage.jsx) {
+    const addComponent = (name: string, source: string, count: number) => {
       // Keyed by source and name: `Button` from two packages is two components.
-      const source = findComponentSource(
-        jsx.component,
-        report,
-        availablePackages,
-      );
-      // `jsx.component` is the local alias (`ArcCard`); resolve it to the
-      // export name (`Card`) so aliases aggregate as one component. Default
-      // imports have no export name and pass through.
-      const aliasedImport = report.patterns.imports.aliased.find(
-        (imp) => imp.local === jsx.component,
-      );
-      const canonicalName = aliasedImport
-        ? aliasedImport.imported
-        : jsx.component;
-      const key = `${source}::${canonicalName}`;
+      const key = `${source}::${name}`;
       const existing = componentUsageMap.get(key);
-
       if (existing) {
-        existing.count += jsx.count;
+        existing.count += count;
         existing.files.add(report.filePath);
       } else {
         componentUsageMap.set(key, {
-          name: canonicalName,
+          name,
           source,
-          count: jsx.count,
+          count,
           files: new Set([report.filePath]),
         });
       }
+    };
+
+    for (const use of report.uses) {
+      const source = resolvePackageFromImportPath(
+        use.source,
+        availablePackages,
+      );
+      if (use.kind === 'render') {
+        addComponent(use.component ?? '', source, use.count);
+        continue;
+      }
+      const usage = functionUsage.get(source) ?? {
+        callCount: 0,
+        otherCount: 0,
+      };
+      if (use.kind === 'call') usage.callCount += use.count;
+      else usage.otherCount += use.count;
+      functionUsage.set(source, usage);
+    }
+
+    // Components with no import of their own, such as `const Fancy = Button`.
+    const imported = importedLocalNames(report);
+    for (const jsx of report.patterns.usage.jsx) {
+      if (imported.has(jsx.component.split('.')[0])) continue;
+      addComponent(jsx.component, 'unknown', jsx.count);
     }
 
     countPatterns(report, patternCountMap);
@@ -132,6 +156,7 @@ export function aggregateReports(
     resolutions,
     declared: declaredPackages,
     componentUsage: componentUsageMap,
+    functionUsage,
     importingFiles: new Map(
       Array.from(importingFiles, ([name, files]) => [name, files.size]),
     ),

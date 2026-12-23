@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculatePackageDistribution,
-  findComponentSource,
+  resolvePackageFromImportPath,
 } from '../../src/utils/package-distribution';
 import type { ComponentUsage } from '../../src/utils/package-distribution';
 import { buildPackageInventory } from '../../src/utils/package-inventory';
@@ -13,7 +13,6 @@ import type {
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';
 import { applyOverrides } from '../../src/config/overrides';
-import { createMockReport } from '../helpers/mock-reports';
 
 /**
  * Parse a partial config through the real schema, then resolve it like the
@@ -58,57 +57,6 @@ function makeComponent(
   return { name, source, count, files: new Set() };
 }
 
-describe('findComponentSource', () => {
-  it('resolves a component from a named import to its package', () => {
-    const report = createMockReport();
-    report.patterns.imports.named.push({ name: 'Button', source: 'antd' });
-
-    expect(findComponentSource('Button', report, new Set(['antd']))).toBe(
-      'antd',
-    );
-  });
-
-  it('resolves a component from a default import to its package', () => {
-    const report = createMockReport();
-    report.patterns.imports.default.push({ name: 'React', source: 'react' });
-
-    expect(findComponentSource('React', report, new Set(['react']))).toBe(
-      'react',
-    );
-  });
-
-  it('resolves a component from an aliased import to its package', () => {
-    const report = createMockReport();
-    report.patterns.imports.aliased.push({
-      imported: 'Button',
-      local: 'AliasedButton',
-      source: 'antd',
-    });
-
-    expect(
-      findComponentSource('AliasedButton', report, new Set(['antd'])),
-    ).toBe('antd');
-  });
-
-  it('resolves a relative-path import source to "local"', () => {
-    const report = createMockReport();
-    report.patterns.imports.named.push({
-      name: 'Header',
-      source: './Header',
-    });
-
-    expect(findComponentSource('Header', report, new Set())).toBe('local');
-  });
-
-  it('falls back to "unknown" for a component with no matching import', () => {
-    const report = createMockReport();
-
-    expect(findComponentSource('Ghost', report, new Set(['antd']))).toBe(
-      'unknown',
-    );
-  });
-});
-
 /**
  * The resolution contract itself: every import specifier shape resolves to
  * the package that owns it, to `local`, or to `unknown` — nothing else.
@@ -120,7 +68,7 @@ describe('findComponentSource', () => {
  * leading substring, so a check without the segment boundary would mis-file
  * them.
  */
-describe('findComponentSource specifier resolution', () => {
+describe('resolvePackageFromImportPath', () => {
   const INSTALLED = new Set([
     'react',
     'react-dom',
@@ -136,9 +84,7 @@ describe('findComponentSource specifier resolution', () => {
 
   /** Resolve an import specifier the way the aggregator does. */
   function resolve(source: string) {
-    const report = createMockReport();
-    report.patterns.imports.named.push({ name: 'Thing', source });
-    return findComponentSource('Thing', report, INSTALLED);
+    return resolvePackageFromImportPath(source, INSTALLED);
   }
 
   it.each([

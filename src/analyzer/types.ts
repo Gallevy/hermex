@@ -12,6 +12,23 @@ export interface AliasedImport {
   line?: number;
 }
 
+/**
+ * How an imported name is used: `render` is `<X />`; `call` is `x()`,
+ * `new X()`, a tagged template or a decorator; `other` is everything else,
+ * such as `extends X`, `fn(X)`, `X.Red` or loading a package by path.
+ */
+export type ImportUseKind = 'render' | 'call' | 'other';
+
+export interface ImportUse {
+  /** The import path as written, e.g. `lodash/get`. */
+  source: string;
+  kind: ImportUseKind;
+  /** The rendered component, by its export name. Set only for `render`. */
+  component?: string;
+  /** How many times this file uses it this way. */
+  count: number;
+}
+
 export interface JSXUsage {
   component: string;
   /** How many times this file renders it. The fields below describe the first. */
@@ -140,6 +157,8 @@ export interface UsageReport {
     props: Array<{ component: string; analysis: PropsAnalysis }>;
   };
   components: string[];
+  /** Every use of an imported name (#193). */
+  uses: ImportUse[];
 }
 
 export interface ParseError {

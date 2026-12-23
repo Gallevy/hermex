@@ -20,10 +20,17 @@ export interface PackageDistribution {
    */
   declaredIn: DependencyBucket[];
   componentCount: number;
+  /** `renderCount` + `callCount` + `otherCount` (#193). */
   usageCount: number;
+  /** JSX renders of this package's components. */
+  renderCount: number;
+  /** Function and hook calls, `new`, tagged templates and decorators. */
+  callCount: number;
+  /** Every other use, such as `extends X`, `fn(X)`, `Enum.Red` or `import()`. */
+  otherCount: number;
   /** How many scanned files import this package (#174). */
   importingFileCount: number;
-  /** Share of total measured component usage. 0 for a package that is never rendered as a component — which includes every package used only as a function. */
+  /** This package's share of all packages' `usageCount`. */
   percentage: number;
   hasVersionConflict: boolean;
   allVersions: string[];
@@ -92,9 +99,9 @@ export function resolvePackageFromImportPath(
 }
 
 /**
- * The packages one file imports, deduplicated. Counts static imports,
- * `React.lazy` and dynamic `import()`. Skips `aliased`, which repeats
- * entries already in `named`. Only packages the lockfile knows resolve, so
+ * The packages one file imports, deduplicated: static imports, `import()`,
+ * `require()` and `export … from`. Skips `aliased`, which repeats entries
+ * already in `named`. Only packages the lockfile knows resolve, so
  * this never adds a package to the inventory.
  */
 export function collectImportedPackages(
@@ -114,40 +121,10 @@ export function collectImportedPackages(
   for (const imp of report.patterns.imports.namespace) add(imp.source);
   for (const imp of report.patterns.advanced.lazy) add(imp.source);
   for (const imp of report.patterns.advanced.dynamic) add(imp.source);
+  // Loads the patterns above don't record, such as `require()`.
+  for (const use of report.uses) add(use.source);
 
   return imported;
-}
-
-export function findComponentSource(
-  componentName: string,
-  report: UsageReport,
-  availablePackages: ReadonlySet<string>,
-): string {
-  const namedImport = report.patterns.imports.named.find(
-    (imp) => imp.name === componentName,
-  );
-  if (namedImport)
-    return resolvePackageFromImportPath(namedImport.source, availablePackages);
-
-  const defaultImport = report.patterns.imports.default.find(
-    (imp) => imp.name === componentName,
-  );
-  if (defaultImport)
-    return resolvePackageFromImportPath(
-      defaultImport.source,
-      availablePackages,
-    );
-
-  const aliasedImport = report.patterns.imports.aliased.find(
-    (imp) => imp.local === componentName,
-  );
-  if (aliasedImport)
-    return resolvePackageFromImportPath(
-      aliasedImport.source,
-      availablePackages,
-    );
-
-  return 'unknown';
 }
 
 /**
@@ -191,6 +168,9 @@ export function calculatePackageDistribution(
       declaredIn: entry.declaredIn,
       componentCount: entry.componentCount,
       usageCount: entry.usageCount,
+      renderCount: entry.renderCount,
+      callCount: entry.callCount,
+      otherCount: entry.otherCount,
       importingFileCount: entry.importingFileCount,
       percentage: 0,
       hasVersionConflict: entry.hasVersionConflict,

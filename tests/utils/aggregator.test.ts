@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseCode } from '../../src/oxc-parser';
 import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';
@@ -39,6 +40,7 @@ function reportWithNamedImport(name: string, source: string) {
   report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
+  report.uses.push({ source, kind: 'render', component: name, count: 1 });
   return report;
 }
 
@@ -57,6 +59,7 @@ function reportWithAliasedImport(
   report.patterns.imports.named.push({ name: imported, source });
   report.patterns.imports.aliased.push({ imported, local, source });
   report.patterns.usage.jsx.push(jsxUsage(local));
+  report.uses.push({ source, kind: 'render', component: imported, count: 1 });
   return report;
 }
 
@@ -120,7 +123,7 @@ describe('aggregateReports — component files', () => {
   it('dedupes the same file when a component is used multiple times in it', () => {
     const report = reportWithNamedImport('Button', 'react');
     report.filePath = 'a.tsx';
-    report.patterns.usage.jsx[0].count = 2;
+    report.uses[0].count = 2;
 
     const result = aggregateReports([report], { react: '18.0.0' });
 
@@ -187,35 +190,85 @@ describe('aggregateReports — aliased import canonicalization', () => {
     // The names themselves live only in topComponents now (#79).
     expect(result.topComponents.map((c) => c.name)).toEqual(['Card']);
   });
+});
 
-  it('does not canonicalize a default import (no canonical export name exists)', () => {
-    const report = createMockReport();
-    report.summary.totalImports = 1;
-    report.summary.totalUsagePatterns = 1;
-    report.patterns.imports.default.push({
-      name: 'Foo',
-      source: '@acme-ui/pulse/Button',
+describe('aggregateReports — uses', () => {
+  const VERSIONS = { lodash: '4.17.21', '@acme/ds': '1.0.0' };
+
+  it('adds renders, calls and other uses up to usageCount', () => {
+    const report = createMockReport({
+      uses: [
+        { source: '@acme/ds', kind: 'render', component: 'Card', count: 3 },
+        { source: '@acme/ds/hooks', kind: 'call', count: 2 },
+        { source: '@acme/ds', kind: 'other', count: 1 },
+      ],
     });
-    report.patterns.usage.jsx.push(jsxUsage('Foo'));
 
-    const result = aggregateReports([report], { '@acme-ui/pulse': '1.0.0' });
+    const result = aggregateReports([report], VERSIONS);
 
-    expect(result.topComponents[0].name).toBe('Foo');
+    expect(result.packageDistribution[0]).toMatchObject({
+      packageName: '@acme/ds',
+      usageCount: 6,
+      renderCount: 3,
+      callCount: 2,
+      otherCount: 1,
+      componentCount: 1,
+      percentage: 100,
+    });
   });
 
-  it('leaves namespace member usage (e.g. `Ui.Card`) as its existing dotted identity, unaffected by alias canonicalization', () => {
-    const report = createMockReport();
-    report.summary.totalImports = 1;
-    report.summary.totalUsagePatterns = 1;
-    report.patterns.imports.namespace.push({
-      name: 'Ui',
-      source: '@acme-ui/pulse',
+  it('counts a package whose only trace is a use, such as require(), as imported', () => {
+    const report = createMockReport({
+      uses: [{ source: 'lodash', kind: 'other', count: 1 }],
     });
-    report.patterns.usage.jsx.push(jsxUsage('Ui.Card'));
 
-    const result = aggregateReports([report], { '@acme-ui/pulse': '1.0.0' });
+    const result = aggregateReports([report], VERSIONS);
 
-    expect(result.topComponents[0].name).toBe('Ui.Card');
+    expect(result.packageDistribution[0]).toMatchObject({
+      packageName: 'lodash',
+      usageCount: 1,
+      importingFileCount: 1,
+    });
+  });
+
+  it('lists a component made in the file, such as `const Fancy = Button`, as unknown with its render count', () => {
+    const report = parseCode(
+      `import { Button } from '@acme/ds';
+const Fancy = Button;
+export const A = () => <><Fancy /><Fancy /><Button /></>;`,
+      'a.tsx',
+    );
+
+    const result = aggregateReports([report], VERSIONS);
+
+    expect(
+      result.topComponents.map((c) => [c.name, c.source, c.count]),
+    ).toEqual([
+      ['Fancy', 'unknown', 2],
+      ['Button', '@acme/ds', 1],
+    ]);
+  });
+
+  it('merges a namespace member with the same component imported by name', () => {
+    const reports = [
+      parseCode(
+        `import * as Ds from '@acme/ds';\nexport const A = () => <Ds.Card />;`,
+        'a.tsx',
+      ),
+      parseCode(
+        `import { Card } from '@acme/ds';\nexport const B = () => <Card />;`,
+        'b.tsx',
+      ),
+    ];
+
+    const result = aggregateReports(reports, VERSIONS);
+
+    expect(result.topComponents).toHaveLength(1);
+    expect(result.topComponents[0]).toMatchObject({
+      name: 'Card',
+      source: '@acme/ds',
+      count: 2,
+    });
   });
 });
 

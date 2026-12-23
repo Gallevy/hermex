@@ -16,7 +16,9 @@ const ROOT = resolve(__dirname, '../..');
  * was added later (#234).
  */
 function expectBaseline(code: string, filePath: string): void {
-  expect(parseCode(code, filePath)).toMatchSnapshot();
+  // `uses` postdates the baseline; tests/analyzer/patterns/uses.test.ts covers it.
+  const { uses: _uses, ...report } = parseCode(code, filePath);
+  expect(report).toMatchSnapshot();
 }
 
 // ── Corpus 1: every real source file in fixtures/ ─────────────────────────────

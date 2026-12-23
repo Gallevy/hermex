@@ -103,9 +103,9 @@ export interface HermexScanResult {
   /**
    * Every package this repo owns: declared in `package.json`, a direct
    * dependency in the lockfile, or imported by scanned source (#78). Purely
-   * transitive packages are excluded. `usageCount` counts component renders,
-   * so it reads 0 for a function-only package; `importingFileCount` counts
-   * the files importing it (#174). Omitted when `output.packages: false`.
+   * transitive packages are excluded. `usageCount` counts every use and
+   * splits into `renderCount`, `callCount` and `otherCount` (#193);
+   * `importingFileCount` counts the files importing it (#174). Omitted when `output.packages: false`.
    */
   packages?: HermexScanPackage[];
   /**
@@ -115,7 +115,7 @@ export interface HermexScanResult {
   components?: HermexScanComponent[];
   /**
    * Each versus group's split. `count`, which the percentages use, is the
-   * number of files importing a side; `renderCount` is its JSX renders. See
+   * number of files importing a side; `usageCount` is how often it is used. See
    * `VersusEntry` (#174). Omitted when `output.versus: false`.
    */
   versus?: import('./utils/versus').VersusResult[];

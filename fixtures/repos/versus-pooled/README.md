@@ -10,9 +10,9 @@ names or as a glob, and the two forms agree:
 
 | Group | Old side | Expected |
 | --- | --- | --- |
-| Design system (array) | `['@acme/ui', '@acme/core', '@acme/icons']` | 2 files, 4 renders |
-| Design system (glob) | `'@acme/*'` | 2 files, 4 renders |
-| Design system (glob, icons excluded) | `['@acme/*', '!@acme/icons']` | 2 files, 3 renders |
+| Design system (array) | `['@acme/ui', '@acme/core', '@acme/icons']` | 2 files, 4 renders, 1 call |
+| Design system (glob) | `'@acme/*'` | 2 files, 4 renders, 1 call |
+| Design system (glob, icons excluded) | `['@acme/*', '!@acme/icons']` | 2 files, 3 renders, 1 call |
 
 `src/legacy-page.tsx` imports both `@acme/ui` and `@acme/core`. It counts
 **once** for the pooled side: summing the per-package counts would report

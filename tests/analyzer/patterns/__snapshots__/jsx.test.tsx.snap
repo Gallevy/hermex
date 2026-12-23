@@ -245,5 +245,31 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
     "totalImports": 5,
     "totalUsagePatterns": 13,
   },
+  "uses": [
+    {
+      "component": "Button",
+      "count": 8,
+      "kind": "render",
+      "source": "@design-system/foundation/button",
+    },
+    {
+      "component": "Input",
+      "count": 4,
+      "kind": "render",
+      "source": "@design-system/foundation/input",
+    },
+    {
+      "component": "Card",
+      "count": 2,
+      "kind": "render",
+      "source": "@design-system/foundation/card",
+    },
+    {
+      "component": "Typography",
+      "count": 2,
+      "kind": "render",
+      "source": "@design-system/foundation",
+    },
+  ],
 }
 `;
