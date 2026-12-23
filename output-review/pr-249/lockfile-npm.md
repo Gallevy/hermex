@@ -14,13 +14,36 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-npm` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/cases/lockfile-npm.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases/lockfile-npm.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-npm`</sub>
 
 ## Config
 
 None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directory and does not walk up, so this case runs on the built-in schema defaults.
+
+## Counted uses
+
+Both branches count the same uses.
+
+Every use this branch counts:
+
+<details markdown="1"><summary><code>@design-system/foundation</code>, render: 2</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+
+</details>
+
+<details markdown="1"><summary><code>@old-system/ui</code>, render: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+
+</details>
 
 ## Full output
 

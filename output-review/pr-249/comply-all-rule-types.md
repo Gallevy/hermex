@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/cases/comply-all-rule-types.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases/comply-all-rule-types.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/a790c04ef00ff6f4b80fd8186ec4e22b6579cfdc/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -142,6 +142,20 @@ _unchanged_
   }
 }
 ```
+
+## Counted uses
+
+Both branches count the same uses.
+
+Every use this branch counts:
+
+<details markdown="1"><summary><code>react</code>, render: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/orphan.tsx:4](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/all-rule-types/src/orphan.tsx#L4) | <code>return &#60;Fragment&#62;orphan&#60;/Fragment&#62;;</code> |
+
+</details>
 
 ## Full output
 
