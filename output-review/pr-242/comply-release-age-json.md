@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/release-age.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures/cases/comply-release-age-json.md))
+**Config** [`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures/configs/release-age.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures/README.md)) · **Case** [`comply-release-age-json`](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures/cases/comply-release-age-json.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/413e8b70185c836c1cb51f47478e3ab8d0768ebd/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/release-age.config.ts`](https://github.com/Gallevy/hermex/blob/dc8c5b470c26592f00ac4314cdb39b2c77bf0a82/fixtures/configs/release-age.config.ts) — resolved, as the loader sees it
 
 ```json
 {
