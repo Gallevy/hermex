@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-yarn` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-yarn`](https://github.com/Gallevy/hermex/blob/b1243d8777a350d5b658698ed77ed483b1ae120f/fixtures/repos/lockfile-yarn) ([overview](https://github.com/Gallevy/hermex/blob/b1243d8777a350d5b658698ed77ed483b1ae120f/fixtures/repos/lockfile-yarn/README.md)) · **Case** [`lockfile-yarn`](https://github.com/Gallevy/hermex/blob/b1243d8777a350d5b658698ed77ed483b1ae120f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/b1243d8777a350d5b658698ed77ed483b1ae120f/fixtures/cases/lockfile-yarn.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-yarn`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/repos/lockfile-yarn) ([overview](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/repos/lockfile-yarn/README.md)) · **Case** [`lockfile-yarn`](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/00245ad3d580a2813a535fee09d7d46ed9e75e11/fixtures/cases/lockfile-yarn.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-yarn`</sub>
 
