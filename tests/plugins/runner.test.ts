@@ -183,7 +183,6 @@ describe('runPlugins', () => {
         ruleId: 'require-files',
         severity: 'error',
         patterns: ['LICENSE'],
-        matchedFiles: [],
       };
       let seen: readonly RuleViolation[] = [];
 

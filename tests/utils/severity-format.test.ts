@@ -16,7 +16,6 @@ function violation(severity: RuleViolation['severity']): RuleViolation {
     ruleId: 'require-files',
     severity,
     patterns: ['.nvmrc'],
-    matchedFiles: [],
   };
 }
 

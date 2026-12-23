@@ -16,6 +16,8 @@ const emptyRules: ResolvedRulesConfig = {
   'require-files': [],
   'max-file-size': [],
   'no-packages': [],
+  'no-deprecated-packages': [],
+  'no-outdated-packages': [],
   'require-packages': [],
   'require-scripts': [],
   'require-package-fields': [],

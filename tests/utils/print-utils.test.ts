@@ -121,6 +121,7 @@ function makeAggregated(
     ],
     componentUsage: new Map(),
     topComponents: [],
+    packageInventory: [],
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
