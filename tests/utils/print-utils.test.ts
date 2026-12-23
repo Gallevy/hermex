@@ -1580,6 +1580,20 @@ describe('printComplianceVerdict', () => {
     expect(output).not.toContain('Not compliant');
   });
 
+  it('prints neither pass nor fail when part of the repo was unreadable, and says why (#129)', () => {
+    printComplianceVerdict(
+      computeCompliance(
+        makeAggregated({ coverage: { ...FULL_COVERAGE, filesFailed: 1 } }),
+      ),
+    );
+    const output = consoleSpy.mock.calls
+      .map((call) => call.join(' '))
+      .join('\n');
+    expect(output).toContain('Could not verify');
+    expect(output).toContain('1 file could not be parsed');
+    expect(output).not.toMatch(/compliant/i);
+  });
+
   it('prints Not compliant with a count when mandatory violations are present, without repeating per-violation detail', () => {
     const errorViolation: RuleViolation = {
       ruleId: 'require-files',
