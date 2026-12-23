@@ -28,7 +28,7 @@ export interface PackageDistribution {
   callCount: number;
   /** Every other use, such as `extends X`, `fn(X)`, `Enum.Red` or `import()`. */
   otherCount: number;
-  /** How many scanned files import this package (#174). */
+  /** How many scanned files import this package for more than types (#174, #235). */
   importingFileCount: number;
   /** This package's share of all packages' `usageCount`. */
   percentage: number;
@@ -101,8 +101,9 @@ export function resolvePackageFromImportPath(
 /**
  * The packages one file imports, deduplicated: static imports, `import()`,
  * `require()` and `export … from`. Skips `aliased`, which repeats entries
- * already in `named`. Only packages the lockfile knows resolve, so
- * this never adds a package to the inventory.
+ * already in `named`, and type-only imports, which are erased before the code
+ * runs (#235). Only packages the lockfile knows resolve, so this never adds a
+ * package to the inventory.
  */
 export function collectImportedPackages(
   report: UsageReport,
@@ -116,9 +117,10 @@ export function collectImportedPackages(
     imported.add(resolved);
   };
 
-  for (const imp of report.patterns.imports.default) add(imp.source);
-  for (const imp of report.patterns.imports.named) add(imp.source);
-  for (const imp of report.patterns.imports.namespace) add(imp.source);
+  const { default: defaults, named, namespace } = report.patterns.imports;
+  for (const imp of [...defaults, ...named, ...namespace]) {
+    if (!imp.typeOnly) add(imp.source);
+  }
   for (const imp of report.patterns.advanced.lazy) add(imp.source);
   for (const imp of report.patterns.advanced.dynamic) add(imp.source);
   // Loads the patterns above don't record, such as `require()`.

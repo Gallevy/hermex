@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 import { globSync } from 'glob';
+import type { ImportPattern } from '../../src/analyzer/types';
 import { parseCode } from '../../src/oxc-parser';
 import { aggregateReports } from '../../src/utils/aggregator';
 
@@ -18,11 +19,20 @@ const ROOT = resolve(__dirname, '../..');
 function expectBaseline(code: string, filePath: string): void {
   // `uses` postdates the baseline; tests/analyzer/patterns/uses.test.ts covers it.
   const { uses: _uses, ...report } = parseCode(code, filePath);
-  const { usage } = report.patterns;
+  const { imports, usage } = report.patterns;
+  // `typeOnly` postdates it too; aggregator-imported-axis.test.ts covers it.
+  const withoutTypeOnly = (list: ImportPattern[]) =>
+    list.map(({ typeOnly: _typeOnly, ...rest }) => rest);
   expect({
     ...report,
     patterns: {
       ...report.patterns,
+      imports: {
+        ...imports,
+        default: withoutTypeOnly(imports.default),
+        named: withoutTypeOnly(imports.named),
+        namespace: withoutTypeOnly(imports.namespace),
+      },
       usage: {
         ...usage,
         jsx: usage.jsx.map(({ offsets, ...jsx }) => ({
