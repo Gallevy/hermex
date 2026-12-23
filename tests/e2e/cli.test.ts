@@ -956,7 +956,11 @@ describe('parser config (deprecated)', () => {
     try {
       const withParser = join(dir, 'with.config.ts');
       const without = join(dir, 'without.config.ts');
-      writeFileSync(withParser, `export default { parser: 'swc' };`, 'utf8');
+      writeFileSync(
+        withParser,
+        `export default { parser: 'oxc-experimental' };`,
+        'utf8',
+      );
       writeFileSync(without, `export default {};`, 'utf8');
 
       const deprecated = run(['scan', '--config', withParser]);

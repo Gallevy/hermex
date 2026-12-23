@@ -64,8 +64,7 @@ export function migrateDeprecatedConfig(config: unknown): {
   const warnings: string[] = [];
   let next = config;
 
-  // Every value is dropped: oxc-parser is the only parser, so `'swc'` and
-  // `'oxc-experimental'` both scan the same way now (#218).
+  // Dropped whatever its value: oxc-parser is the only parser (#218).
   if ('parser' in config) {
     const { parser: _parser, ...rest } = config;
     next = rest;

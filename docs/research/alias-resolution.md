@@ -543,7 +543,7 @@ cannot be correct in general.
 ### Implementation note
 
 `oxc-resolver` covers both tiers in one dependency, and hermex is already in the
-oxc/SWC ecosystem. Its documented feature set includes a "Built-in
+oxc ecosystem. Its documented feature set includes a "Built-in
 tsconfig-paths-webpack-plugin" supporting "paths alias defined in
 `tsconfig.compilerOptions.paths`" and "project references defined
 `tsconfig.references`", plus a programmatic `alias` option ("A hash map of module

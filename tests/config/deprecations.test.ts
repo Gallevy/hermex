@@ -71,7 +71,7 @@ describe('migrateDeprecatedConfig — release-age → no-outdated-packages', () 
 describe('migrateDeprecatedConfig — parser', () => {
   it('drops `parser` whatever its value, keeping every other key', () => {
     const { config, warnings } = migrateDeprecatedConfig({
-      parser: 'swc',
+      parser: 'oxc-experimental',
       rules: { 'release-age': [releaseAgeEntry] },
     });
 

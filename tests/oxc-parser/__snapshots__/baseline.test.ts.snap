@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`swc baseline — file extensions > .ts is parsed without JSX 1`] = `
+exports[`baseline — file extensions > .ts is parsed without JSX 1`] = `
 {
   "components": [
     "B",
@@ -41,7 +41,7 @@ exports[`swc baseline — file extensions > .ts is parsed without JSX 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > JSX in file.cjs parses 1`] = `
+exports[`baseline — file extensions > JSX in file.cjs parses 1`] = `
 {
   "components": [
     "Button",
@@ -86,7 +86,7 @@ exports[`swc baseline — file extensions > JSX in file.cjs parses 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > JSX in file.js parses 1`] = `
+exports[`baseline — file extensions > JSX in file.js parses 1`] = `
 {
   "components": [
     "Button",
@@ -131,7 +131,7 @@ exports[`swc baseline — file extensions > JSX in file.js parses 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > JSX in file.jsx parses 1`] = `
+exports[`baseline — file extensions > JSX in file.jsx parses 1`] = `
 {
   "components": [
     "Button",
@@ -176,7 +176,7 @@ exports[`swc baseline — file extensions > JSX in file.jsx parses 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > JSX in file.mjs parses 1`] = `
+exports[`baseline — file extensions > JSX in file.mjs parses 1`] = `
 {
   "components": [
     "Button",
@@ -221,7 +221,7 @@ exports[`swc baseline — file extensions > JSX in file.mjs parses 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > JSX in file.tsx parses 1`] = `
+exports[`baseline — file extensions > JSX in file.tsx parses 1`] = `
 {
   "components": [
     "Button",
@@ -266,7 +266,7 @@ exports[`swc baseline — file extensions > JSX in file.tsx parses 1`] = `
 }
 `;
 
-exports[`swc baseline — file extensions > TypeScript-only syntax parses 1`] = `
+exports[`baseline — file extensions > TypeScript-only syntax parses 1`] = `
 {
   "components": [
     "Button",
@@ -306,7 +306,7 @@ exports[`swc baseline — file extensions > TypeScript-only syntax parses 1`] = 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/aliasing/01-plain.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/aliasing/01-plain.tsx matches the baseline 1`] = `
 {
   "components": [
     "Card",
@@ -345,7 +345,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/01-plain.tsx matche
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/aliasing/02-alias.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/aliasing/02-alias.tsx matches the baseline 1`] = `
 {
   "components": [
     "PulseCard",
@@ -391,7 +391,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/02-alias.tsx matche
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/aliasing/03-alias-again.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/aliasing/03-alias-again.tsx matches the baseline 1`] = `
 {
   "components": [
     "UiCard",
@@ -437,7 +437,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/03-alias-again.tsx 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/aliasing/04-plain-again.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/aliasing/04-plain-again.tsx matches the baseline 1`] = `
 {
   "components": [
     "Card",
@@ -476,7 +476,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/04-plain-again.tsx 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/cases.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/cases.ts matches the baseline 1`] = `
 {
   "components": [
     "FixtureCase",
@@ -510,7 +510,7 @@ exports[`swc baseline — fixture corpus > fixtures/cases.ts matches the swc bas
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/all-sections.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/all-sections.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -551,7 +551,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/all-sections.config.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/charts.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/charts.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -592,7 +592,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/charts.config.ts mat
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/deprecated-packages.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/deprecated-packages.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -633,7 +633,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/deprecated-packages.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/minimal.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/minimal.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -674,7 +674,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/minimal.config.ts ma
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/no-files.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/no-files.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -715,7 +715,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/no-files.config.ts m
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/overrides.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/overrides.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -756,7 +756,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/overrides.config.ts 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/parse-errors.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/parse-errors.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -797,7 +797,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/parse-errors.config.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/plugins.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/plugins.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -831,7 +831,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/plugins.config.ts ma
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/release-age.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/release-age.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -872,7 +872,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/release-age.config.t
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/release-age-latest-patch.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/release-age-latest-patch.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -913,7 +913,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/release-age-latest-p
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/release-age-unscoped.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/release-age-unscoped.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -954,7 +954,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/release-age-unscoped
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/configs/warn-only.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/configs/warn-only.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -995,7 +995,7 @@ exports[`swc baseline — fixture corpus > fixtures/configs/warn-only.config.ts 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/declarations/consumer.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/declarations/consumer.tsx matches the baseline 1`] = `
 {
   "components": [
     "Doc",
@@ -1034,7 +1034,7 @@ exports[`swc baseline — fixture corpus > fixtures/declarations/consumer.tsx ma
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -1068,7 +1068,7 @@ exports[`swc baseline — fixture corpus > fixtures/hermex.config.ts matches the
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1144,7 +1144,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/02-variable-assignment.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/02-variable-assignment.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1225,7 +1225,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/02-variable-assignm
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/03-object-mapping.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/03-object-mapping.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1309,7 +1309,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/03-object-mapping.t
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1445,7 +1445,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-imports.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/05-namespace-imports.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1523,7 +1523,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/06-common-patterns.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -1700,7 +1700,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/07-comprehensive-usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "AliasedButton",
@@ -1955,7 +1955,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/08-kitchen-sink.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/08-kitchen-sink.tsx matches the baseline 1`] = `
 {
   "components": [],
   "filePath": "fixtures/patterns/08-kitchen-sink.tsx",
@@ -1981,7 +1981,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/08-kitchen-sink.tsx
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attributes.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/patterns/09-jsx-in-attributes.tsx matches the baseline 1`] = `
 {
   "components": [
     "CaseAttr",
@@ -2136,7 +2136,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/registry/timelines.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/registry/timelines.ts matches the baseline 1`] = `
 {
   "components": [],
   "filePath": "fixtures/registry/timelines.ts",
@@ -2162,7 +2162,7 @@ exports[`swc baseline — fixture corpus > fixtures/registry/timelines.ts matche
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/all-rule-types/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2196,7 +2196,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/hermex.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/jest.config.js matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/all-rule-types/jest.config.js matches the baseline 1`] = `
 {
   "components": [],
   "filePath": "fixtures/repos/all-rule-types/jest.config.js",
@@ -2222,7 +2222,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/jest.co
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/legacy.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/all-rule-types/src/legacy.tsx matches the baseline 1`] = `
 {
   "components": [
     "useMemo",
@@ -2256,7 +2256,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/leg
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/orphan.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/all-rule-types/src/orphan.tsx matches the baseline 1`] = `
 {
   "components": [
     "Fragment",
@@ -2295,7 +2295,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/orp
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/owned.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/all-rule-types/src/owned.tsx matches the baseline 1`] = `
 {
   "components": [
     "useState",
@@ -2329,7 +2329,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/own
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/compliant/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/compliant/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2363,7 +2363,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/compliant/hermex.confi
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/compliant/src/app.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/compliant/src/app.tsx matches the baseline 1`] = `
 {
   "components": [
     "useState",
@@ -2397,7 +2397,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/compliant/src/app.tsx 
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/corrupt-lockfile/src/app.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/corrupt-lockfile/src/app.tsx matches the baseline 1`] = `
 {
   "components": [
     "useState",
@@ -2431,7 +2431,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/corrupt-lockfile/src/a
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -2496,7 +2496,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -2561,7 +2561,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src/usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src/usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -2626,7 +2626,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usage.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usage.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -2691,7 +2691,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/unreadable/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2725,7 +2725,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/hermex.conf
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/src/app.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/unreadable/src/app.tsx matches the baseline 1`] = `
 {
   "components": [
     "useState",
@@ -2759,7 +2759,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/unreadable/src/app.tsx
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/version-conflict/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2793,7 +2793,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/herme
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/src/app.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/version-conflict/src/app.tsx matches the baseline 1`] = `
 {
   "components": [
     "useState",
@@ -2827,7 +2827,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/src/a
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/tree.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/version-conflict/tree.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2868,7 +2868,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/version-conflict/tree.
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/hermex.config.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/hermex.config.ts matches the baseline 1`] = `
 {
   "components": [
     "HermexConfigInput",
@@ -2902,7 +2902,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/hermex.c
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/legacy-page.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/src/legacy-page.tsx matches the baseline 1`] = `
 {
   "components": [
     "Card",
@@ -2947,7 +2947,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/legacy-settings.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/src/legacy-settings.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -3006,7 +3006,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-page.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-page.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -3055,7 +3055,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-settings.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-settings.tsx matches the baseline 1`] = `
 {
   "components": [
     "Panel",
@@ -3094,7 +3094,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/01-collision-classic-button.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/01-collision-classic-button.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -3133,7 +3133,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/01-collision-classic-
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/02-collision-pulse-button.tsx matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/02-collision-pulse-button.tsx matches the baseline 1`] = `
 {
   "components": [
     "Button",
@@ -3172,7 +3172,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/02-collision-pulse-bu
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/03-function-only-lodash.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/03-function-only-lodash.ts matches the baseline 1`] = `
 {
   "components": [
     "groupBy",
@@ -3212,7 +3212,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/03-function-only-loda
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/04-function-only-lodash-subpath.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/04-function-only-lodash-subpath.ts matches the baseline 1`] = `
 {
   "components": [
     "debounce",
@@ -3246,7 +3246,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/04-function-only-loda
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-toolkit.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/05-function-only-es-toolkit.ts matches the baseline 1`] = `
 {
   "components": [
     "Dictionary",
@@ -3298,7 +3298,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/05-function-only-es-t
 }
 `;
 
-exports[`swc baseline — fixture corpus > fixtures/versus/06-function-only-dynamic.ts matches the swc baseline 1`] = `
+exports[`baseline — fixture corpus > fixtures/versus/06-function-only-dynamic.ts matches the baseline 1`] = `
 {
   "components": [],
   "filePath": "fixtures/versus/06-function-only-dynamic.ts",
@@ -3329,7 +3329,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/06-function-only-dyna
 }
 `;
 
-exports[`swc baseline — non-ASCII positions > accented identifier 1`] = `
+exports[`baseline — non-ASCII positions > accented identifier 1`] = `
 {
   "components": [
     "Button",
@@ -3374,7 +3374,7 @@ exports[`swc baseline — non-ASCII positions > accented identifier 1`] = `
 }
 `;
 
-exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
+exports[`baseline — non-ASCII positions > em-dash in a comment 1`] = `
 {
   "components": [
     "Button",
@@ -3419,7 +3419,7 @@ exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
 }
 `;
 
-exports[`swc baseline — non-ASCII positions > emoji (surrogate pair) in a string 1`] = `
+exports[`baseline — non-ASCII positions > emoji (surrogate pair) in a string 1`] = `
 {
   "components": [
     "Button",
@@ -3464,7 +3464,7 @@ exports[`swc baseline — non-ASCII positions > emoji (surrogate pair) in a stri
 }
 `;
 
-exports[`swc baseline — non-ASCII positions > mixed widths before every pattern 1`] = `
+exports[`baseline — non-ASCII positions > mixed widths before every pattern 1`] = `
 {
   "components": [
     "Btn",
@@ -3520,7 +3520,7 @@ exports[`swc baseline — non-ASCII positions > mixed widths before every patter
 }
 `;
 
-exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
+exports[`baseline — non-ASCII positions > two-byte character 1`] = `
 {
   "components": [
     "Button",
@@ -3565,7 +3565,7 @@ exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > HOC call 1`] = `
+exports[`baseline — per-analyzer snippets > HOC call 1`] = `
 {
   "components": [
     "Button",
@@ -3605,7 +3605,7 @@ exports[`swc baseline — per-analyzer snippets > HOC call 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > HOC call with a spread argument 1`] = `
+exports[`baseline — per-analyzer snippets > HOC call with a spread argument 1`] = `
 {
   "components": [
     "Button",
@@ -3645,7 +3645,7 @@ exports[`swc baseline — per-analyzer snippets > HOC call with a spread argumen
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > React.forwardRef 1`] = `
+exports[`baseline — per-analyzer snippets > React.forwardRef 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -3671,7 +3671,7 @@ exports[`swc baseline — per-analyzer snippets > React.forwardRef 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > React.lazy 1`] = `
+exports[`baseline — per-analyzer snippets > React.lazy 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -3707,7 +3707,7 @@ exports[`swc baseline — per-analyzer snippets > React.lazy 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > React.memo 1`] = `
+exports[`baseline — per-analyzer snippets > React.memo 1`] = `
 {
   "components": [
     "Button",
@@ -3747,7 +3747,7 @@ exports[`swc baseline — per-analyzer snippets > React.memo 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > ReactDOM.createPortal 1`] = `
+exports[`baseline — per-analyzer snippets > ReactDOM.createPortal 1`] = `
 {
   "components": [
     "ReactDOM",
@@ -3781,7 +3781,7 @@ exports[`swc baseline — per-analyzer snippets > ReactDOM.createPortal 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > aliased import 1`] = `
+exports[`baseline — per-analyzer snippets > aliased import 1`] = `
 {
   "components": [
     "Btn",
@@ -3827,7 +3827,7 @@ exports[`swc baseline — per-analyzer snippets > aliased import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > array destructuring 1`] = `
+exports[`baseline — per-analyzer snippets > array destructuring 1`] = `
 {
   "components": [
     "Button",
@@ -3867,7 +3867,7 @@ exports[`swc baseline — per-analyzer snippets > array destructuring 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > array of components 1`] = `
+exports[`baseline — per-analyzer snippets > array of components 1`] = `
 {
   "components": [
     "Button",
@@ -3907,7 +3907,7 @@ exports[`swc baseline — per-analyzer snippets > array of components 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > array of non-components 1`] = `
+exports[`baseline — per-analyzer snippets > array of non-components 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -3933,7 +3933,7 @@ exports[`swc baseline — per-analyzer snippets > array of non-components 1`] = 
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > array with a hole 1`] = `
+exports[`baseline — per-analyzer snippets > array with a hole 1`] = `
 {
   "components": [
     "Button",
@@ -3973,7 +3973,7 @@ exports[`swc baseline — per-analyzer snippets > array with a hole 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > array with a spread 1`] = `
+exports[`baseline — per-analyzer snippets > array with a spread 1`] = `
 {
   "components": [
     "Button",
@@ -4013,7 +4013,7 @@ exports[`swc baseline — per-analyzer snippets > array with a spread 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > await import 1`] = `
+exports[`baseline — per-analyzer snippets > await import 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -4044,7 +4044,7 @@ exports[`swc baseline — per-analyzer snippets > await import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > bare lazy 1`] = `
+exports[`baseline — per-analyzer snippets > bare lazy 1`] = `
 {
   "components": [
     "lazy",
@@ -4088,7 +4088,7 @@ exports[`swc baseline — per-analyzer snippets > bare lazy 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class computed method name 1`] = `
+exports[`baseline — per-analyzer snippets > class computed method name 1`] = `
 {
   "components": [
     "Button",
@@ -4128,7 +4128,7 @@ exports[`swc baseline — per-analyzer snippets > class computed method name 1`]
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class constructor body 1`] = `
+exports[`baseline — per-analyzer snippets > class constructor body 1`] = `
 {
   "components": [
     "Button",
@@ -4173,7 +4173,7 @@ exports[`swc baseline — per-analyzer snippets > class constructor body 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class getter body 1`] = `
+exports[`baseline — per-analyzer snippets > class getter body 1`] = `
 {
   "components": [
     "Button",
@@ -4213,7 +4213,7 @@ exports[`swc baseline — per-analyzer snippets > class getter body 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class method body 1`] = `
+exports[`baseline — per-analyzer snippets > class method body 1`] = `
 {
   "components": [
     "Button",
@@ -4253,7 +4253,7 @@ exports[`swc baseline — per-analyzer snippets > class method body 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class property arrow 1`] = `
+exports[`baseline — per-analyzer snippets > class property arrow 1`] = `
 {
   "components": [
     "Button",
@@ -4298,7 +4298,7 @@ exports[`swc baseline — per-analyzer snippets > class property arrow 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class static block 1`] = `
+exports[`baseline — per-analyzer snippets > class static block 1`] = `
 {
   "components": [
     "Button",
@@ -4339,7 +4339,7 @@ exports[`swc baseline — per-analyzer snippets > class static block 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > class with a decorator 1`] = `
+exports[`baseline — per-analyzer snippets > class with a decorator 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -4365,7 +4365,7 @@ exports[`swc baseline — per-analyzer snippets > class with a decorator 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > conditional identifiers 1`] = `
+exports[`baseline — per-analyzer snippets > conditional identifiers 1`] = `
 {
   "components": [
     "Button",
@@ -4405,7 +4405,7 @@ exports[`swc baseline — per-analyzer snippets > conditional identifiers 1`] = 
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > conditional jsx branches 1`] = `
+exports[`baseline — per-analyzer snippets > conditional jsx branches 1`] = `
 {
   "components": [
     "Button",
@@ -4450,7 +4450,7 @@ exports[`swc baseline — per-analyzer snippets > conditional jsx branches 1`] =
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > createPortal 1`] = `
+exports[`baseline — per-analyzer snippets > createPortal 1`] = `
 {
   "components": [
     "createPortal",
@@ -4484,7 +4484,7 @@ exports[`swc baseline — per-analyzer snippets > createPortal 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > default import 1`] = `
+exports[`baseline — per-analyzer snippets > default import 1`] = `
 {
   "components": [
     "React",
@@ -4518,7 +4518,7 @@ exports[`swc baseline — per-analyzer snippets > default import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > destructuring a namespace 1`] = `
+exports[`baseline — per-analyzer snippets > destructuring a namespace 1`] = `
 {
   "components": [
     "Button",
@@ -4552,7 +4552,7 @@ exports[`swc baseline — per-analyzer snippets > destructuring a namespace 1`] 
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > destructuring with a default 1`] = `
+exports[`baseline — per-analyzer snippets > destructuring with a default 1`] = `
 {
   "components": [
     "Button",
@@ -4586,7 +4586,7 @@ exports[`swc baseline — per-analyzer snippets > destructuring with a default 1
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > destructuring with a rename 1`] = `
+exports[`baseline — per-analyzer snippets > destructuring with a rename 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -4618,7 +4618,7 @@ exports[`swc baseline — per-analyzer snippets > destructuring with a rename 1`
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > destructuring with a rest element 1`] = `
+exports[`baseline — per-analyzer snippets > destructuring with a rest element 1`] = `
 {
   "components": [
     "Button",
@@ -4652,7 +4652,7 @@ exports[`swc baseline — per-analyzer snippets > destructuring with a rest elem
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > export forms 1`] = `
+exports[`baseline — per-analyzer snippets > export forms 1`] = `
 {
   "components": [
     "Button",
@@ -4693,7 +4693,7 @@ exports[`swc baseline — per-analyzer snippets > export forms 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > import with attributes 1`] = `
+exports[`baseline — per-analyzer snippets > import with attributes 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -4724,7 +4724,7 @@ exports[`swc baseline — per-analyzer snippets > import with attributes 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx array prop 1`] = `
+exports[`baseline — per-analyzer snippets > jsx array prop 1`] = `
 {
   "components": [
     "Button",
@@ -4769,7 +4769,7 @@ exports[`swc baseline — per-analyzer snippets > jsx array prop 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx call prop 1`] = `
+exports[`baseline — per-analyzer snippets > jsx call prop 1`] = `
 {
   "components": [
     "Button",
@@ -4814,7 +4814,7 @@ exports[`swc baseline — per-analyzer snippets > jsx call prop 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx children and text 1`] = `
+exports[`baseline — per-analyzer snippets > jsx children and text 1`] = `
 {
   "components": [
     "Button",
@@ -4859,7 +4859,7 @@ exports[`swc baseline — per-analyzer snippets > jsx children and text 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx conditional prop 1`] = `
+exports[`baseline — per-analyzer snippets > jsx conditional prop 1`] = `
 {
   "components": [
     "Button",
@@ -4904,7 +4904,7 @@ exports[`swc baseline — per-analyzer snippets > jsx conditional prop 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx empty expression container 1`] = `
+exports[`baseline — per-analyzer snippets > jsx empty expression container 1`] = `
 {
   "components": [
     "Button",
@@ -4949,7 +4949,7 @@ exports[`swc baseline — per-analyzer snippets > jsx empty expression container
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx event handler prop 1`] = `
+exports[`baseline — per-analyzer snippets > jsx event handler prop 1`] = `
 {
   "components": [
     "Button",
@@ -4994,7 +4994,7 @@ exports[`swc baseline — per-analyzer snippets > jsx event handler prop 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx host elements 1`] = `
+exports[`baseline — per-analyzer snippets > jsx host elements 1`] = `
 {
   "components": [
     "Button",
@@ -5034,7 +5034,7 @@ exports[`swc baseline — per-analyzer snippets > jsx host elements 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx in a fragment inside an attribute 1`] = `
+exports[`baseline — per-analyzer snippets > jsx in a fragment inside an attribute 1`] = `
 {
   "components": [
     "Button",
@@ -5083,7 +5083,7 @@ exports[`swc baseline — per-analyzer snippets > jsx in a fragment inside an at
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx member expression 1`] = `
+exports[`baseline — per-analyzer snippets > jsx member expression 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5115,7 +5115,7 @@ exports[`swc baseline — per-analyzer snippets > jsx member expression 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx namespaced name 1`] = `
+exports[`baseline — per-analyzer snippets > jsx namespaced name 1`] = `
 {
   "components": [
     "Button",
@@ -5155,7 +5155,7 @@ exports[`swc baseline — per-analyzer snippets > jsx namespaced name 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx nested in an attribute (#64) 1`] = `
+exports[`baseline — per-analyzer snippets > jsx nested in an attribute (#64) 1`] = `
 {
   "components": [
     "Button",
@@ -5204,7 +5204,7 @@ exports[`swc baseline — per-analyzer snippets > jsx nested in an attribute (#6
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx numeric/boolean/identifier props 1`] = `
+exports[`baseline — per-analyzer snippets > jsx numeric/boolean/identifier props 1`] = `
 {
   "components": [
     "Button",
@@ -5249,7 +5249,7 @@ exports[`swc baseline — per-analyzer snippets > jsx numeric/boolean/identifier
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx object prop 1`] = `
+exports[`baseline — per-analyzer snippets > jsx object prop 1`] = `
 {
   "components": [
     "Button",
@@ -5294,7 +5294,7 @@ exports[`swc baseline — per-analyzer snippets > jsx object prop 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx props by name 1`] = `
+exports[`baseline — per-analyzer snippets > jsx props by name 1`] = `
 {
   "components": [
     "Button",
@@ -5339,7 +5339,7 @@ exports[`swc baseline — per-analyzer snippets > jsx props by name 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > jsx spread props 1`] = `
+exports[`baseline — per-analyzer snippets > jsx spread props 1`] = `
 {
   "components": [
     "Button",
@@ -5384,7 +5384,7 @@ exports[`swc baseline — per-analyzer snippets > jsx spread props 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > literals of every kind 1`] = `
+exports[`baseline — per-analyzer snippets > literals of every kind 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5410,7 +5410,7 @@ exports[`swc baseline — per-analyzer snippets > literals of every kind 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > named imports 1`] = `
+exports[`baseline — per-analyzer snippets > named imports 1`] = `
 {
   "components": [
     "Button",
@@ -5455,7 +5455,7 @@ exports[`swc baseline — per-analyzer snippets > named imports 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > namespace computed member access 1`] = `
+exports[`baseline — per-analyzer snippets > namespace computed member access 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5487,7 +5487,7 @@ exports[`swc baseline — per-analyzer snippets > namespace computed member acce
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > namespace import 1`] = `
+exports[`baseline — per-analyzer snippets > namespace import 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5524,7 +5524,7 @@ exports[`swc baseline — per-analyzer snippets > namespace import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > namespace member access 1`] = `
+exports[`baseline — per-analyzer snippets > namespace member access 1`] = `
 {
   "components": [
     "Button",
@@ -5558,7 +5558,7 @@ exports[`swc baseline — per-analyzer snippets > namespace member access 1`] = 
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > non-component variable 1`] = `
+exports[`baseline — per-analyzer snippets > non-component variable 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5584,7 +5584,7 @@ exports[`swc baseline — per-analyzer snippets > non-component variable 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object component map 1`] = `
+exports[`baseline — per-analyzer snippets > object component map 1`] = `
 {
   "components": [
     "Button",
@@ -5624,7 +5624,7 @@ exports[`swc baseline — per-analyzer snippets > object component map 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object computed key 1`] = `
+exports[`baseline — per-analyzer snippets > object computed key 1`] = `
 {
   "components": [
     "Button",
@@ -5664,7 +5664,7 @@ exports[`swc baseline — per-analyzer snippets > object computed key 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object shorthand property 1`] = `
+exports[`baseline — per-analyzer snippets > object shorthand property 1`] = `
 {
   "components": [
     "Button",
@@ -5704,7 +5704,7 @@ exports[`swc baseline — per-analyzer snippets > object shorthand property 1`] 
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object string key 1`] = `
+exports[`baseline — per-analyzer snippets > object string key 1`] = `
 {
   "components": [
     "Button",
@@ -5744,7 +5744,7 @@ exports[`swc baseline — per-analyzer snippets > object string key 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object with a spread 1`] = `
+exports[`baseline — per-analyzer snippets > object with a spread 1`] = `
 {
   "components": [
     "Button",
@@ -5784,7 +5784,7 @@ exports[`swc baseline — per-analyzer snippets > object with a spread 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > object with getter/setter/method 1`] = `
+exports[`baseline — per-analyzer snippets > object with getter/setter/method 1`] = `
 {
   "components": [
     "Button",
@@ -5824,7 +5824,7 @@ exports[`swc baseline — per-analyzer snippets > object with getter/setter/meth
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > optional chaining member access 1`] = `
+exports[`baseline — per-analyzer snippets > optional chaining member access 1`] = `
 {
   "components": [
     "Button",
@@ -5858,7 +5858,7 @@ exports[`swc baseline — per-analyzer snippets > optional chaining member acces
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > side-effect import 1`] = `
+exports[`baseline — per-analyzer snippets > side-effect import 1`] = `
 {
   "components": [],
   "filePath": "snippet.tsx",
@@ -5884,7 +5884,7 @@ exports[`swc baseline — per-analyzer snippets > side-effect import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > string-named import 1`] = `
+exports[`baseline — per-analyzer snippets > string-named import 1`] = `
 {
   "components": [
     "Kebab",
@@ -5926,7 +5926,7 @@ exports[`swc baseline — per-analyzer snippets > string-named import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > template literal with a member expression 1`] = `
+exports[`baseline — per-analyzer snippets > template literal with a member expression 1`] = `
 {
   "components": [
     "Button",
@@ -5960,7 +5960,7 @@ exports[`swc baseline — per-analyzer snippets > template literal with a member
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > type-only import 1`] = `
+exports[`baseline — per-analyzer snippets > type-only import 1`] = `
 {
   "components": [
     "ButtonProps",
@@ -5994,7 +5994,7 @@ exports[`swc baseline — per-analyzer snippets > type-only import 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > variable assignment 1`] = `
+exports[`baseline — per-analyzer snippets > variable assignment 1`] = `
 {
   "components": [
     "Btn",
@@ -6035,7 +6035,7 @@ exports[`swc baseline — per-analyzer snippets > variable assignment 1`] = `
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > variable assignment from a ternary 1`] = `
+exports[`baseline — per-analyzer snippets > variable assignment from a ternary 1`] = `
 {
   "components": [
     "Button",
@@ -6075,7 +6075,7 @@ exports[`swc baseline — per-analyzer snippets > variable assignment from a ter
 }
 `;
 
-exports[`swc baseline — per-analyzer snippets > variable assignment from member expression 1`] = `
+exports[`baseline — per-analyzer snippets > variable assignment from member expression 1`] = `
 {
   "components": [
     "Button",

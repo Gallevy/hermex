@@ -17,8 +17,7 @@
 - **Priority**: P2
 - **Effort**: M
 - **Risk**: MED — writes registry metadata for private packages to disk
-- **Depends on**: none. If plan 035 is queued, run **035 first** — it changes
-  `client.ts`'s return type, and rebasing this on top is easier than the reverse.
+- **Depends on**: none
 - **Category**: perf
 - **Planned at**: commit `688c481`, 2026-08-15
 - **Map ticket**: [#112 Performance baseline](https://github.com/Gallevy/hermex/issues/112)

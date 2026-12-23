@@ -81,7 +81,7 @@ Related, same ticket:
 - **The supported-extension table lives in three places and they disagree.**
   Default `includes` is `**/*.{tsx,jsx,ts,js}` (`schema.ts:77`); parser options
   cover `.ts`/`.tsx`/`.jsx` and fall through to ECMAScript
-  (`src/swc-parser/index.ts:10-40`); the declaration-file skip knows about
+  (`index.ts:10-40`); the declaration-file skip knows about
   `.mts`/`.cts` (`pipeline.ts:17`). A user who adds `.mts` to `includes` gets
   every such file parsed as ECMAScript, so any TypeScript syntax in them fails.
 - **`src/config/loader.ts` has zero test coverage.** `loadConfig` is imported by
@@ -123,19 +123,19 @@ Measured against the committed baseline
 | `summary.totalImports` | **80** |
 | Σ the four `imports.*` pattern counts | **86** |
 
-- **284 vs 220** — `calculateTotalPatterns` (`src/swc-parser/core/report.ts:64-71`)
+- **284 vs 220** — `calculateTotalPatterns` (`core/report.ts:64-71`)
   sums the size of *every* collection on `state.usagePatterns`, which includes
   `propsAnalysis`; `countPatterns` (`src/utils/pattern-counter.ts:9-65`)
   enumerates sixteen buckets and does not count props. The gap is exactly
   `propsAnalysis.size`.
-- **80 vs 86** — `analyzeNamedImport` (`src/swc-parser/patterns/imports.ts:77-91`)
+- **80 vs 86** — `analyzeNamedImport` (`patterns/imports.ts:77-91`)
   adds an aliased import to **both** `namedImports` and `aliasedImports`.
   `totalImports` correctly excludes aliased; `patternCounts` reports
   `imports.named` and `imports.aliased` as if disjoint.
 
 ### 4 — Props are computed every file and thrown away → [#103](https://github.com/Gallevy/hermex/issues/103)
 
-`generateReport` builds `patterns.props` (`src/swc-parser/core/report.ts:48-53`),
+`generateReport` builds `patterns.props` (`core/report.ts:48-53`),
 but nothing consumes it: not `aggregateReports`, not `countPatterns`, not
 `printJson`. Its only escape route is `AggregatedReport.reports`, which is
 itself dead and slated for deletion in #116.
@@ -147,7 +147,7 @@ Two further constraints on the redesign:
 
 - **Last-usage-wins within a file.** `analyzePropsInDetail` ends with
   `state.usagePatterns.propsAnalysis.set(componentName, analysis)`
-  (`src/swc-parser/patterns/props.ts:58`), keyed by component *name*. Two
+  (`patterns/props.ts:58`), keyed by component *name*. Two
   `<Button>` elements in one file leave only the second one's props. Per-usage
   records do not exist anywhere in parser state.
 - **No values captured at all.** `getPropType` (`props.ts:66-98`) returns a
@@ -156,16 +156,16 @@ Two further constraints on the redesign:
   `'expression'`.
 
 `JSXUsage` also carries both `props: string[]` and `propsAnalysis.namedProps`,
-which are the same list (`src/swc-parser/types.ts:17-31`).
+which are the same list (`types.ts:17-31`).
 
-There is no `tests/swc-parser/patterns/props.test.ts`.
+There is no `props.test.ts`.
 
 ### 5 — Every `line` is a byte offset → [#115](https://github.com/Gallevy/hermex/issues/115)
 
 Each analyzer stores `node.span?.start || 0` (e.g.
-`src/swc-parser/patterns/imports.ts:45,62,80,89`). SWC's `span.start` is a
+`patterns/imports.ts:45,62,80,89`). The parser's `span.start` is a
 **1-based UTF-8 byte offset**, so a component on line 10 reports a `line` in the
-hundreds. `plans/013-fix-line-numbers.md` carries the verified fix (offsets must
+hundreds. Plan 013 (since deleted) carried the verified fix (offsets must
 be computed over `Buffer.from(source,'utf8')`, not the JS string).
 
 ### 6 — `allVersions` sorted lexicographically → [#115](https://github.com/Gallevy/hermex/issues/115)
