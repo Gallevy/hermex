@@ -13,12 +13,25 @@ const ROOT = resolve(__dirname, '../..');
  * directly (#220): every import, JSX usage, prop detail and advanced pattern.
  * The one difference is `line`, a UTF-16 offset now where SWC's was a UTF-8
  * byte offset, so it shifts after non-ASCII text. `count` on each JSX usage
- * was added later (#234).
+ * was added later (#234); it is the length of the report's `offsets`.
  */
 function expectBaseline(code: string, filePath: string): void {
   // `uses` postdates the baseline; tests/analyzer/patterns/uses.test.ts covers it.
   const { uses: _uses, ...report } = parseCode(code, filePath);
-  expect(report).toMatchSnapshot();
+  const { usage } = report.patterns;
+  expect({
+    ...report,
+    patterns: {
+      ...report.patterns,
+      usage: {
+        ...usage,
+        jsx: usage.jsx.map(({ offsets, ...jsx }) => ({
+          ...jsx,
+          count: offsets.length,
+        })),
+      },
+    },
+  }).toMatchSnapshot();
 }
 
 // ── Corpus 1: every real source file in fixtures/ ─────────────────────────────

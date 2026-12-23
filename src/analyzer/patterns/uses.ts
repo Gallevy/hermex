@@ -30,6 +30,7 @@ interface Reference {
   name: string;
   scope: Scope;
   kind: ImportUseKind;
+  offset: number;
   /** `['Button']` for `<Ds.Button />`. */
   members: string[];
   /** The package loaded, for a `require('pkg')` call. */
@@ -110,35 +111,42 @@ function resolve(c: Collector, reference: Reference): void {
     if (s.declared?.has(reference.name)) return;
   }
   if (reference.required !== undefined) {
-    add(c, reference.required, 'other');
+    add(c, reference.required, 'other', reference.offset);
     return;
   }
 
   const binding = c.bindings.get(reference.name);
   if (!binding) return;
   if (reference.kind !== 'render') {
-    add(c, binding.source, reference.kind);
+    add(c, binding.source, reference.kind, reference.offset);
     return;
   }
   const path = [binding.exportName, ...reference.members].filter(Boolean);
-  add(c, binding.source, 'render', path.join('.') || binding.local);
+  add(
+    c,
+    binding.source,
+    'render',
+    reference.offset,
+    path.join('.') || binding.local,
+  );
 }
 
 function add(
   c: Collector,
   source: string,
   kind: ImportUseKind,
+  offset: number,
   component?: string,
 ): void {
   const key = `${kind}\0${source}\0${component ?? ''}`;
   const existing = c.uses.get(key);
-  if (existing) existing.count++;
+  if (existing) existing.offsets.push(offset);
   else {
     c.uses.set(key, {
       source,
       kind,
       ...(component === undefined ? {} : { component }),
-      count: 1,
+      offsets: [offset],
     });
   }
 }
@@ -148,10 +156,11 @@ function refer(
   name: string,
   scope: Scope,
   kind: ImportUseKind,
+  offset: number,
   members: string[] = [],
 ): void {
   if (c.bindings.has(name)) {
-    c.references.push({ name, scope, kind, members });
+    c.references.push({ name, scope, kind, offset, members });
   }
 }
 
@@ -192,7 +201,7 @@ function visit(
       return;
 
     case 'Identifier':
-      refer(c, node.name, scope, kind);
+      refer(c, node.name, scope, kind, node.start);
       return;
 
     case 'MemberExpression':
@@ -221,7 +230,7 @@ function visit(
       return;
 
     case 'JSXOpeningElement':
-      visitElementName(c, node.name, scope);
+      visitElementName(c, node, scope);
       visit(c, node.attributes, scope);
       return;
 
@@ -232,7 +241,7 @@ function visit(
     case 'ImportExpression': {
       const source = nameOf(node.source);
       if (typeof source === 'string' && node.source.type === 'Literal') {
-        add(c, source, 'other');
+        add(c, source, 'other', node.start);
       } else visit(c, node.source, scope);
       visit(c, node.options, scope);
       return;
@@ -243,7 +252,8 @@ function visit(
       return;
 
     case 'ExportAllDeclaration':
-      if (node.exportKind !== 'type') add(c, node.source.value, 'other');
+      if (node.exportKind !== 'type')
+        add(c, node.source.value, 'other', node.start);
       return;
 
     case 'FunctionDeclaration':
@@ -353,15 +363,16 @@ function visitRequire(c: Collector, node: any, scope: Scope): void {
       name: REQUIRE,
       scope,
       kind: 'other',
+      offset: node.start,
       members: [],
       required: argument.value,
     });
   }
 }
 
-function visitElementName(c: Collector, name: any, scope: Scope): void {
+function visitElementName(c: Collector, element: any, scope: Scope): void {
   const members: string[] = [];
-  let root = name;
+  let root = element.name;
   while (root.type === 'JSXMemberExpression') {
     members.unshift(root.property.name);
     root = root.object;
@@ -369,7 +380,7 @@ function visitElementName(c: Collector, name: any, scope: Scope): void {
   if (root.type !== 'JSXIdentifier') return;
   // `<button>` is the HTML element, even with an import named `button`.
   if (members.length === 0 && /^[a-z]|-/.test(root.name)) return;
-  refer(c, root.name, scope, 'render', members);
+  refer(c, root.name, scope, 'render', element.start, members);
 }
 
 function visitNamedExport(c: Collector, node: any, scope: Scope): void {
@@ -379,7 +390,7 @@ function visitNamedExport(c: Collector, node: any, scope: Scope): void {
   );
   if (node.source) {
     const isTypeOnly = node.specifiers.length > 0 && specifiers.length === 0;
-    if (!isTypeOnly) add(c, node.source.value, 'other');
+    if (!isTypeOnly) add(c, node.source.value, 'other', node.start);
     return;
   }
   for (const spec of specifiers) visit(c, spec.local, scope);

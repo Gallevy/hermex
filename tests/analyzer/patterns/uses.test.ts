@@ -8,7 +8,7 @@ function countUses(code: string, file = 'file.tsx'): Counts {
   const counts: Counts = {};
   for (const use of parseCode(code, file).uses) {
     if (use.source === 'pkg') {
-      counts[use.kind] = (counts[use.kind] ?? 0) + use.count;
+      counts[use.kind] = (counts[use.kind] ?? 0) + use.offsets.length;
     }
   }
   return counts;
@@ -211,5 +211,30 @@ describe('collectImportUses — a local variable hiding an import', () => {
     expect(
       countUses(`export default function (require) { require('pkg'); }`),
     ).toEqual({});
+  });
+});
+
+describe('collectImportUses — offsets', () => {
+  it('points each use at the code it counted', () => {
+    const code = `import * as Ds from 'pkg';
+import { x } from 'pkg';
+const a = <Ds.Button />;
+x(Ds);
+export * from 'pkg';
+const b = () => [import('pkg'), require('pkg')];`;
+
+    const snippets = parseCode(code, 'file.tsx').uses.flatMap((use) =>
+      use.offsets.map(
+        (offset) => `${use.kind} ${code.slice(offset, offset + 6)}`,
+      ),
+    );
+    expect(snippets.sort()).toEqual([
+      'call x(Ds);',
+      'other Ds);\ne',
+      'other export',
+      'other import',
+      'other requir',
+      'render <Ds.Bu',
+    ]);
   });
 });

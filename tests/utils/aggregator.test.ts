@@ -21,7 +21,7 @@ function createConfig(input: HermexConfigInput = {}) {
 function jsxUsage(component: string): JSXUsage {
   return {
     component,
-    count: 1,
+    offsets: [0],
     props: [],
     propsAnalysis: {
       namedProps: [],
@@ -40,7 +40,7 @@ function reportWithNamedImport(name: string, source: string) {
   report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
-  report.uses.push({ source, kind: 'render', component: name, count: 1 });
+  report.uses.push({ source, kind: 'render', component: name, offsets: [0] });
   return report;
 }
 
@@ -59,7 +59,12 @@ function reportWithAliasedImport(
   report.patterns.imports.named.push({ name: imported, source });
   report.patterns.imports.aliased.push({ imported, local, source });
   report.patterns.usage.jsx.push(jsxUsage(local));
-  report.uses.push({ source, kind: 'render', component: imported, count: 1 });
+  report.uses.push({
+    source,
+    kind: 'render',
+    component: imported,
+    offsets: [0],
+  });
   return report;
 }
 
@@ -123,7 +128,7 @@ describe('aggregateReports — component files', () => {
   it('dedupes the same file when a component is used multiple times in it', () => {
     const report = reportWithNamedImport('Button', 'react');
     report.filePath = 'a.tsx';
-    report.uses[0].count = 2;
+    report.uses[0].offsets = [0, 20];
 
     const result = aggregateReports([report], { react: '18.0.0' });
 
@@ -198,9 +203,14 @@ describe('aggregateReports — uses', () => {
   it('adds renders, calls and other uses up to usageCount', () => {
     const report = createMockReport({
       uses: [
-        { source: '@acme/ds', kind: 'render', component: 'Card', count: 3 },
-        { source: '@acme/ds/hooks', kind: 'call', count: 2 },
-        { source: '@acme/ds', kind: 'other', count: 1 },
+        {
+          source: '@acme/ds',
+          kind: 'render',
+          component: 'Card',
+          offsets: [0, 1, 2],
+        },
+        { source: '@acme/ds/hooks', kind: 'call', offsets: [3, 4] },
+        { source: '@acme/ds', kind: 'other', offsets: [0] },
       ],
     });
 
@@ -219,7 +229,7 @@ describe('aggregateReports — uses', () => {
 
   it('counts a package whose only trace is a use, such as require(), as imported', () => {
     const report = createMockReport({
-      uses: [{ source: 'lodash', kind: 'other', count: 1 }],
+      uses: [{ source: 'lodash', kind: 'other', offsets: [0] }],
     });
 
     const result = aggregateReports([report], VERSIONS);

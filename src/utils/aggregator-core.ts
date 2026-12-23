@@ -47,7 +47,7 @@ export interface AggregatedReport extends AnalysisFacts {
 }
 
 /** The names a file's imports are bound to: the alias where there is one. */
-function importedLocalNames(report: UsageReport): Set<string> {
+export function importedLocalNames(report: UsageReport): Set<string> {
   const {
     default: defaults,
     named,
@@ -116,15 +116,15 @@ export function aggregateReports(
         availablePackages,
       );
       if (use.kind === 'render') {
-        addComponent(use.component ?? '', source, use.count);
+        addComponent(use.component ?? '', source, use.offsets.length);
         continue;
       }
       const usage = functionUsage.get(source) ?? {
         callCount: 0,
         otherCount: 0,
       };
-      if (use.kind === 'call') usage.callCount += use.count;
-      else usage.otherCount += use.count;
+      if (use.kind === 'call') usage.callCount += use.offsets.length;
+      else usage.otherCount += use.offsets.length;
       functionUsage.set(source, usage);
     }
 
@@ -132,7 +132,7 @@ export function aggregateReports(
     const imported = importedLocalNames(report);
     for (const jsx of report.patterns.usage.jsx) {
       if (imported.has(jsx.component.split('.')[0])) continue;
-      addComponent(jsx.component, 'unknown', jsx.count);
+      addComponent(jsx.component, 'unknown', jsx.offsets.length);
     }
 
     countPatterns(report, patternCountMap);
