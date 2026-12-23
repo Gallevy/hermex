@@ -16,6 +16,5 @@ What changes in existing output:
 
 - `usageCount` and `percentage` change, and packages used only as functions no longer read 0.
 - `<Ds.Button />` from a namespace import is reported as `Button` from its package, not as `Ds.Button` from `unknown`. `<Menu.Item />` and JSX in class methods are counted too.
-- `importingFileCount` includes files that only `require()` or re-export the package.
 - A package that is called but neither declared nor a direct dependency now has a `packages[]` row, so `no-packages` can flag it.
 - Versus prints calls and other uses beside renders: `(3 files, 3 calls, 1 other use)`.
