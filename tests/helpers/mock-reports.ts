@@ -2,6 +2,7 @@ import type { UsageReport } from '../../src/analyzer/types';
 import type {
   PackageDistribution,
   PackageInventoryEntry,
+  RunCoverage,
 } from '../../src/utils/aggregator';
 import type {
   PackageReleases,
@@ -14,6 +15,14 @@ import type {
   NoDeprecatedPackagesViolation,
   NoOutdatedPackagesViolation,
 } from '../../src/rules/shared';
+
+/** A run that read everything it was asked to. */
+export const FULL_COVERAGE: RunCoverage = {
+  filesFailed: 0,
+  lockfileFailed: false,
+  registryLookupsFailed: 0,
+  enforcedLookupsFailed: 0,
+};
 
 /**
  * Creates a minimal UsageReport with all required fields.

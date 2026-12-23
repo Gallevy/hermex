@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { AggregatedReport } from '../../src/utils/aggregator';
 import type { RuleViolation } from '../../src/rules/evaluator';
 import {
+  complianceExitCode,
   computeCompliance,
   countMandatoryViolations,
 } from '../../src/utils/compliance';
@@ -11,6 +12,7 @@ import {
   createMockCopy,
   createMockRelease,
   createMockNoOutdatedPackagesViolation,
+  FULL_COVERAGE,
 } from '../helpers/mock-reports';
 
 function makeAggregated(
@@ -26,6 +28,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    coverage: FULL_COVERAGE,
     ...overrides,
   };
 }
@@ -355,5 +358,63 @@ describe('computeCompliance — status (#55)', () => {
     expect(result.status).toBe('warning');
     expect(result.compliant).toBe(true);
     expect(result.warningRuleViolations).toEqual([violation]);
+  });
+});
+
+describe('computeCompliance — what could not be read (#129)', () => {
+  const MISSING_FILE: RuleViolation = {
+    ruleId: 'require-files',
+    severity: 'error',
+    patterns: ['.nvmrc'],
+  };
+
+  it.each([
+    [{ filesFailed: 1 }, '1 file could not be parsed'],
+    [{ filesFailed: 2 }, '2 files could not be parsed'],
+    [{ lockfileFailed: true }, 'The lockfile could not be parsed'],
+    [
+      { registryLookupsFailed: 5, enforcedLookupsFailed: 2 },
+      '2 packages could not be checked against the registry',
+    ],
+  ])('%o is incomplete and exits 2', (gap, reason) => {
+    const result = computeCompliance(
+      makeAggregated({ coverage: { ...FULL_COVERAGE, ...gap } }),
+    );
+    expect(result.status).toBe('incomplete');
+    expect(result.compliant).toBe(false);
+    expect(result.unverified).toEqual([reason]);
+    expect(complianceExitCode(result)).toBe(2);
+  });
+
+  it('a failed lookup no error entry governs does not change the verdict', () => {
+    const result = computeCompliance(
+      makeAggregated({
+        coverage: { ...FULL_COVERAGE, registryLookupsFailed: 5 },
+      }),
+    );
+    expect(result.status).toBe('compliant');
+    expect(complianceExitCode(result)).toBe(0);
+  });
+
+  it('a found error outranks a gap, which stays listed', () => {
+    const result = computeCompliance(
+      makeAggregated({
+        ruleViolations: [MISSING_FILE],
+        coverage: { ...FULL_COVERAGE, filesFailed: 1 },
+      }),
+    );
+    expect(result.status).toBe('non-compliant');
+    expect(result.unverified).toHaveLength(1);
+    expect(complianceExitCode(result)).toBe(1);
+  });
+
+  it('a gap outranks a warning', () => {
+    const result = computeCompliance(
+      makeAggregated({
+        ruleViolations: [{ ...MISSING_FILE, severity: 'warn' }],
+        coverage: { ...FULL_COVERAGE, filesFailed: 1 },
+      }),
+    );
+    expect(result.status).toBe('incomplete');
   });
 });

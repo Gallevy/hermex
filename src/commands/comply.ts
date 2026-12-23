@@ -5,7 +5,7 @@ import { printRules } from '../utils/print-rules';
 import { printPackages } from '../utils/print-packages';
 import { printVersus } from '../utils/print-versus';
 import { printComplianceVerdict } from '../utils/print-compliance';
-import { computeCompliance } from '../utils/compliance';
+import { complianceExitCode, computeCompliance } from '../utils/compliance';
 import {
   writeSummaryFile,
   DEFAULT_SUMMARY_TITLE,
@@ -21,7 +21,7 @@ export function registerComplyCommand(program: Command) {
   program
     .command('comply')
     .description(
-      'Check compliance with hermex.config.ts rules and release-age policy (exits non-zero if not compliant)',
+      'Check compliance with hermex.config.ts rules and release-age policy (exits 1 if not compliant, 2 if it could not be verified)',
     )
     .option(
       '--config <path>',
@@ -50,7 +50,7 @@ export function registerComplyCommand(program: Command) {
     )
     .option(
       '--no-summary-verdict',
-      'Omit the Compliant / Not compliant heading from the --summary-file markdown output (the violation count stays)',
+      'Omit the verdict heading from the --summary-file markdown output (the violation count stays)',
     )
     .action(
       async (options: {
@@ -130,7 +130,7 @@ export async function executeComply(
       });
     }
 
-    process.exitCode = compliance.compliant ? 0 : 1;
+    process.exitCode = complianceExitCode(compliance);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     spinner.fail(chalk.red('Compliance check failed: ' + message));

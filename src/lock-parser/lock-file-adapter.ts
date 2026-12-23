@@ -1,4 +1,3 @@
-import fs from 'fs';
 import semver from 'semver';
 
 export type MultiVersionMap = Record<string, string[]>;
@@ -23,27 +22,8 @@ export interface LockfileAdapter {
   name: string;
   supportedVersions: string[];
   detect(projectPath: string): string | null;
+  /** Throws when the lockfile can't be read or parsed. */
   resolve(lockfilePath: string, projectPath: string): LockfileResolutionMap;
-}
-
-/**
- * Reads a lockfile and parses it with `parseFn`, returning `fallback` and
- * warning to the console if the file can't be read or `parseFn` throws.
- */
-export function readAndParseLockfile<T>(
-  lockFilePath: string,
-  parseFn: (content: string) => T,
-  fallback: T,
-  warnLabel: string,
-): T {
-  try {
-    const content = fs.readFileSync(lockFilePath, 'utf8');
-    return parseFn(content);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(`Warning: Could not parse ${warnLabel}: ${message}`);
-    return fallback;
-  }
 }
 
 /**

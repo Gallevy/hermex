@@ -15,7 +15,11 @@ import type { RuleViolation } from './shared';
  */
 export interface RuleRunEvents {
   onRegistryStart?(info: { forReleaseAge: boolean }): void;
-  onRegistryFinish?(info: { forReleaseAge: boolean; skipped: number }): void;
+  onRegistryFinish?(info: {
+    forReleaseAge: boolean;
+    notFound: number;
+    lookupsFailed: number;
+  }): void;
 }
 
 export interface RunRulesOptions {
@@ -32,6 +36,10 @@ export interface RuleRunResult {
   violations: RuleViolation[];
   /** Registry-enriched when a registry-backed rule ran; the input list unchanged otherwise. */
   packages: PackageDistribution[];
+  /** Registry lookups that failed; 0 when no rule needed the registry. */
+  lookupsFailed: number;
+  /** Those of `lookupsFailed` that could have failed `comply` (#129). */
+  enforcedLookupsFailed: number;
 }
 
 /**
@@ -58,7 +66,12 @@ export async function runRules({
   // families share one enrichment pass, so the gate is whether either needs
   // the registry (#107).
   if (!needsRegistry(config.rules)) {
-    return { violations, packages };
+    return {
+      violations,
+      packages,
+      lookupsFailed: 0,
+      enforcedLookupsFailed: 0,
+    };
   }
 
   const forReleaseAge = config.rules['no-outdated-packages'].length > 0;
@@ -67,13 +80,17 @@ export async function runRules({
   const {
     enriched,
     violations: registryViolations,
-    skipped,
+    notFound,
+    lookupsFailed,
+    enforcedLookupsFailed,
   } = await evaluateRegistryRules(packages, config);
 
-  events?.onRegistryFinish?.({ forReleaseAge, skipped });
+  events?.onRegistryFinish?.({ forReleaseAge, notFound, lookupsFailed });
 
   return {
     violations: [...violations, ...registryViolations],
     packages: enriched,
+    lookupsFailed,
+    enforcedLookupsFailed,
   };
 }

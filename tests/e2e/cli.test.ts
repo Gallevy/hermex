@@ -99,6 +99,9 @@ describe('CLI smoke tests', () => {
     // `summary` is part of the public contract, so a new key is deliberate.
     expect(Object.keys(parsed.summary)).toEqual([
       'filesAnalyzed',
+      'filesFailed',
+      'lockfileFailed',
+      'registryLookupsFailed',
       'totalImports',
       'totalComponents',
     ]);
@@ -106,7 +109,7 @@ describe('CLI smoke tests', () => {
     // comply, so consumers get a canonical status off either command (#55).
     expect(parsed).toHaveProperty('compliance');
     expect(parsed.compliance).toHaveProperty('status');
-    expect(['compliant', 'warning', 'non-compliant']).toContain(
+    expect(['compliant', 'warning', 'incomplete', 'non-compliant']).toContain(
       parsed.compliance.status,
     );
   });
@@ -299,6 +302,20 @@ describe('comply command', () => {
     const result = run(['comply', '--config', configPath]);
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/Compliant/);
+  });
+
+  it('exits 2, not 0, when a file cannot be parsed (#129)', () => {
+    const config = join(ROOT, 'tests', 'e2e', 'hermex-broken-human.config.ts');
+    const human = run(['comply', '--config', config]);
+    expect(human.status).toBe(2);
+    expect(human.stdout).toContain('Could not verify');
+    expect(human.stdout).not.toContain('Compliant');
+
+    const json = run(['comply', '--config', config, '--format', 'json']);
+    expect(json.status).toBe(2);
+    const parsed = JSON.parse(json.stdout);
+    expect(parsed.compliance.status).toBe('incomplete');
+    expect(parsed.summary.filesFailed).toBe(1);
   });
 
   it('exits 2 when no files match includes', () => {

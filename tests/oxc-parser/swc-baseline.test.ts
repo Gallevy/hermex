@@ -51,8 +51,12 @@ const FIXTURE_FILES = globSync('fixtures/**/*.{tsx,jsx,ts,js,mjs,cjs}', {
   ignore: ['**/node_modules/**', '**/*.d.ts'],
   posix: true,
 })
-  // The broken fixture exists to fail parsing; that is asserted below.
-  .filter((file) => !file.includes('fixtures/broken/'))
+  // These exist to fail parsing; for `broken/` that is asserted below.
+  .filter(
+    (file) =>
+      !file.includes('fixtures/broken/') &&
+      file !== 'fixtures/repos/unreadable/src/legacy.tsx',
+  )
   .sort();
 
 describe('swc baseline — fixture corpus', () => {

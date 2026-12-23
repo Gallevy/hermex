@@ -1173,9 +1173,18 @@ export const INVARIANTS: Invariant[] = [
       const breaches: string[] = [];
       for (const result of results.filter(isComplyCase)) {
         const exit = Number(result.artifacts['exit-code.txt']?.trim());
-        // Exit 2 is a pipeline failure — no verdict was reached at all, so
-        // there is nothing to agree with.
-        if (exit === 2) continue;
+        // Exit 2 means hermex couldn't tell, whether the run stopped early or
+        // finished with gaps (#129), so it must not claim either answer.
+        if (exit === 2) {
+          if (
+            /"compliant": true|Compliant|Not compliant/.test(payloadOf(result))
+          ) {
+            breaches.push(
+              `${result.fixture.name}: exited 2 but printed a pass or fail verdict`,
+            );
+          }
+          continue;
+        }
 
         if (isJsonCase(result)) {
           const parsed = JSON.parse(payloadOf(result)) as {

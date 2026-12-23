@@ -33,6 +33,12 @@ export function trimPackument(raw: unknown): RegistryPackageInfo | null {
   };
 }
 
+/**
+ * Fetches one packument. `null` means the registry answered that it doesn't
+ * have the package (404), which is normal for a private one. Anything else
+ * that yields no data throws, so a registry outage can't pass for a package
+ * with nothing to report (#129).
+ */
 export async function fetchPackageInfo(
   name: string,
   registryUrl: string,
@@ -55,13 +61,15 @@ export async function fetchPackageInfo(
       signal: controller.signal,
     });
 
-    clearTimeout(timeoutId);
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      throw new Error(`Registry responded with ${response.status}`);
+    }
 
-    if (!response.ok) return null;
-
-    return trimPackument(await response.json());
-  } catch {
+    const info = trimPackument(await response.json());
+    if (!info) throw new Error('Registry response is not a package document');
+    return info;
+  } finally {
     clearTimeout(timeoutId);
-    return null;
   }
 }

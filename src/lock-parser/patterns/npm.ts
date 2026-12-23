@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import {
-  readAndParseLockfile,
   createResolutionAccumulator,
   type LockfileAdapter,
   type LockfileResolutionMap,
@@ -57,64 +56,58 @@ export class NpmLockfileAdapter implements LockfileAdapter {
   }
 
   resolve(lockFilePath: string): LockfileResolutionMap {
-    return readAndParseLockfile(
-      lockFilePath,
-      (content) => {
-        const lockData = JSON.parse(content);
-        const acc = createResolutionAccumulator();
-        let sawPackages = false;
+    const content = fs.readFileSync(lockFilePath, 'utf8');
+    const lockData = JSON.parse(content);
+    const acc = createResolutionAccumulator();
+    let sawPackages = false;
 
-        // npm v7+ (lockfileVersion 2, 3): every entry feeds allVersions; only
-        // depth-1 entries can be the root resolution.
-        if (lockData.packages) {
-          const declared = declaredRootNames(lockData);
+    // npm v7+ (lockfileVersion 2, 3): every entry feeds allVersions; only
+    // depth-1 entries can be the root resolution.
+    if (lockData.packages) {
+      const declared = declaredRootNames(lockData);
 
-          Object.entries(lockData.packages).forEach(
-            ([pkgPath, pkgData]: [string, any]) => {
-              if (!pkgPath || pkgPath === '') return;
-              const version = pkgData?.version;
-              if (!version) return;
+      Object.entries(lockData.packages).forEach(
+        ([pkgPath, pkgData]: [string, any]) => {
+          if (!pkgPath || pkgPath === '') return;
+          const version = pkgData?.version;
+          if (!version) return;
 
-              sawPackages = true;
-              const pkgName = canonicalPackageName(pkgPath);
-              acc.addVersion(pkgName, version);
+          sawPackages = true;
+          const pkgName = canonicalPackageName(pkgPath);
+          acc.addVersion(pkgName, version);
 
-              const atTopLevel = pkgPath.split('node_modules/').length <= 2;
-              if (!atTopLevel) return;
+          const atTopLevel = pkgPath.split('node_modules/').length <= 2;
+          if (!atTopLevel) return;
 
-              // A workspace entry is part of the project, so it is root.
-              const isWorkspace = !pkgPath.includes('node_modules/');
-              // Without a declared set, depth is all there is (#94). With
-              // one, it decides, because hoisting puts transitive packages at
-              // depth 1 too.
-              const isRoot =
-                isWorkspace || declared === null || declared.has(pkgName);
-              if (isRoot) acc.setRoot(pkgName, version);
-            },
-          );
-        }
+          // A workspace entry is part of the project, so it is root.
+          const isWorkspace = !pkgPath.includes('node_modules/');
+          // Without a declared set, depth is all there is (#94). With
+          // one, it decides, because hoisting puts transitive packages at
+          // depth 1 too.
+          const isRoot =
+            isWorkspace || declared === null || declared.has(pkgName);
+          if (isRoot) acc.setRoot(pkgName, version);
+        },
+      );
+    }
 
-        // npm v6 fallback. Keyed by package name so nested copies share one
-        // allVersions entry.
-        if (lockData.dependencies && !sawPackages) {
-          function extractVersions(deps: any, depth = 0): void {
-            Object.entries(deps).forEach(([name, data]: [string, any]) => {
-              if (data.version) {
-                acc.addVersion(name, data.version);
-                if (depth === 0) acc.setRoot(name, data.version);
-              }
-              if (data.dependencies) {
-                extractVersions(data.dependencies, depth + 1);
-              }
-            });
+    // npm v6 fallback. Keyed by package name so nested copies share one
+    // allVersions entry.
+    if (lockData.dependencies && !sawPackages) {
+      function extractVersions(deps: any, depth = 0): void {
+        Object.entries(deps).forEach(([name, data]: [string, any]) => {
+          if (data.version) {
+            acc.addVersion(name, data.version);
+            if (depth === 0) acc.setRoot(name, data.version);
           }
-          extractVersions(lockData.dependencies);
-        }
+          if (data.dependencies) {
+            extractVersions(data.dependencies, depth + 1);
+          }
+        });
+      }
+      extractVersions(lockData.dependencies);
+    }
 
-        return acc.build();
-      },
-      {},
-      'package-lock.json',
-    );
+    return acc.build();
   }
 }

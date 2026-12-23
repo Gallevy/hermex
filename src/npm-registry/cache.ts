@@ -105,6 +105,7 @@ export async function writeCache(
   }
 }
 
+/** Reads through the cache. Returns and throws as `fetchPackageInfo` does. */
 export async function getPackageInfo(
   packageName: string,
   registryUrl: string,

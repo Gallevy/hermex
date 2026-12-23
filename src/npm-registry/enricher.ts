@@ -1,6 +1,11 @@
 import semver from 'semver';
 import type { PackageDistribution } from '../utils/aggregator';
-import type { PackageReleases, ReleaseInfo, ResolvedCopy } from './types';
+import type {
+  PackageReleases,
+  RegistryPackageInfo,
+  ReleaseInfo,
+  ResolvedCopy,
+} from './types';
 import { getPackageInfo, type CacheOptions } from './cache';
 import { classifyBump } from './semver-bump';
 import { mapPool } from '../utils/pool';
@@ -119,13 +124,21 @@ export interface ReleaseAgeConnection {
   concurrency?: number;
 }
 
-/** One package's lookup. `found` is whether the fetch succeeded, which is
- * separate from whether release facts were computed. */
+/** One package's lookup. `found` is whether the registry returned release
+ * data; the reason it didn't is counted in `EnrichmentResult`. */
 interface RegistryResult {
   pkg: PackageDistribution;
   found: boolean;
   deprecated?: string;
   releases?: PackageReleases;
+}
+
+export interface EnrichmentResult {
+  enriched: PackageDistribution[];
+  /** Packages the registry doesn't have (404), usually private ones. */
+  notFound: number;
+  /** Packages whose lookup failed, so their state is unknown (#129). */
+  failed: string[];
 }
 
 /**
@@ -137,13 +150,14 @@ interface RegistryResult {
 export async function enrichFromRegistry(
   packages: PackageDistribution[],
   connection: ReleaseAgeConnection,
-): Promise<{ enriched: PackageDistribution[]; skipped: number }> {
+): Promise<EnrichmentResult> {
   const registryUrl = resolveRegistryUrl(connection);
   const authToken =
     connection.authToken ?? process.env['HERMEX_REGISTRY_AUTH_TOKEN'];
   const targets = packages.filter((p) => p.version);
   const enriched = [...packages];
-  let skipped = 0;
+  const failed: string[] = [];
+  let notFound = 0;
 
   const envTtl = Number(process.env['HERMEX_REGISTRY_CACHE_TTL_MS']);
   const cacheOptions: CacheOptions = {
@@ -158,14 +172,25 @@ export async function enrichFromRegistry(
     targets,
     connection.concurrency ?? DEFAULT_REGISTRY_CONCURRENCY,
     async (pkg): Promise<RegistryResult> => {
-      const info = await getPackageInfo(
-        pkg.packageName,
-        registryUrl,
-        authToken,
-        cacheOptions,
-      );
-      if (!info || !info.time) {
-        skipped++;
+      let info: RegistryPackageInfo | null;
+      try {
+        info = await getPackageInfo(
+          pkg.packageName,
+          registryUrl,
+          authToken,
+          cacheOptions,
+        );
+      } catch {
+        failed.push(pkg.packageName);
+        return { pkg, found: false };
+      }
+      if (!info) {
+        notFound++;
+        return { pkg, found: false };
+      }
+      // Some registries omit `time`. Without it no release has an age.
+      if (!info.time) {
+        failed.push(pkg.packageName);
         return { pkg, found: false };
       }
 
@@ -207,5 +232,5 @@ export async function enrichFromRegistry(
     };
   }
 
-  return { enriched, skipped };
+  return { enriched, notFound, failed };
 }

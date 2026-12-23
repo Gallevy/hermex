@@ -97,7 +97,10 @@ async function callEnrich(
   config: LegacyConfig = BASE_CONFIG,
   connection: ReleaseAgeConnection = { cacheDisabled: false },
 ) {
-  const { enriched, skipped } = await enrichFromRegistry(packages, connection);
+  const { enriched, notFound, failed } = await enrichFromRegistry(
+    packages,
+    connection,
+  );
   const violations = evaluateOutdatedPackages(enriched, rulesFor(config));
 
   /** What the rule concludes about one package — the threshold- and
@@ -113,7 +116,8 @@ async function callEnrich(
 
   return {
     enriched,
-    skipped,
+    notFound,
+    failed,
     violations,
     assess,
     /** Shorthand for the single-package cases below. */
@@ -246,22 +250,42 @@ describe('enrichFromRegistry â€” skipped packages', () => {
     ).toBeDefined();
   });
 
-  it('increments skipped counter when registry returns null', async () => {
-    const pkg = createMockPackage('react', { version: '18.0.0' });
+  it('counts a package the registry does not have as not found, not as failed', async () => {
+    const pkg = createMockPackage('@acme/private', { version: '1.0.0' });
     mockFetch.mockResolvedValueOnce(null);
-    const { skipped } = await callEnrich([pkg], BASE_CONFIG);
-    expect(skipped).toBe(1);
+    const { notFound, failed } = await callEnrich([pkg], BASE_CONFIG);
+    expect(notFound).toBe(1);
+    expect(failed).toEqual([]);
   });
 
-  it('increments skipped counter when registry returns no time field', async () => {
+  it('names each package whose lookup failed and still enriches the rest (#129)', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('network error'));
+    mockFetch.mockResolvedValueOnce({
+      name: 'lodash',
+      time: { '1.0.0': daysAgo(10) },
+      versions: {},
+    });
+    const { notFound, failed, enriched } = await callEnrich(
+      [
+        createMockPackage('react', { version: '18.0.0' }),
+        createMockPackage('lodash', { version: '1.0.0' }),
+      ],
+      BASE_CONFIG,
+    );
+    expect(failed).toEqual(['react']);
+    expect(notFound).toBe(0);
+    expect(enriched[1].releases).toBeDefined();
+  });
+
+  it('counts a package whose document has no time field as failed', async () => {
     const pkg = createMockPackage('react', { version: '18.0.0' });
     mockFetch.mockResolvedValueOnce({
       name: 'react',
       time: null,
       versions: {},
     });
-    const { skipped } = await callEnrich([pkg], BASE_CONFIG);
-    expect(skipped).toBe(1);
+    const { failed } = await callEnrich([pkg], BASE_CONFIG);
+    expect(failed).toEqual(['react']);
   });
 });
 
@@ -405,9 +429,9 @@ describe('enrichFromRegistry â€” upgrade detection', () => {
 
   it('records neither deprecation nor releaseAge when the fetch itself fails', async () => {
     const pkg = createMockPackage('old-pkg', { version: '1.0.0' });
-    mockFetch.mockResolvedValueOnce(null);
-    const { enriched, skipped } = await callEnrich([pkg], BASE_CONFIG);
-    expect(skipped).toBe(1);
+    mockFetch.mockRejectedValueOnce(new Error('network error'));
+    const { enriched, failed } = await callEnrich([pkg], BASE_CONFIG);
+    expect(failed).toEqual(['old-pkg']);
     expect(enriched[0].deprecated).toBeUndefined();
     expect(enriched[0].releases).toBeUndefined();
   });
@@ -424,9 +448,9 @@ describe('enrichFromRegistry â€” batching', () => {
       time: { created: daysAgo(500), modified: daysAgo(1) },
       versions: {},
     });
-    const { enriched, skipped } = await callEnrich(packages, BASE_CONFIG);
+    const { enriched, failed } = await callEnrich(packages, BASE_CONFIG);
     expect(enriched).toHaveLength(2);
-    expect(skipped).toBe(0);
+    expect(failed).toEqual([]);
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 

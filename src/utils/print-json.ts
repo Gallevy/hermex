@@ -23,6 +23,9 @@ export function printJson(
     version: getVersion(),
     summary: {
       filesAnalyzed: aggregated.filesAnalyzed,
+      filesFailed: aggregated.coverage.filesFailed,
+      lockfileFailed: aggregated.coverage.lockfileFailed,
+      registryLookupsFailed: aggregated.coverage.registryLookupsFailed,
       totalImports: aggregated.totalImports,
       totalComponents: aggregated.totalComponents,
     },

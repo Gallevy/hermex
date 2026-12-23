@@ -103,12 +103,24 @@ function buildVerdictSection(
     return showVerdict ? `### ${severityIcon('success')} Compliant\n` : '';
   }
 
+  // Like the count, the reasons stay with `verdict: false`.
+  const reasons = compliance.unverified.map((reason) => `- ${reason}\n`);
+  const gaps = reasons.join('');
+
+  if (compliance.status === 'incomplete') {
+    return showVerdict
+      ? `### ${severityIcon('warn')} Could not verify\n\n${gaps}`
+      : gaps;
+  }
+
   const mandatoryCount = countMandatoryViolations(compliance);
   const count = `${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found\n`;
 
+  const body = gaps ? `${count}\n${gaps}` : count;
+
   return showVerdict
-    ? `### ${severityIcon('error')} Not compliant\n\n${count}`
-    : count;
+    ? `### ${severityIcon('error')} Not compliant\n\n${body}`
+    : body;
 }
 
 export const DEFAULT_SUMMARY_TITLE = 'Hermex Compliance Report';
@@ -116,7 +128,7 @@ export const DEFAULT_SUMMARY_TITLE = 'Hermex Compliance Report';
 export interface SummaryFileOptions {
   /** Heading text, or `false` to omit the heading (default: {@link DEFAULT_SUMMARY_TITLE}). */
   title?: string | false;
-  /** Whether to write the Compliant / Not compliant heading (default: `true`). */
+  /** Whether to write the verdict heading (default: `true`). */
   verdict?: boolean;
   rules?: ResolvedReleaseAgeRuleConfig[];
 }

@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import lockfile from '@yarnpkg/lockfile';
 import {
-  readAndParseLockfile,
   createResolutionAccumulator,
   type LockfileAdapter,
   type LockfileResolutionMap,
@@ -53,7 +52,7 @@ function collectRootRanges(
 
 export class YarnLockfileAdapter implements LockfileAdapter {
   name = 'yarn';
-  supportedVersions = ['v1', 'v2+'];
+  supportedVersions = ['v1'];
 
   detect(projectPath: string): string | null {
     const lockfilePath = path.join(projectPath, 'yarn.lock');
@@ -63,36 +62,29 @@ export class YarnLockfileAdapter implements LockfileAdapter {
   resolve(lockFilePath: string, projectPath: string): LockfileResolutionMap {
     const rootRanges = collectRootRanges(readPackageJson(projectPath));
 
-    return readAndParseLockfile(
-      lockFilePath,
-      (content) => {
-        const parsed = lockfile.parse(content);
+    const content = fs.readFileSync(lockFilePath, 'utf8');
+    const parsed = lockfile.parse(content);
 
-        if (parsed.type !== 'success') {
-          console.warn('Warning: Failed to parse yarn.lock');
-          return {};
-        }
+    if (parsed.type !== 'success') {
+      throw new Error(`parser reported "${parsed.type}"`);
+    }
 
-        const acc = createResolutionAccumulator();
+    const acc = createResolutionAccumulator();
 
-        // `@yarnpkg/lockfile`'s parse() has already decoded the lockfile —
-        // we only correlate its already-parsed keys against package.json
-        // ranges here, not re-implementing any lockfile parsing ourselves.
-        Object.entries(parsed.object).forEach(([key, value]: [string, any]) => {
-          if (!value.version) return;
-          const pkgName = extractPackageName(key);
-          acc.addVersion(pkgName, value.version);
+    // `@yarnpkg/lockfile`'s parse() has already decoded the lockfile —
+    // we only correlate its already-parsed keys against package.json
+    // ranges here, not re-implementing any lockfile parsing ourselves.
+    Object.entries(parsed.object).forEach(([key, value]: [string, any]) => {
+      if (!value.version) return;
+      const pkgName = extractPackageName(key);
+      acc.addVersion(pkgName, value.version);
 
-          const range = rootRanges[pkgName];
-          if (range && key === `${pkgName}@${range}`) {
-            acc.setRoot(pkgName, value.version);
-          }
-        });
+      const range = rootRanges[pkgName];
+      if (range && key === `${pkgName}@${range}`) {
+        acc.setRoot(pkgName, value.version);
+      }
+    });
 
-        return acc.build();
-      },
-      {},
-      'yarn.lock',
-    );
+    return acc.build();
   }
 }

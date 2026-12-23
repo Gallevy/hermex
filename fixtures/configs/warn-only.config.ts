@@ -3,6 +3,8 @@ import base from '../hermex.config.ts';
 
 export default {
   ...base,
+  // The file in broken/ doesn't parse, which alone would exit 2 (#129).
+  excludes: [...base.excludes, 'broken/**'],
   rules: {
     'no-files': [
       {

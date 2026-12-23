@@ -16,6 +16,7 @@ import {
   createMockReleases,
   createOverdueReleases,
   createMockNoOutdatedPackagesViolation,
+  FULL_COVERAGE,
 } from '../helpers/mock-reports';
 
 /**
@@ -47,6 +48,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    coverage: FULL_COVERAGE,
     ...overrides,
   };
 }
