@@ -115,7 +115,6 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
-    reports: [],
     ...overrides,
   };
 }
