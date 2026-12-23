@@ -726,10 +726,9 @@ describe('describeUpgradeTarget', () => {
     );
   });
 
-  // With no in-window candidate the breached tier's own newest release is
-  // still the right thing to name — picking between the two is
-  // `assessPackage`'s job, so this just renders whichever it chose (#26).
-  it('names the breached tier newest when no in-window candidate exists (#26)', () => {
+  // Choosing the target is `assessPackage`'s job; this renders whichever it
+  // chose, also one past its window (#26, #228).
+  it('names a target past its window when no in-window candidate exists (#26)', () => {
     const assessment = assess(
       createMockReleases({
         resolved: [
@@ -740,7 +739,6 @@ describe('describeUpgradeTarget', () => {
         ],
       }),
     )!;
-    expect(assessment.targetClearsBreach).toBe(false);
     expect(describeUpgradeTarget(assessment)).toBe(
       '18.0.0 (major, 340 days overdue)',
     );
@@ -751,10 +749,9 @@ describe('describeUpgradeTarget', () => {
   });
 });
 
-// `resolveCompliantTarget` is gone: choosing between the in-window release
-// and the breached tier's newest happens once, inside `assessPackage`, and
-// is asserted there (`targetClearsBreach` in
-// tests/rules/no-outdated-packages.test.ts). The display no longer makes
+// `resolveCompliantTarget` is gone: choosing the target happens once,
+// inside `assessPackage`, and is asserted in
+// tests/rules/no-outdated-packages.test.ts. The display no longer makes
 // that choice, so it no longer needs a helper for it (#189).
 
 describe('describeAdvisoryBreaches (#57)', () => {

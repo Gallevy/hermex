@@ -142,10 +142,9 @@ describe('assessPackage — target', () => {
     expect(assessment.targetClearsBreach).toBe(true);
   });
 
-  // No fallback to latest dressed up as a recommendation: when nothing
-  // clears the breach, the target is simply the breached tier's newest and
-  // `targetClearsBreach` says so (#26).
-  it('falls back to the breached tier newest, flagged as not clearing', () => {
+  // Being on the newest release is always compliant (#26), so a release past
+  // its own window is still a target that clears the breach (#228).
+  it('recommends a release past its window when it is the only way to comply', () => {
     const releases = createMockReleases({
       resolved: [
         createMockCopy('1.0.0', [
@@ -159,7 +158,41 @@ describe('assessPackage — target', () => {
       version: '2.5.0',
       semverBump: 'major',
     });
-    expect(assessment.targetClearsBreach).toBe(false);
+    expect(assessment.targetClearsBreach).toBe(true);
+  });
+
+  // The overdue minor would leave 2.0.0 overdue, so installing it would
+  // still fail the next run.
+  it('skips an overdue tier whose newest release would not clear the breach (#228)', () => {
+    const releases = createMockReleases({
+      resolved: [
+        createMockCopy('1.0.0', [
+          createMockRelease('1.5.0', 200, 'minor'),
+          createMockRelease('2.0.0', 90, 'major'),
+        ]),
+      ],
+    });
+    const assessment = assessPackage(releases, ROOT);
+    expect(assessment.target).toMatchObject({
+      version: '2.0.0',
+      semverBump: 'major',
+    });
+  });
+
+  it('never recommends a tier whose threshold is off (#228)', () => {
+    const releases = createMockReleases({
+      resolved: [
+        createMockCopy('1.0.0', [
+          createMockRelease('2.0.0', 300, 'major'),
+          createMockRelease('1.5.0', 200, 'minor'),
+        ]),
+      ],
+    });
+    const assessment = assessPackage(releases, {
+      thresholds: { ...THRESHOLDS, major: false },
+      scope: 'root',
+    });
+    expect(assessment.target).toMatchObject({ version: '1.5.0' });
   });
 
   // The compliant target may live in a tier that never breached at all.
@@ -218,8 +251,8 @@ describe('assessPackage — target', () => {
     expect(assessment.targetClearsBreach).toBe(true);
   });
 
-  // Every in-window candidate fails the re-check: fall back as before.
-  it('falls back when no in-window target would clear the breach (#198)', () => {
+  // 2.4.0 is in its window, but installing it leaves 3.0.0 overdue.
+  it('goes past the window when no in-window target would clear the breach (#228)', () => {
     const releases = createMockReleases({
       resolved: [
         createMockCopy('1.0.0', [
@@ -230,8 +263,8 @@ describe('assessPackage — target', () => {
       ],
     });
     const assessment = assessPackage(releases, ROOT);
-    expect(assessment.target).toMatchObject({ version: '2.4.0' });
-    expect(assessment.targetClearsBreach).toBe(false);
+    expect(assessment.target).toMatchObject({ version: '3.0.0' });
+    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   describe("target: 'latest-patch' (#198)", () => {
@@ -294,21 +327,23 @@ describe('assessPackage — target', () => {
       expect(assessment.targetClearsBreach).toBe(true);
     });
 
-    it('keeps the fallback unchanged when nothing clears the breach', () => {
+    it('applies to a target past its window too (#228)', () => {
       const releases = createMockReleases({
         resolved: [
           createMockCopy('1.0.0', [
-            createMockRelease('2.0.0', 400, 'major'),
-            createMockRelease('2.5.0', 100, 'major'),
+            createMockRelease('1.5.0', 200, 'minor'),
+            createMockRelease('2.0.0', 90, 'major'),
+            createMockRelease('2.0.3', 80, 'major'),
           ]),
         ],
       });
-      const assessment = assessPackage(releases, {
-        ...ROOT,
-        target: 'latest-patch',
+      const policy = { thresholds, scope: 'root' as const };
+      expect(assessPackage(releases, policy).target).toMatchObject({
+        version: '2.0.0',
       });
-      expect(assessment.target).toMatchObject({ version: '2.5.0' });
-      expect(assessment.targetClearsBreach).toBe(false);
+      expect(
+        assessPackage(releases, { ...policy, target: 'latest-patch' }).target,
+      ).toMatchObject({ version: '2.0.3' });
     });
   });
 
@@ -423,8 +458,8 @@ describe('evaluateOutdatedPackages', () => {
 
   // The JSON no longer lists every release (#216), so the violation carries
   // the recommendation a reader acts on.
-  it('carries the upgrade target and whether it clears the breach', () => {
-    const cleared = createMockPackage('acme', {
+  it('carries an upgrade target that clears the breach, inside its window or past it', () => {
+    const inside = createMockPackage('acme', {
       version: '1.0.0',
       releases: createMockReleases({
         resolved: [
@@ -435,16 +470,22 @@ describe('evaluateOutdatedPackages', () => {
         ],
       }),
     });
-    const [clearing] = evaluateOutdatedPackages([cleared], [rule('error')]);
-    expect(clearing).toMatchObject({
+    const [insideViolation] = evaluateOutdatedPackages(
+      [inside],
+      [rule('error')],
+    );
+    expect(insideViolation).toMatchObject({
       target: { version: '1.2.0', semverBump: 'minor', releasedDaysAgo: 10 },
       targetClearsBreach: true,
     });
 
-    const [stuck] = evaluateOutdatedPackages([overdue()], [rule('error')]);
-    expect(stuck).toMatchObject({
+    const [pastViolation] = evaluateOutdatedPackages(
+      [overdue()],
+      [rule('error')],
+    );
+    expect(pastViolation).toMatchObject({
       target: { version: '2.0.0', semverBump: 'major', releasedDaysAgo: 100 },
-      targetClearsBreach: false,
+      targetClearsBreach: true,
     });
   });
 

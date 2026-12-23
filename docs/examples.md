@@ -681,7 +681,8 @@ rules: {
 ### Choosing the target: `oldest` or `latest-patch`
 
 By default the Minimum target is the **oldest** release that clears the breach — the most battle-tested
-version that passes the policy, and the smallest move. Within a single `major.minor` line, though, the
+version that passes the policy, and the smallest move. A release still inside its threshold window is
+preferred; when none of those clears the breach, an older one that does is named instead. Within a single `major.minor` line, though, the
 later patches are only bug fixes on top of it, so some teams would rather be pointed at the newest one.
 Set `target: 'latest-patch'` on an entry to keep the same conservative line but name its newest patch:
 
@@ -835,7 +836,7 @@ Every resolved copy is listed, root and nested alike, flagged but unranked. **Th
 }
 ```
 
-`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy, and `targetClearsBreach` says whether adopting it makes the package compliant (it is `false` when no release inside its window would, and `target` is then the breached tier's newest).
+`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy, and `targetClearsBreach` is always `true` on a violation: adopting `target` makes the package compliant.
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 
