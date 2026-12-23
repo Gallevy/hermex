@@ -17,7 +17,6 @@ function facts(overrides: Partial<AnalysisFacts> = {}): AnalysisFacts {
     packageInventory: [],
     packageDistribution: [],
     versusResults: [],
-    reports: [],
     ...overrides,
   };
 }

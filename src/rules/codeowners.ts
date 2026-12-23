@@ -119,12 +119,6 @@ export function findOwningEntry(
   return null;
 }
 
-/** Last matching entry wins; owned iff that entry has >= 1 owner. */
-export function fileIsOwned(file: string, entries: CodeownersEntry[]): boolean {
-  const entry = findOwningEntry(file, entries);
-  return entry !== null && entry.owners.length > 0;
-}
-
 export function evaluateCodeowners(
   repoPath: string,
   rulesConfig: ResolvedRulesConfig,

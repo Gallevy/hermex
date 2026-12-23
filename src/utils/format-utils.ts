@@ -8,15 +8,6 @@ export function formatCount(num: number): string {
 }
 
 /**
- * Format duration in seconds to a readable string
- * @param seconds - Duration in seconds
- * @returns Formatted string (e.g., 10.21s, 1.57s, 0.12s)
- */
-export function formatDuration(seconds: number): string {
-  return `${seconds.toFixed(2)}s`;
-}
-
-/**
  * Format how far a tier is past its age threshold.
  * @returns Formatted string (e.g., "40 days overdue", "1 day overdue")
  */

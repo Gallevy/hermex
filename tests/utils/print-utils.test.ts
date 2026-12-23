@@ -30,7 +30,7 @@ import { printDetails } from '../../src/utils/print-details';
 import { printVersus } from '../../src/utils/print-versus';
 import {
   printRules,
-  describeViolation,
+  buildRuleRows,
   formatRuleType,
 } from '../../src/utils/print-rules';
 import { printErrors } from '../../src/utils/print-errors';
@@ -125,7 +125,6 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
-    reports: [],
     ...overrides,
   };
 }
@@ -1562,7 +1561,10 @@ describe('printRules', () => {
   });
 });
 
-describe('describeViolation', () => {
+describe('buildRuleRows', () => {
+  const describeOne = (violation: RuleViolation) =>
+    buildRuleRows([violation])[0].description;
+
   it('falls back to a generic "not present" description for an unrecognized violation type', () => {
     // Defensive fallback for a violation type outside the known union —
     // e.g. a newer config schema evaluated against an older build.
@@ -1571,7 +1573,7 @@ describe('describeViolation', () => {
       severity: 'error',
       patterns: ['whatever'],
     } as unknown as RuleViolation;
-    expect(describeViolation(violation)).toBe('whatever not present');
+    expect(describeOne(violation)).toBe('whatever not present');
   });
 
   describe('plugin violations', () => {
@@ -1585,11 +1587,11 @@ describe('describeViolation', () => {
     } as const;
 
     it('renders the message alone when there is no location or files', () => {
-      expect(describeViolation({ ...base })).toBe('debugger statement');
+      expect(describeOne({ ...base })).toBe('debugger statement');
     });
 
     it('appends file:line when a location is given', () => {
-      const out = describeViolation({
+      const out = describeOne({
         ...base,
         location: { file: 'src/a.tsx', line: 12 },
       });
@@ -1597,7 +1599,7 @@ describe('describeViolation', () => {
     });
 
     it('omits the line when the location has none', () => {
-      const out = describeViolation({
+      const out = describeOne({
         ...base,
         location: { file: 'src/a.tsx' },
       });
@@ -1605,7 +1607,7 @@ describe('describeViolation', () => {
     });
 
     it('falls back to the file list when there is no location', () => {
-      const out = describeViolation({
+      const out = describeOne({
         ...base,
         files: ['src/a.tsx', 'src/b.tsx'],
       });

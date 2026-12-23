@@ -13,11 +13,7 @@ import {
   readAndParseLockfile,
   compareVersions,
 } from '../../src/lock-parser/lock-file-adapter';
-import {
-  findAndParseLockfile,
-  getPackageVersion,
-  getPackageVersions,
-} from '../../src/lock-parser';
+import { findAndParseLockfile } from '../../src/lock-parser';
 
 // @yarnpkg/lockfile is a CJS bundle that sets `__esModule: true` and exports a
 // `default` that is NOT the module namespace (it's the Lockfile class). In
@@ -549,25 +545,6 @@ describe('findAndParseLockfile', () => {
     expect(() =>
       findAndParseLockfile(join(FIXTURES, 'does-not-exist')),
     ).toThrow('No supported lockfile found');
-  });
-});
-
-describe('getPackageVersion / getPackageVersions', () => {
-  it('getPackageVersion returns the resolved version for a known package', () => {
-    expect(getPackageVersion(FIXTURES, 'chalk')).toBe('5.3.0');
-  });
-
-  it('getPackageVersion returns null for an unknown package', () => {
-    expect(getPackageVersion(FIXTURES, 'does-not-exist-pkg')).toBeNull();
-  });
-
-  it('getPackageVersions returns only the entries that resolved, skipping unknown names', () => {
-    const versions = getPackageVersions(FIXTURES, [
-      'chalk',
-      'vitest',
-      'does-not-exist-pkg',
-    ]);
-    expect(versions).toEqual({ chalk: '5.3.0', vitest: '1.6.0' });
   });
 });
 
