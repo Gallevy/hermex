@@ -402,6 +402,7 @@ describe('YarnLockfileAdapter', () => {
     const parseSpy = vi.spyOn(lockfileLib, 'parse').mockReturnValue({
       type: 'success',
       object: {
+        // @ts-expect-error -- the missing version is what this test covers
         'no-version-pkg@^1.0.0': { resolved: 'https://example.com/x.tgz' },
         'chalk@^5.0.0': { version: '5.3.0' },
       },

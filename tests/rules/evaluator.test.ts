@@ -298,9 +298,11 @@ describe('evaluatePackageFieldRules', () => {
       ],
     });
     expect(result).toHaveLength(1);
-    expect(result[0].ruleId).toBe('require-package-fields');
-    expect(result[0].fieldPath).toBe('packageManager');
-    expect(result[0].actualValue).toBe('pnpm@10.12.0');
+    expect(result[0]).toMatchObject({
+      ruleId: 'require-package-fields',
+      fieldPath: 'packageManager',
+      actualValue: 'pnpm@10.12.0',
+    });
   });
 
   it('violation with fieldPath when a forbidden field is present', () => {
@@ -309,8 +311,10 @@ describe('evaluatePackageFieldRules', () => {
       'no-package-fields': [{ severity: 'error', patterns: ['jest'] }],
     });
     expect(result).toHaveLength(1);
-    expect(result[0].ruleId).toBe('no-package-fields');
-    expect(result[0].fieldPath).toBe('jest');
+    expect(result[0]).toMatchObject({
+      ruleId: 'no-package-fields',
+      fieldPath: 'jest',
+    });
   });
 
   it('no violation when a forbidden field is absent', () => {
@@ -420,9 +424,11 @@ describe('evaluateEngineVersion', () => {
       'require-engine-version': [{ severity: 'error', range: '>=24.0.0' }],
     });
     expect(result).toHaveLength(1);
-    expect(result[0].ruleId).toBe('require-engine-version');
-    expect(result[0].installedRange).toBe('>=18.0.0');
-    expect(result[0].requiredRange).toBe('>=24.0.0');
+    expect(result[0]).toMatchObject({
+      ruleId: 'require-engine-version',
+      installedRange: '>=18.0.0',
+      requiredRange: '>=24.0.0',
+    });
   });
 
   it('returns nothing when no require-engine-version rule is configured', () => {
@@ -453,8 +459,8 @@ describe('evaluateEngineVersion', () => {
         'require-engine-version': [{ severity: 'error', range: '>=18.0.0' }],
       });
       expect(result).toHaveLength(1);
-      expect(result[0].installedRange).toBeUndefined();
-      expect(result[0].requiredRange).toBe('>=18.0.0');
+      expect(result[0]).not.toHaveProperty('installedRange');
+      expect(result[0]).toMatchObject({ requiredRange: '>=18.0.0' });
       expect(result[0].message).toBe(
         'engines.node not specified in package.json',
       );
