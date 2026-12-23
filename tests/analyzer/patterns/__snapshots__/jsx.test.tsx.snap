@@ -152,6 +152,7 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 8,
           "line": 664,
           "props": [],
           "propsAnalysis": {
@@ -165,6 +166,7 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
         {
           "component": "Input",
           "context": "jsx",
+          "count": 4,
           "line": 1003,
           "props": [
             "placeholder",
@@ -189,6 +191,7 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
         {
           "component": "Card",
           "context": "jsx",
+          "count": 2,
           "line": 1320,
           "props": [
             "title",
@@ -221,6 +224,7 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
         {
           "component": "Typography",
           "context": "jsx",
+          "count": 2,
           "line": 1375,
           "props": [],
           "propsAnalysis": {

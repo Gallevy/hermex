@@ -1,6 +1,6 @@
 import type { ParserState, VisitorContext } from '../types';
 import { analyzeImportDeclaration } from '../patterns/imports';
-import { analyzeJSXElement, analyzeJSXOpeningElement } from '../patterns/jsx';
+import { analyzeJSXElement } from '../patterns/jsx';
 import { analyzeVariableDeclaration } from '../patterns/variables';
 import { analyzeConditionalExpression } from '../patterns/conditionals';
 import {
@@ -80,7 +80,7 @@ export function visitNode(
       break;
 
     case 'JSXOpeningElement':
-      analyzeJSXOpeningElement(node, state, context.parent);
+      // Analyzed with its JSXElement above, so a render counts once.
       visitChildren(node, state, { ...context, parent: node });
       break;
 

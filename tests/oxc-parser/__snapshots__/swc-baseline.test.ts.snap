@@ -110,6 +110,7 @@ exports[`swc baseline — file extensions > JSX in file.cjs parses 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -186,6 +187,7 @@ exports[`swc baseline — file extensions > JSX in file.js parses 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -262,6 +264,7 @@ exports[`swc baseline — file extensions > JSX in file.jsx parses 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -338,6 +341,7 @@ exports[`swc baseline — file extensions > JSX in file.mjs parses 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -414,6 +418,7 @@ exports[`swc baseline — file extensions > JSX in file.tsx parses 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -535,6 +540,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/01-plain.tsx matche
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 89,
           "props": [],
           "propsAnalysis": {
@@ -612,6 +618,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/02-alias.tsx matche
         {
           "component": "PulseCard",
           "context": "jsx",
+          "count": 1,
           "line": 102,
           "props": [],
           "propsAnalysis": {
@@ -689,6 +696,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/03-alias-again.tsx 
         {
           "component": "UiCard",
           "context": "jsx",
+          "count": 1,
           "line": 99,
           "props": [],
           "propsAnalysis": {
@@ -759,6 +767,7 @@ exports[`swc baseline — fixture corpus > fixtures/aliasing/04-plain-again.tsx 
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 89,
           "props": [],
           "propsAnalysis": {
@@ -1446,6 +1455,7 @@ exports[`swc baseline — fixture corpus > fixtures/declarations/consumer.tsx ma
         {
           "component": "Doc",
           "context": "jsx",
+          "count": 1,
           "line": 61,
           "props": [],
           "propsAnalysis": {
@@ -1666,6 +1676,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx
         {
           "component": "Button",
           "context": "jsx",
+          "count": 8,
           "line": 664,
           "props": [],
           "propsAnalysis": {
@@ -1679,6 +1690,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx
         {
           "component": "Input",
           "context": "jsx",
+          "count": 4,
           "line": 1003,
           "props": [
             "placeholder",
@@ -1703,6 +1715,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx
         {
           "component": "Card",
           "context": "jsx",
+          "count": 2,
           "line": 1320,
           "props": [
             "title",
@@ -1735,6 +1748,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/01-direct-usage.tsx
         {
           "component": "Typography",
           "context": "jsx",
+          "count": 2,
           "line": 1375,
           "props": [],
           "propsAnalysis": {
@@ -1906,6 +1920,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/02-variable-assignm
         {
           "component": "PrimaryButton",
           "context": "jsx",
+          "count": 1,
           "line": 1537,
           "props": [
             "variant",
@@ -1930,6 +1945,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/02-variable-assignm
         {
           "component": "UserInput",
           "context": "jsx",
+          "count": 1,
           "line": 1609,
           "props": [
             "placeholder",
@@ -1954,6 +1970,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/02-variable-assignm
         {
           "component": "InfoCard",
           "context": "jsx",
+          "count": 1,
           "line": 1660,
           "props": [
             "title",
@@ -2132,6 +2149,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/03-object-mapping.t
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 6201,
           "props": [
             "variant",
@@ -2156,6 +2174,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/03-object-mapping.t
         {
           "component": "Input",
           "context": "jsx",
+          "count": 1,
           "line": 6307,
           "props": [
             "placeholder",
@@ -2180,6 +2199,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/03-object-mapping.t
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 6402,
           "props": [
             "title",
@@ -2471,6 +2491,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx
         {
           "component": "Button",
           "context": "jsx",
+          "count": 5,
           "line": 2458,
           "props": [
             "onClick",
@@ -2495,6 +2516,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx
         {
           "component": "Suspense",
           "context": "jsx",
+          "count": 8,
           "line": 2613,
           "props": [
             "fallback",
@@ -2519,6 +2541,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/04-lazy-loading.tsx
         {
           "component": "Typography",
           "context": "jsx",
+          "count": 8,
           "line": 2633,
           "props": [],
           "propsAnalysis": {
@@ -2729,6 +2752,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Foundation.Button",
           "context": "jsx",
+          "count": 3,
           "line": 818,
           "props": [
             "variant",
@@ -2753,6 +2777,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Foundation.Input",
           "context": "jsx",
+          "count": 2,
           "line": 921,
           "props": [
             "placeholder",
@@ -2777,6 +2802,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Foundation.Card",
           "context": "jsx",
+          "count": 2,
           "line": 981,
           "props": [
             "title",
@@ -2801,6 +2827,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Foundation.Typography",
           "context": "jsx",
+          "count": 2,
           "line": 1032,
           "props": [],
           "propsAnalysis": {
@@ -2814,6 +2841,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 1546,
           "props": [
             "title",
@@ -2838,6 +2866,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "Typography",
           "context": "jsx",
+          "count": 1,
           "line": 1589,
           "props": [],
           "propsAnalysis": {
@@ -2851,6 +2880,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/05-namespace-import
         {
           "component": "FoundationComponents.Button",
           "context": "jsx",
+          "count": 1,
           "line": 1796,
           "props": [
             "variant",
@@ -3270,6 +3300,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Button",
           "context": "jsx",
+          "count": 12,
           "line": 1105,
           "props": [],
           "propsAnalysis": {
@@ -3283,6 +3314,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Input",
           "context": "jsx",
+          "count": 4,
           "line": 1261,
           "props": [
             "placeholder",
@@ -3307,6 +3339,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Card",
           "context": "jsx",
+          "count": 4,
           "line": 1396,
           "props": [
             "title",
@@ -3331,6 +3364,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Text",
           "context": "jsx",
+          "count": 4,
           "line": 1432,
           "props": [],
           "propsAnalysis": {
@@ -3344,6 +3378,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "UIIcon",
           "context": "jsx",
+          "count": 1,
           "line": 1625,
           "props": [
             "name",
@@ -3376,6 +3411,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "SaveButton",
           "context": "jsx",
+          "count": 1,
           "line": 2032,
           "props": [
             "onClick",
@@ -3400,6 +3436,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "UserCard",
           "context": "jsx",
+          "count": 1,
           "line": 2131,
           "props": [
             "title",
@@ -3424,6 +3461,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Foundation.Button",
           "context": "jsx",
+          "count": 1,
           "line": 2598,
           "props": [
             "variant",
@@ -3448,6 +3486,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Foundation.Card",
           "context": "jsx",
+          "count": 1,
           "line": 2697,
           "props": [
             "title",
@@ -3472,6 +3511,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Foundation.Typography",
           "context": "jsx",
+          "count": 1,
           "line": 2746,
           "props": [],
           "propsAnalysis": {
@@ -3485,6 +3525,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Foundation.Input",
           "context": "jsx",
+          "count": 1,
           "line": 2903,
           "props": [
             "placeholder",
@@ -3509,6 +3550,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/06-common-patterns.
         {
           "component": "Suspense",
           "context": "jsx",
+          "count": 1,
           "line": 5839,
           "props": [
             "fallback",
@@ -4092,6 +4134,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Button",
           "context": "jsx",
+          "count": 9,
           "line": 792,
           "props": [],
           "propsAnalysis": {
@@ -4105,6 +4148,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Input",
           "context": "jsx",
+          "count": 6,
           "line": 1033,
           "props": [
             "placeholder",
@@ -4129,6 +4173,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Card",
           "context": "jsx",
+          "count": 3,
           "line": 1113,
           "props": [
             "title",
@@ -4161,6 +4206,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Typography",
           "context": "jsx",
+          "count": 1,
           "line": 1163,
           "props": [],
           "propsAnalysis": {
@@ -4174,6 +4220,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "MyButton",
           "context": "jsx",
+          "count": 1,
           "line": 2006,
           "props": [],
           "propsAnalysis": {
@@ -4187,6 +4234,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "MyInput",
           "context": "jsx",
+          "count": 1,
           "line": 2049,
           "props": [
             "placeholder",
@@ -4211,6 +4259,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Suspense",
           "context": "jsx",
+          "count": 1,
           "line": 4441,
           "props": [
             "fallback",
@@ -4235,6 +4284,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Modal",
           "context": "jsx",
+          "count": 1,
           "line": 9198,
           "props": [],
           "propsAnalysis": {
@@ -4248,6 +4298,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Foundation.Button",
           "context": "jsx",
+          "count": 1,
           "line": 10346,
           "props": [],
           "propsAnalysis": {
@@ -4261,6 +4312,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Foundation.Input",
           "context": "jsx",
+          "count": 1,
           "line": 10408,
           "props": [
             "placeholder",
@@ -4285,6 +4337,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "Foundation.Card",
           "context": "jsx",
+          "count": 1,
           "line": 10465,
           "props": [
             "title",
@@ -4309,6 +4362,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "AliasedButton",
           "context": "jsx",
+          "count": 1,
           "line": 10791,
           "props": [],
           "propsAnalysis": {
@@ -4322,6 +4376,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/07-comprehensive-us
         {
           "component": "AliasedInput",
           "context": "jsx",
+          "count": 1,
           "line": 10843,
           "props": [
             "placeholder",
@@ -4733,6 +4788,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseChild",
           "context": "jsx",
+          "count": 1,
           "line": 1431,
           "props": [],
           "propsAnalysis": {
@@ -4746,6 +4802,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseCond",
           "context": "jsx",
+          "count": 1,
           "line": 1543,
           "props": [],
           "propsAnalysis": {
@@ -4759,6 +4816,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseMap",
           "context": "jsx",
+          "count": 1,
           "line": 1657,
           "props": [
             "key",
@@ -4783,6 +4841,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseVar",
           "context": "jsx",
+          "count": 1,
           "line": 1781,
           "props": [],
           "propsAnalysis": {
@@ -4796,6 +4855,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseReturn",
           "context": "jsx",
+          "count": 1,
           "line": 1924,
           "props": [],
           "propsAnalysis": {
@@ -4809,6 +4869,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "Child",
           "context": "jsx",
+          "count": 5,
           "line": 2026,
           "props": [
             "subtitle",
@@ -4833,6 +4894,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseAttr",
           "context": "jsx",
+          "count": 1,
           "line": 2043,
           "props": [],
           "propsAnalysis": {
@@ -4846,6 +4908,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseAttrSelfClosing",
           "context": "jsx",
+          "count": 1,
           "line": 2163,
           "props": [],
           "propsAnalysis": {
@@ -4859,6 +4922,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseAttrCond",
           "context": "jsx",
+          "count": 1,
           "line": 2291,
           "props": [],
           "propsAnalysis": {
@@ -4872,6 +4936,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseAttrHost",
           "context": "jsx",
+          "count": 1,
           "line": 2404,
           "props": [],
           "propsAnalysis": {
@@ -4885,6 +4950,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseAttrFragment",
           "context": "jsx",
+          "count": 1,
           "line": 2561,
           "props": [],
           "propsAnalysis": {
@@ -4898,6 +4964,7 @@ exports[`swc baseline — fixture corpus > fixtures/patterns/09-jsx-in-attribute
         {
           "component": "CaseBoth",
           "context": "jsx",
+          "count": 2,
           "line": 2736,
           "props": [],
           "propsAnalysis": {
@@ -5132,6 +5199,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/all-rule-types/src/orp
         {
           "component": "Fragment",
           "context": "jsx",
+          "count": 1,
           "line": 80,
           "props": [],
           "propsAnalysis": {
@@ -5384,6 +5452,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 537,
           "props": [],
           "propsAnalysis": {
@@ -5397,6 +5466,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "LegacyBanner",
           "context": "jsx",
+          "count": 1,
           "line": 550,
           "props": [],
           "propsAnalysis": {
@@ -5410,6 +5480,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-npm/src/usage
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 573,
           "props": [
             "onClick",
@@ -5538,6 +5609,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 537,
           "props": [],
           "propsAnalysis": {
@@ -5551,6 +5623,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "LegacyBanner",
           "context": "jsx",
+          "count": 1,
           "line": 550,
           "props": [],
           "propsAnalysis": {
@@ -5564,6 +5637,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm/src/usag
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 573,
           "props": [
             "onClick",
@@ -5692,6 +5766,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 537,
           "props": [],
           "propsAnalysis": {
@@ -5705,6 +5780,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "LegacyBanner",
           "context": "jsx",
+          "count": 1,
           "line": 550,
           "props": [],
           "propsAnalysis": {
@@ -5718,6 +5794,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-pnpm-boot/src
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 573,
           "props": [
             "onClick",
@@ -5846,6 +5923,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 537,
           "props": [],
           "propsAnalysis": {
@@ -5859,6 +5937,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "LegacyBanner",
           "context": "jsx",
+          "count": 1,
           "line": 550,
           "props": [],
           "propsAnalysis": {
@@ -5872,6 +5951,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/lockfile-yarn/src/usag
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 573,
           "props": [
             "onClick",
@@ -6155,6 +6235,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 222,
           "props": [
             "theme",
@@ -6268,6 +6349,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
         {
           "component": "Panel",
           "context": "jsx",
+          "count": 1,
           "line": 134,
           "props": [],
           "propsAnalysis": {
@@ -6281,6 +6363,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 148,
           "props": [],
           "propsAnalysis": {
@@ -6294,6 +6377,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/lega
         {
           "component": "GearIcon",
           "context": "jsx",
+          "count": 1,
           "line": 165,
           "props": [],
           "propsAnalysis": {
@@ -6380,6 +6464,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 85,
           "props": [],
           "propsAnalysis": {
@@ -6393,6 +6478,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 98,
           "props": [],
           "propsAnalysis": {
@@ -6463,6 +6549,7 @@ exports[`swc baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-
         {
           "component": "Panel",
           "context": "jsx",
+          "count": 1,
           "line": 76,
           "props": [],
           "propsAnalysis": {
@@ -6533,6 +6620,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/01-collision-classic-
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 362,
           "props": [],
           "propsAnalysis": {
@@ -6603,6 +6691,7 @@ exports[`swc baseline — fixture corpus > fixtures/versus/02-collision-pulse-bu
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 201,
           "props": [],
           "propsAnalysis": {
@@ -6874,6 +6963,7 @@ exports[`swc baseline — non-ASCII positions > accented identifier 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 88,
           "props": [],
           "propsAnalysis": {
@@ -6950,6 +7040,7 @@ exports[`swc baseline — non-ASCII positions > em-dash in a comment 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 84,
           "props": [],
           "propsAnalysis": {
@@ -7026,6 +7117,7 @@ exports[`swc baseline — non-ASCII positions > emoji (surrogate pair) in a stri
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 88,
           "props": [],
           "propsAnalysis": {
@@ -7122,6 +7214,7 @@ exports[`swc baseline — non-ASCII positions > mixed widths before every patter
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 170,
           "props": [
             "variant",
@@ -7224,6 +7317,7 @@ exports[`swc baseline — non-ASCII positions > two-byte character 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 87,
           "props": [],
           "propsAnalysis": {
@@ -7608,6 +7702,7 @@ exports[`swc baseline — per-analyzer snippets > aliased import 1`] = `
         {
           "component": "Btn",
           "context": "jsx",
+          "count": 1,
           "line": 73,
           "props": [],
           "propsAnalysis": {
@@ -8114,6 +8209,7 @@ exports[`swc baseline — per-analyzer snippets > class constructor body 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 84,
           "props": [
             "variant",
@@ -8312,6 +8408,7 @@ exports[`swc baseline — per-analyzer snippets > class property arrow 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 73,
           "props": [
             "variant",
@@ -8550,6 +8647,7 @@ exports[`swc baseline — per-analyzer snippets > conditional jsx branches 1`] =
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 79,
           "props": [],
           "propsAnalysis": {
@@ -9024,6 +9122,7 @@ exports[`swc baseline — per-analyzer snippets > jsx array prop 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "items",
@@ -9120,6 +9219,7 @@ exports[`swc baseline — per-analyzer snippets > jsx call prop 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "value",
@@ -9207,6 +9307,7 @@ exports[`swc baseline — per-analyzer snippets > jsx children and text 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [],
           "propsAnalysis": {
@@ -9292,6 +9393,7 @@ exports[`swc baseline — per-analyzer snippets > jsx conditional prop 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "x",
@@ -9379,6 +9481,7 @@ exports[`swc baseline — per-analyzer snippets > jsx empty expression container
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [],
           "propsAnalysis": {
@@ -9464,6 +9567,7 @@ exports[`swc baseline — per-analyzer snippets > jsx event handler prop 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "onClick",
@@ -9621,6 +9725,7 @@ exports[`swc baseline — per-analyzer snippets > jsx in a fragment inside an at
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "subtitle",
@@ -9645,6 +9750,7 @@ exports[`swc baseline — per-analyzer snippets > jsx in a fragment inside an at
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 90,
           "props": [],
           "propsAnalysis": {
@@ -9834,6 +9940,7 @@ exports[`swc baseline — per-analyzer snippets > jsx nested in an attribute (#6
         {
           "component": "Card",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "subtitle",
@@ -9858,6 +9965,7 @@ exports[`swc baseline — per-analyzer snippets > jsx nested in an attribute (#6
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 88,
           "props": [],
           "propsAnalysis": {
@@ -9964,6 +10072,7 @@ exports[`swc baseline — per-analyzer snippets > jsx numeric/boolean/identifier
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "n",
@@ -10084,6 +10193,7 @@ exports[`swc baseline — per-analyzer snippets > jsx object prop 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "config",
@@ -10187,6 +10297,7 @@ exports[`swc baseline — per-analyzer snippets > jsx props by name 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "variant",
@@ -10291,6 +10402,7 @@ exports[`swc baseline — per-analyzer snippets > jsx spread props 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [
             "...",
@@ -10415,6 +10527,7 @@ exports[`swc baseline — per-analyzer snippets > named imports 1`] = `
         {
           "component": "Button",
           "context": "jsx",
+          "count": 1,
           "line": 72,
           "props": [],
           "propsAnalysis": {
@@ -10526,6 +10639,7 @@ exports[`swc baseline — per-analyzer snippets > namespace import 1`] = `
         {
           "component": "UI.Button",
           "context": "jsx",
+          "count": 1,
           "line": 63,
           "props": [],
           "propsAnalysis": {

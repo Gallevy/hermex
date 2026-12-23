@@ -10,6 +10,7 @@ import { createMockReport } from '../helpers/mock-reports';
 function jsxUsage(component: string): JSXUsage {
   return {
     component,
+    count: 1,
     props: [],
     propsAnalysis: {
       namedProps: [],

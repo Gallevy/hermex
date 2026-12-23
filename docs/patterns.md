@@ -408,7 +408,7 @@ When you run `hermex scan`, the pattern statistics show you:
 ### What Gets Counted
 
 1. **Import Patterns**: Every import statement (default, named, namespace, aliased)
-2. **JSX Usage**: Every JSX element rendered
+2. **JSX Usage**: Every component rendered, once per file
 3. **Variable Assignments**: Every component assigned to a variable
 4. **Conditional Usage**: Every ternary expression with components
 5. **Array Mappings**: Every array containing components

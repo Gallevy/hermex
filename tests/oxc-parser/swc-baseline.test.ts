@@ -12,7 +12,8 @@ const ROOT = resolve(__dirname, '../..');
  * and the analyzers still reach the same conclusions reading oxc's AST
  * directly (#220): every import, JSX usage, prop detail and advanced pattern.
  * The one difference is `line`, a UTF-16 offset now where SWC's was a UTF-8
- * byte offset, so it shifts after non-ASCII text.
+ * byte offset, so it shifts after non-ASCII text. `count` on each JSX usage
+ * was added later (#234).
  */
 function expectBaseline(code: string, filePath: string): void {
   expect(parseCode(code, filePath)).toMatchSnapshot();
