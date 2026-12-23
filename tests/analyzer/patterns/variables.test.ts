@@ -2,14 +2,12 @@ import { describe, test, expect } from 'vitest';
 import { parseCode } from '../../../src/oxc-parser';
 
 describe('Parser - variable assignments and destructuring', () => {
-  test('assigning a known component to a variable is tracked in patterns.usage.variables', () => {
-    const code = `import { Button } from '@ui/components';\nconst Btn = Button;`;
+  test('assigning a known component to a variable makes the variable a component', () => {
+    const code = `import { Button } from '@ui/components';\nconst Btn = Button;\nexport const App = () => <Btn />;`;
 
     const report = parseCode(code, 'file.tsx');
 
-    expect(report.patterns.usage.variables).toHaveLength(1);
-    expect(report.patterns.usage.variables[0].variable).toBe('Btn');
-    expect(report.patterns.usage.variables[0].assignment).toContain('Button');
+    expect(report.patterns.usage.jsx.map((u) => u.component)).toEqual(['Btn']);
   });
 
   test('assigning a non-component value is not tracked', () => {
@@ -17,18 +15,16 @@ describe('Parser - variable assignments and destructuring', () => {
 
     const report = parseCode(code, 'file.tsx');
 
-    expect(report.patterns.usage.variables).toEqual([]);
+    expect(report.components).toEqual([]);
   });
 
-  test('destructuring from a namespace import is tracked in patterns.usage.destructuring', () => {
-    const code = `import * as UI from '@ui/components';\nconst { Button } = UI;`;
+  test('destructuring from a namespace import makes the property a component', () => {
+    const code = `import * as UI from '@ui/components';\nconst { Button } = UI;\nexport const App = () => <Button />;`;
 
     const report = parseCode(code, 'file.tsx');
 
-    expect(report.patterns.usage.destructuring).toHaveLength(1);
-    expect(report.patterns.usage.destructuring[0]).toMatchObject({
-      property: 'Button',
-      source: 'UI',
-    });
+    expect(report.patterns.usage.jsx.map((u) => u.component)).toEqual([
+      'Button',
+    ]);
   });
 });

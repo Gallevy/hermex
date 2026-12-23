@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import {
   analyzeVariableDeclaration,
   analyzeDestructuringPattern,
+  analyzeMemberExpression,
 } from '../../../src/analyzer/patterns/variables';
 import { createState } from '../../../src/analyzer/core/state';
 
@@ -11,7 +12,7 @@ describe('variables - analyzeVariableDeclaration', () => {
 
     analyzeVariableDeclaration({}, state);
 
-    expect(state.usagePatterns.variableAssignments.size).toBe(0);
+    expect(state.componentNames.size).toBe(0);
   });
 
   test('ignores a declarator with no initialiser', () => {
@@ -22,7 +23,7 @@ describe('variables - analyzeVariableDeclaration', () => {
       state,
     );
 
-    expect(state.usagePatterns.variableAssignments.size).toBe(0);
+    expect(state.componentNames.size).toBe(0);
   });
 
   test('resolves a member expression initialiser to a dotted assignment', () => {
@@ -46,10 +47,6 @@ describe('variables - analyzeVariableDeclaration', () => {
       state,
     );
 
-    expect(state.usagePatterns.variableAssignments.get('Alias')).toEqual({
-      assignment: 'Foundation.Button',
-      line: 7,
-    });
     expect(state.componentNames.has('Alias')).toBe(true);
   });
 });
@@ -60,7 +57,7 @@ describe('variables - analyzeDestructuringPattern', () => {
 
     analyzeDestructuringPattern({}, null, state);
 
-    expect(state.usagePatterns.destructuredUsage.size).toBe(0);
+    expect(state.componentNames.size).toBe(0);
   });
 
   test('skips rest elements and properties whose source is not a known namespace', () => {
@@ -81,7 +78,7 @@ describe('variables - analyzeDestructuringPattern', () => {
       state,
     );
 
-    expect(state.usagePatterns.destructuredUsage.size).toBe(0);
+    expect(state.componentNames.size).toBe(0);
   });
 
   test('records a property destructured off a known namespace', () => {
@@ -103,8 +100,49 @@ describe('variables - analyzeDestructuringPattern', () => {
       state,
     );
 
-    expect([...state.usagePatterns.destructuredUsage]).toEqual([
-      { property: 'Button', source: 'Foundation', line: 3 },
-    ]);
+    expect([...state.componentNames]).toEqual(['Button']);
+  });
+});
+
+describe('variables - analyzeMemberExpression', () => {
+  test('registers the property of a namespace access as a component', () => {
+    const state = createState();
+    state.allIdentifiers.add('Foundation');
+
+    analyzeMemberExpression(
+      {
+        object: { type: 'Identifier', name: 'Foundation' },
+        property: { type: 'Identifier', name: 'Button' },
+      },
+      state,
+    );
+
+    expect(state.componentNames.has('Button')).toBe(true);
+  });
+
+  test('registers nothing when the namespace property has no name', () => {
+    const state = createState();
+    state.allIdentifiers.add('Foundation');
+
+    analyzeMemberExpression(
+      { object: { type: 'Identifier', name: 'Foundation' }, property: {} },
+      state,
+    );
+
+    expect(state.componentNames.size).toBe(0);
+  });
+
+  test('ignores member access on an unknown object', () => {
+    const state = createState();
+
+    analyzeMemberExpression(
+      {
+        object: { type: 'Identifier', name: 'lodash' },
+        property: { type: 'Identifier', name: 'map' },
+      },
+      state,
+    );
+
+    expect(state.componentNames.size).toBe(0);
   });
 });

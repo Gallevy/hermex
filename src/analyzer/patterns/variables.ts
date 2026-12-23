@@ -1,10 +1,10 @@
 import type { ParserState } from '../types';
 import { isKnownComponent } from '../utils/matchers';
-import { lineOf } from '../utils/span';
 import { memberPropertyName } from '../utils/estree';
 
 /**
- * Analyzes variable declarations for component assignments
+ * Records names bound to a component, such as `const Fancy = Button`, so
+ * rendering them is recognized.
  */
 export function analyzeVariableDeclaration(
   node: any,
@@ -20,10 +20,6 @@ export function analyzeVariableDeclaration(
       if (decl.init) {
         const assignment = extractAssignmentInfo(decl.init);
         if (assignment && isKnownComponent(assignment, state)) {
-          state.usagePatterns.variableAssignments.set(varName, {
-            assignment,
-            line: lineOf(node),
-          });
           state.componentNames.add(varName);
         }
       }
@@ -55,14 +51,20 @@ export function analyzeDestructuringPattern(
       const propName = prop.key.name;
 
       if (init?.type === 'Identifier' && state.allIdentifiers.has(init.name)) {
-        state.usagePatterns.destructuredUsage.add({
-          property: propName,
-          source: init.name,
-          line: lineOf(pattern),
-        });
         state.componentNames.add(propName);
       }
     }
+  }
+}
+
+/** Records the property in `UI.Button`, where `UI` is a namespace import. */
+export function analyzeMemberExpression(node: any, state: ParserState): void {
+  if (
+    node.object?.type === 'Identifier' &&
+    state.allIdentifiers.has(node.object.name)
+  ) {
+    const propertyName = memberPropertyName(node);
+    if (propertyName) state.componentNames.add(propertyName);
   }
 }
 

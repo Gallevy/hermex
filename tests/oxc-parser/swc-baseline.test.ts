@@ -10,7 +10,7 @@ const ROOT = resolve(__dirname, '../..');
 /**
  * The snapshots were recorded with `@swc/core` before it was removed (#218),
  * and the analyzers still reach the same conclusions reading oxc's AST
- * directly (#220): every import, JSX usage, prop detail and advanced pattern.
+ * directly (#220): every import, JSX usage and lazy or dynamic import.
  * The one difference is `line`, a UTF-16 offset now where SWC's was a UTF-8
  * byte offset, so it shifts after non-ASCII text. `count` on each JSX usage
  * was added later (#234); it is the length of the report's `offsets`.

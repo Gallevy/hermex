@@ -26,31 +26,11 @@ export function generateReport(
       },
       usage: {
         jsx: Array.from(state.usagePatterns.jsxUsage.values()),
-        variables: Array.from(
-          state.usagePatterns.variableAssignments.entries(),
-        ).map(([key, value]) => ({
-          variable: key,
-          assignment: value.assignment,
-        })),
-        destructuring: Array.from(state.usagePatterns.destructuredUsage),
-        conditional: Array.from(state.usagePatterns.conditionalUsage),
-        arrays: Array.from(state.usagePatterns.arrayMappings),
-        objects: Array.from(state.usagePatterns.objectMappings),
       },
       advanced: {
         lazy: Array.from(state.usagePatterns.lazyImports),
         dynamic: Array.from(state.usagePatterns.dynamicImports),
-        hoc: Array.from(state.usagePatterns.hocUsage),
-        memo: Array.from(state.usagePatterns.memoizedComponents),
-        forwardRef: Array.from(state.usagePatterns.forwardedRefs),
-        portal: Array.from(state.usagePatterns.portalUsage),
       },
-      props: Array.from(state.usagePatterns.propsAnalysis.entries()).map(
-        ([component, analysis]) => ({
-          component,
-          analysis,
-        }),
-      ),
     },
     components: Array.from(state.componentNames).sort(),
     uses,
