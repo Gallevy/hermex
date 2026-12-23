@@ -14,7 +14,7 @@ _changed_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-pnpm-boot` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/e36faa7baa1f2d7f9efb68d0c8909755f883b1b4/fixtures/repos/lockfile-pnpm-boot) ([overview](https://github.com/Gallevy/hermex/blob/e36faa7baa1f2d7f9efb68d0c8909755f883b1b4/fixtures/repos/lockfile-pnpm-boot/README.md)) · **Case** [`lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/e36faa7baa1f2d7f9efb68d0c8909755f883b1b4/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/e36faa7baa1f2d7f9efb68d0c8909755f883b1b4/fixtures/cases/lockfile-pnpm-boot.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot) ([overview](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/README.md)) · **Case** [`lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/cases/lockfile-pnpm-boot.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-pnpm-boot`</sub>
 
@@ -81,6 +81,45 @@ None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directo
        "percentage": 0,
        "hasVersionConflict": false,
 ```
+
+## Counted uses
+
+- <code>react</code>, call: 0 → 1
+
+<details markdown="1"><summary><code>react</code>, call: 1 new</summary>
+
+| Where | Code | On the target branch |
+| --- | --- | --- |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> | not counted |
+
+</details>
+
+Every use this branch counts:
+
+<details markdown="1"><summary><code>react</code>, call: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+
+</details>
+
+<details markdown="1"><summary><code>@design-system/foundation</code>, render: 2</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+
+</details>
+
+<details markdown="1"><summary><code>@old-system/ui</code>, render: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/ab7b88ff016ad2e8957556a381dd4d6c523ae4ff/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+
+</details>
 
 ## Full output
 
