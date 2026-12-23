@@ -6,6 +6,7 @@ import { aggregateReports } from '../utils/aggregator';
 import type { AggregatedReport, AnalysisFacts } from '../utils/aggregator';
 import { printErrors } from '../utils/print-errors';
 import { sortViolationsBySeverity } from '../utils/severity-format';
+import { writeUsageTrace } from '../utils/usage-trace';
 import { findFiles } from '../utils/file-utils';
 import { findAndParseLockfile } from '../lock-parser';
 import { collectDeclaredPackages } from '../rules/shared';
@@ -108,6 +109,9 @@ export async function runPipeline(
     lockfileResult.resolutions,
     declaredPackages,
   );
+
+  const tracePath = process.env['HERMEX_FIXTURE_USAGE_TRACE'];
+  if (tracePath) writeUsageTrace(tracePath, reports, lockfileResult.versions);
 
   // The rule layer reports progress through callbacks, so the spinner stays
   // here (#84).

@@ -260,3 +260,35 @@ describe('no-orphaned-case-docs', () => {
     expect(breaches).toEqual([]);
   });
 });
+
+describe('counts-match-listed-uses', () => {
+  const use = {
+    package: 'react',
+    kind: 'render',
+    file: 'a.tsx',
+    line: 1,
+    column: 1,
+    code: '<A />',
+  };
+  const withUsageCount = (usageCount: number): CaseResult => ({
+    ...caseResult(
+      { name: 'json', args: ['scan', '--format', 'json'] },
+      {
+        'stdout.json': JSON.stringify({
+          packages: [{ packageName: 'react', usageCount }],
+        }),
+      },
+    ),
+    uses: [use],
+  });
+
+  it('flags a count the list does not explain', () => {
+    expect(run('counts-match-listed-uses', [withUsageCount(2)])).toEqual([
+      'json: react has usageCount 2, but 1 uses are listed',
+    ]);
+  });
+
+  it('passes when they agree', () => {
+    expect(run('counts-match-listed-uses', [withUsageCount(1)])).toEqual([]);
+  });
+});

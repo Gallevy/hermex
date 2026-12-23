@@ -44,6 +44,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { usesSection, usesSummary } from './output-review-uses.ts';
+import type { TracedUse, UsesReport } from './output-review-uses.ts';
 
 // ── The contract fixtures/cases.ts is written against ────────────────────────
 
@@ -103,6 +105,15 @@ export interface RawCapture {
   stderr: string;
 }
 
+/** What one build did with one case. */
+interface CaseRun {
+  artifacts: Artifacts;
+  status: number;
+  raw: RawCapture;
+  /** Undefined when the build wrote no list of the uses it counted. */
+  uses?: TracedUse[];
+}
+
 export interface CaseResult {
   fixture: FixtureCase;
   artifacts: Artifacts;
@@ -114,7 +125,9 @@ export interface CaseResult {
    * tell "the output changed" from "there was no baseline at all" — see
    * `hasNoBaseline`. Absent only in unit tests, which build results directly.
    */
-  reference?: { status: number; raw: RawCapture };
+  reference?: { status: number; raw: RawCapture; uses?: TracedUse[] };
+  /** The code behind this run's counts. Absent when nothing was scanned. */
+  uses?: TracedUse[];
   changed: string[];
   added: string[];
   removed: string[];
@@ -342,12 +355,14 @@ async function runCase(
   registryUrl: string | null,
   cliPath: string,
   fixturesRoot: string,
-): Promise<{ artifacts: Artifacts; status: number; raw: RawCapture }> {
+): Promise<CaseRun> {
   const scratch = mkdtempSync(join(tmpdir(), `hermex-output-${fixture.name}-`));
   try {
     const args = fixture.args.map((arg) => arg.replace('{OUT}', scratch));
     const env = baseEnv();
     if (registryUrl) env['HERMEX_FIXTURE_REGISTRY'] = registryUrl;
+    const tracePath = join(scratch, 'usage-trace.json');
+    env['HERMEX_FIXTURE_USAGE_TRACE'] = tracePath;
     for (const [key, value] of Object.entries(fixture.env ?? {})) {
       if (value === null) delete env[key];
       else env[key] = value;
@@ -379,10 +394,14 @@ async function runCase(
         : '<file was not written>\n';
     }
 
+    const uses = existsSync(tracePath)
+      ? (JSON.parse(readFileSync(tracePath, 'utf8')) as TracedUse[])
+      : undefined;
+
     // The un-stripped text goes back alongside the artifacts, not into
     // them: the ANSI-purity invariant has to look at what the CLI actually
     // emitted, and by the time a baseline is written the escapes are gone.
-    return { artifacts, status, raw: { stdout, stderr } };
+    return { artifacts, status, raw: { stdout, stderr }, uses };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -439,7 +458,7 @@ export async function runBaseline(
   registryUrl: string | null,
   reference: Reference,
   referenceFixtures: string,
-): Promise<{ status: number; raw: RawCapture; artifacts: Artifacts }> {
+): Promise<CaseRun> {
   if (!existsSync(join(referenceFixtures, fixture.cwd))) {
     return {
       status: -1,
@@ -1066,6 +1085,32 @@ function isComplyCase(result: CaseResult): boolean {
 
 export const INVARIANTS: Invariant[] = [
   {
+    name: 'counts-match-listed-uses',
+    guarantees:
+      "each package's usageCount equals the number of uses listed for it, so the list can be trusted to explain the count",
+    blocking: true,
+    check({ results }) {
+      const breaches: string[] = [];
+      for (const result of results.filter(isJsonCase)) {
+        if (!result.uses || !isJson(payloadOf(result))) continue;
+        const { packages = [] } = JSON.parse(payloadOf(result)) as {
+          packages?: { packageName: string; usageCount: number }[];
+        };
+        for (const { packageName, usageCount } of packages) {
+          const listed = result.uses.filter(
+            (use) => use.package === packageName,
+          ).length;
+          if (listed !== usageCount) {
+            breaches.push(
+              `${result.fixture.name}: ${packageName} has usageCount ${usageCount}, but ${listed} uses are listed`,
+            );
+          }
+        }
+      }
+      return breaches;
+    },
+  },
+  {
     name: 'lockfile-parity',
     guarantees:
       'the same dependency tree parses to the same inventory whichever lock format records it',
@@ -1667,7 +1712,7 @@ function renderCase(result: CaseResult, base: string | null): string[] {
     '',
     `_${statusOf(result)}_`,
     '',
-    ...caseBody(result, base),
+    ...caseBody(result, base, usesForSummary(result, base)),
   ];
 }
 
@@ -2228,8 +2273,45 @@ function configBlock(fixture: FixtureCase, base: string | null): string[] {
   ];
 }
 
+function usesReport(
+  result: CaseResult,
+  base: string | null,
+): UsesReport | null {
+  if (!result.uses) return null;
+  const repo = repoRelative(result.fixture.cwd);
+  const targetBase =
+    base && REFERENCE ? base.replace(/[^/]+$/, REFERENCE.sha) : null;
+  return {
+    before: result.reference?.uses,
+    after: result.uses,
+    beforeBase: targetBase && `${targetBase}/${repo}`,
+    afterBase: base && `${base}/${repo}`,
+  };
+}
+
+function usesForPage(result: CaseResult, base: string | null): string[] {
+  const report = usesReport(result, base);
+  return report ? usesSection(report) : [];
+}
+
+/**
+ * Counts only: many cases scan the same repo, and repeating its list in each
+ * would pass the 1 MB a job summary can hold.
+ */
+function usesForSummary(result: CaseResult, base: string | null): string[] {
+  const report = usesReport(result, base);
+  const changed = report ? usesSummary(report) : [];
+  if (changed.length === 0) return [];
+  const page = caseLink(result.fixture.name, siteUrl(), null);
+  return ['## Counted uses', '', ...changed, '', `Each use: ${page}`, ''];
+}
+
 /** Everything about one case, in the Markdown both the site and summary use. */
-function caseBody(result: CaseResult, base: string | null): string[] {
+function caseBody(
+  result: CaseResult,
+  base: string | null,
+  uses: string[],
+): string[] {
   const lines = [...caseContext(result, base)];
   lines.push(...configBlock(result.fixture, base));
 
@@ -2268,6 +2350,8 @@ function caseBody(result: CaseResult, base: string | null): string[] {
       '',
     );
   }
+
+  lines.push(...uses);
 
   lines.push('## Full output', '');
   for (const [file, content] of Object.entries(result.artifacts)) {
@@ -2351,7 +2435,7 @@ export function buildSite(
       '',
       `_${shortStatus(result)}_`,
       '',
-      ...caseBody(result, base),
+      ...caseBody(result, base, usesForPage(result, base)),
       RAW_CLOSE,
     ];
     pages.set(`${result.fixture.name}.md`, body.join('\n'));
@@ -2488,7 +2572,12 @@ async function main(): Promise<void> {
       // artifacts alone cannot say whether it ran at all, and a reference
       // that printed nothing renders as an ordinary diff unless something
       // notices. See `hasNoBaseline`.
-      result.reference = { status: baseline.status, raw: baseline.raw };
+      result.reference = {
+        status: baseline.status,
+        raw: baseline.raw,
+        uses: baseline.uses,
+      };
+      result.uses = current.uses;
       if (current.status !== fixture.expectExit) {
         result.exitMismatch = {
           expected: fixture.expectExit,

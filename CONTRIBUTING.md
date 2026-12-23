@@ -119,6 +119,13 @@ a push, and a push re-runs the review against the current main *and* strips
 `output:approved`. So what you approved is always what merges. To re-baseline
 sooner, hit "Update branch" or push anything.
 
+### Checking a changed count
+
+When a `usageCount` moves, the case page's **Counted uses** section shows the
+code behind it: each use that is new or gone, with its file, line and how the
+other branch counted it. Below that is every use this branch counts, so you
+can check any number by hand.
+
 ### When a case says `no baseline`
 
 Sometimes a case is marked `no baseline` instead of `+N −M`. That means the
@@ -154,7 +161,7 @@ what must never happen. Those claims are named invariants in
 `scripts/output-review.ts` — ANSI purity, exit code agreeing with the
 printed verdict, `--format json` putting nothing but JSON on stdout, no
 unscrubbed absolute paths or versions, suppressed sections staying absent,
-and no orphaned case dossiers. `fixtures/README.md` lists them with what
+each `usageCount` matching its listed uses, and no orphaned case dossiers. `fixtures/README.md` lists them with what
 each one guarantees.
 
 A **blocking** invariant always fails the run. Mark one **advisory** only
