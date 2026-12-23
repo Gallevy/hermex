@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/deprecated-packages.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures/README.md)) · **Case** [`comply-deprecated-packages`](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures/cases/comply-deprecated-packages.md))
+**Config** [`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures/configs/deprecated-packages.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures/README.md)) · **Case** [`comply-deprecated-packages`](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures/cases/comply-deprecated-packages.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/e6867fbfaee949423879a2f086a844eaa3cc1bf6/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/deprecated-packages.config.ts`](https://github.com/Gallevy/hermex/blob/fbfa8a69dd9b80dfd6143bc41c05f16e45fb5942/fixtures/configs/deprecated-packages.config.ts) — resolved, as the loader sees it
 
 ```json
 {
