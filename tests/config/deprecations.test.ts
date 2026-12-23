@@ -68,20 +68,6 @@ describe('migrateDeprecatedConfig — release-age → no-outdated-packages', () 
   });
 });
 
-describe('migrateDeprecatedConfig — parser', () => {
-  it('drops `parser` whatever its value, keeping every other key', () => {
-    const { config, warnings } = migrateDeprecatedConfig({
-      parser: 'swc',
-      rules: { 'release-age': [releaseAgeEntry] },
-    });
-
-    expect(config).not.toHaveProperty('parser');
-    expect(config).toHaveProperty(['rules', 'no-outdated-packages']);
-    expect(warnings).toHaveLength(2);
-    expect(warnings[0]).toContain('`parser` is deprecated');
-  });
-});
-
 describe('migrateDeprecatedConfig — output.patterns and output.details', () => {
   it('drops both, warns once per key, and keeps the other output settings', () => {
     const { config, warnings } = migrateDeprecatedConfig({

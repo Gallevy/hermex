@@ -7,7 +7,7 @@
 > in `plans/README.md`.
 >
 > **Drift check (run first)**:
-> `git diff --stat 19a4695..HEAD -- src/swc-parser/index.ts src/commands/pipeline.ts tests/swc-parser/`
+> `git diff --stat 19a4695..HEAD -- src/oxc-parser/index.ts src/commands/pipeline.ts tests/oxc-parser/`
 > If these files changed since this plan was written, compare the "Current
 > state" excerpts against the live code before proceeding; on a mismatch,
 > treat it as a STOP condition.
@@ -17,7 +17,7 @@
 - **Priority**: P2
 - **Effort**: S
 - **Risk**: LOW
-- **Depends on**: none (coordinate with Plan 013 — both edit `src/swc-parser/index.ts`; run 013 first if both are queued)
+- **Depends on**: none
 - **Category**: bug / tests
 - **Planned at**: commit `19a4695`, 2026-07-04 (rewrites the 2026-06-27 version: the caller moved from `scan.ts` into `pipeline.ts`, which changes the fix)
 
@@ -27,7 +27,7 @@
 on any I/O error:
 
 ```ts
-// src/swc-parser/index.ts:49-52
+// src/oxc-parser/index.ts:54-57
 export function parseFile(filePath: string): UsageReport | null {
   const code = fs.readFileSync(filePath, 'utf8');
   return parseCode(code, filePath);
@@ -58,12 +58,12 @@ on I/O errors (honoring its signature), and the pipeline records a
 
 ## Current state
 
-- `src/swc-parser/index.ts` — `parseFile` at lines 49–52 (excerpt above);
-  `parseCode` at 42–47.
+- `src/oxc-parser/index.ts` — `parseFile` at lines 54–57 (excerpt above);
+  `parseCode` at 30–52.
 - `src/commands/pipeline.ts` — parse loop at lines 50–63 (excerpt above);
   `parseErrors: ParseError[]` is declared at line 48 and printed via
   `printErrors(parseErrors)` at line 71. `ParseError` is
-  `{ file: string; message: string }` (`src/swc-parser/types.ts:144-147`).
+  `{ file: string; message: string }` (`src/analyzer/types.ts:103-106`).
 - Fixture for a real-file test: `fixtures/patterns/01-direct-usage.tsx`
   (note: it moved — an older version of this plan cited `fixtures/01-direct-usage.tsx`).
 - Test conventions: vitest, see `tests/utils/compliance.test.ts` for style.
@@ -80,12 +80,12 @@ on I/O errors (honoring its signature), and the pipeline records a
 ## Scope
 
 **In scope**:
-- `src/swc-parser/index.ts` — wrap `readFileSync` in try/catch
+- `src/oxc-parser/index.ts` — wrap `readFileSync` in try/catch
 - `src/commands/pipeline.ts` — record a `ParseError` on null report
-- `tests/swc-parser/parse-file.test.ts` — create
+- `tests/oxc-parser/parse-file.test.ts` — create
 
 **Out of scope** (do NOT touch):
-- `src/swc-parser/core/*` — no changes
+- `src/analyzer/core/*` — no changes
 - `src/commands/scan.ts`, `src/commands/comply.ts` — their catch blocks are
   for pipeline-level failures, unrelated
 - Any pattern file
@@ -100,7 +100,7 @@ on I/O errors (honoring its signature), and the pipeline records a
 
 ### Step 1: Make parseFile honor its signature
 
-In `src/swc-parser/index.ts`:
+In `src/oxc-parser/index.ts`:
 
 ```ts
 export function parseFile(filePath: string): UsageReport | null {
@@ -140,12 +140,12 @@ try {
 
 **Verify**: `pnpm run typecheck` → exit 0, `pnpm run build` → exit 0.
 
-### Step 3: Create tests/swc-parser/parse-file.test.ts
+### Step 3: Create tests/oxc-parser/parse-file.test.ts
 
 ```ts
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { parseCode, parseFile } from '../../src/swc-parser';
+import { parseCode, parseFile } from '../../src/oxc-parser';
 
 describe('parseCode', () => {
   it('returns an empty report for empty code', () => {
@@ -205,7 +205,7 @@ variant and note that in the commit message.
 
 - [ ] `parseFile` returns null on unreadable input (verified by tests)
 - [ ] `pipeline.ts` pushes a `ParseError` when `parseFile` returns null
-- [ ] `tests/swc-parser/parse-file.test.ts` exists, all tests pass
+- [ ] `tests/oxc-parser/parse-file.test.ts` exists, all tests pass
 - [ ] `pnpm run typecheck`, `pnpm run build`, `pnpm run test:ci`, `pnpm run lint` all exit 0
 - [ ] Only in-scope files modified (`git status`)
 - [ ] `plans/README.md` status updated to DONE

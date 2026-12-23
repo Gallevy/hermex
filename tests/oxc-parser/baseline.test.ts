@@ -9,18 +9,15 @@ import { aggregateReports } from '../../src/utils/aggregator';
 const ROOT = resolve(__dirname, '../..');
 
 /**
- * The snapshots were recorded with `@swc/core` before it was removed (#218),
- * and the analyzers still reach the same conclusions reading oxc's AST
- * directly (#220): every import, JSX usage and lazy or dynamic import.
- * The one difference is `line`, a UTF-16 offset now where SWC's was a UTF-8
- * byte offset, so it shifts after non-ASCII text. `count` on each JSX usage
- * was added later (#234); it is the length of the report's `offsets`.
+ * Pins what `parseCode` reports for a corpus of real files and snippets:
+ * every import, JSX usage and lazy or dynamic import. `count` on each JSX
+ * usage is the length of the report's `offsets`.
  */
 function expectBaseline(code: string, filePath: string): void {
-  // `uses` postdates the baseline; tests/analyzer/patterns/uses.test.ts covers it.
+  // `uses` is left out; tests/analyzer/patterns/uses.test.ts covers it.
   const { uses: _uses, ...report } = parseCode(code, filePath);
   const { imports, usage } = report.patterns;
-  // `typeOnly` postdates it too; aggregator-imported-axis.test.ts covers it.
+  // `typeOnly` is left out too; aggregator-imported-axis.test.ts covers it.
   const withoutTypeOnly = (list: ImportPattern[]) =>
     list.map(({ typeOnly: _typeOnly, ...rest }) => rest);
   expect({
@@ -59,12 +56,12 @@ const FIXTURE_FILES = globSync('fixtures/**/*.{tsx,jsx,ts,js,mjs,cjs}', {
   )
   .sort();
 
-describe('swc baseline — fixture corpus', () => {
+describe('baseline — fixture corpus', () => {
   test('the corpus is non-empty (a bad glob must not vacuously pass)', () => {
     expect(FIXTURE_FILES.length).toBeGreaterThan(20);
   });
 
-  test.each(FIXTURE_FILES)('%s matches the swc baseline', (file) => {
+  test.each(FIXTURE_FILES)('%s matches the baseline', (file) => {
     const absolute = resolve(ROOT, file);
     expectBaseline(readFileSync(absolute, 'utf8'), relative(ROOT, absolute));
   });
@@ -138,8 +135,8 @@ const PATTERN_SNIPPETS: Record<string, string> = {
   'namespace computed member access': `import * as UI from '@ui/components';\nconst el = UI['Button'];`,
   'optional chaining member access': `import * as UI from '@ui/components';\nconst el = UI?.Button;`,
 
-  // Class method bodies go unanalyzed, as they did under SWC (see the
-  // `MethodDefinition` case in normalize.ts). These pin that behaviour.
+  // Class method bodies go unanalyzed (see the `MethodDefinition` case in
+  // src/analyzer/core/visitor.ts). These pin that behaviour.
   'class method body': `${IMPORTS}class W extends React.Component { render() { return <Button variant="a" />; } }`,
   'class getter body': `${IMPORTS}class W { get el() { return <Button />; } }`,
   'class constructor body': `${IMPORTS}class W { constructor() { this.el = <Button variant="a" />; } }`,
@@ -153,10 +150,7 @@ const PATTERN_SNIPPETS: Record<string, string> = {
   'export forms': `${IMPORTS}export default Button;\nexport { Card };\nexport const Named = Button;`,
 };
 
-/**
- * Non-ASCII text ahead of a tracked pattern: everything but `line` must
- * still match SWC.
- */
+/** Non-ASCII text ahead of a tracked pattern must not change what is found. */
 const NON_ASCII_SNIPPETS: Record<string, string> = {
   'em-dash in a comment': `// a — dash\n${IMPORTS}function App() { return <Button />; }`,
   'accented identifier': `${IMPORTS}const café = 1;\nfunction App() { return <Button />; }`,
@@ -165,13 +159,13 @@ const NON_ASCII_SNIPPETS: Record<string, string> = {
   'mixed widths before every pattern': `// — ß 🎉\n${IMPORTS}const Btn = Button;\nconst map = { a: Card };\nconst L = React.lazy(() => import('./x'));\nfunction App() { return <Button variant="—" />; }`,
 };
 
-describe('swc baseline — per-analyzer snippets', () => {
+describe('baseline — per-analyzer snippets', () => {
   test.each(Object.entries(PATTERN_SNIPPETS))('%s', (_name, code) => {
     expectBaseline(code, 'snippet.tsx');
   });
 });
 
-describe('swc baseline — non-ASCII positions', () => {
+describe('baseline — non-ASCII positions', () => {
   test.each(Object.entries(NON_ASCII_SNIPPETS))('%s', (_name, code) => {
     expectBaseline(code, 'snippet.tsx');
   });
@@ -187,7 +181,7 @@ describe('swc baseline — non-ASCII positions', () => {
 
 // ── Corpus 3: per-extension parse configuration ───────────────────────────────
 
-describe('swc baseline — file extensions', () => {
+describe('baseline — file extensions', () => {
   const JSX_IN_JS = `${IMPORTS}export function App() { return <Button />; }`;
 
   test.each(['file.tsx', 'file.jsx', 'file.js', 'file.mjs', 'file.cjs'])(
@@ -219,7 +213,7 @@ describe('swc baseline — file extensions', () => {
 
 // ── Parse failures ────────────────────────────────────────────────────────────
 
-describe('swc baseline — parse failures', () => {
+describe('baseline — parse failures', () => {
   // The pipeline tells an unparseable file from a parsed one by the throw.
   const BROKEN = readFileSync(
     resolve(ROOT, 'fixtures/broken/unparseable.tsx'),
@@ -240,9 +234,9 @@ describe('swc baseline — parse failures', () => {
 
 /**
  * The imported axis (#174) is the only count that reads the advanced patterns
- * (`lazy` and `dynamic`), which normalize reconstructs rather than renames.
+ * (`lazy` and `dynamic`).
  */
-describe('swc baseline — derived counts', () => {
+describe('baseline — derived counts', () => {
   const FUNCTION_ONLY = [
     'fixtures/versus/03-function-only-lodash.ts',
     'fixtures/versus/04-function-only-lodash-subpath.ts',
@@ -260,7 +254,7 @@ describe('swc baseline — derived counts', () => {
     );
   }
 
-  test('importingFileCount matches the swc baseline', () => {
+  test('importingFileCount matches the baseline', () => {
     expect(
       aggregate(FUNCTION_ONLY).packageInventory.map((e) => [
         e.packageName,

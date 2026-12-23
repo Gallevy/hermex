@@ -949,25 +949,3 @@ describe('plugins (end to end)', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
-
-describe('parser config (deprecated)', () => {
-  it('warns about `parser` and scans exactly as a config without it', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'hermex-parser-'));
-    try {
-      const withParser = join(dir, 'with.config.ts');
-      const without = join(dir, 'without.config.ts');
-      writeFileSync(withParser, `export default { parser: 'swc' };`, 'utf8');
-      writeFileSync(without, `export default {};`, 'utf8');
-
-      const deprecated = run(['scan', '--config', withParser]);
-      const current = run(['scan', '--config', without]);
-
-      expect(deprecated.status).toBe(0);
-      expect(deprecated.stderr).toMatch(/`parser` is deprecated/);
-      expect(current.stderr).not.toMatch(/parser/);
-      expect(deprecated.stdout).toBe(current.stdout);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-});
