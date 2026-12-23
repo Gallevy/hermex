@@ -1,4 +1,12 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+  beforeEach,
+  afterEach,
+  type MockInstance,
+} from 'vitest';
 import { DEFAULT_VERSION_COLUMNS } from '../../src/utils/package-columns';
 import { printPackages } from '../../src/utils/print-packages';
 import type { AggregatedReport } from '../../src/utils/aggregator';
@@ -22,6 +30,7 @@ const OUTDATED_RULES: ResolvedReleaseAgeRuleConfig[] = [
     patterns: ['**'],
     thresholds: { patch: 30, minor: 45, major: 60 },
     scope: 'root',
+    target: 'oldest',
   },
 ];
 
@@ -36,6 +45,7 @@ function makeAggregated(
     patternCounts: [],
     componentUsage: new Map(),
     topComponents: [],
+    packageInventory: [],
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
@@ -43,7 +53,7 @@ function makeAggregated(
   };
 }
 
-let consoleSpy: ReturnType<typeof vi.spyOn>;
+let consoleSpy: MockInstance<typeof console.log>;
 
 beforeEach(() => {
   consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

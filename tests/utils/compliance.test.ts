@@ -24,6 +24,7 @@ function makeAggregated(
     patternCounts: [],
     componentUsage: new Map(),
     topComponents: [],
+    packageInventory: [],
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],

@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import type { AggregatedReport } from '../../src/utils/aggregator';
 import type { RuleViolation } from '../../src/rules/evaluator';
 import type { OutputConfig } from '../../src/config/types';
@@ -64,6 +72,7 @@ const OUTDATED_RULES: ResolvedReleaseAgeRuleConfig[] = [
     patterns: ['**'],
     thresholds: { patch: 30, minor: 45, major: 60 },
     scope: 'root',
+    target: 'oldest',
   },
 ];
 
@@ -112,6 +121,7 @@ function makeAggregated(
     ],
     componentUsage: new Map(),
     topComponents: [],
+    packageInventory: [],
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
@@ -127,7 +137,7 @@ function makeOutput(overrides: Partial<OutputConfig> = {}): OutputConfig {
   return { ...HermexConfigSchema.parse({}).output, ...overrides };
 }
 
-let consoleSpy: ReturnType<typeof vi.spyOn>;
+let consoleSpy: MockInstance<typeof console.log>;
 
 beforeEach(() => {
   consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -2097,7 +2107,7 @@ describe('printErrors', () => {
 });
 
 describe('printJson', () => {
-  let stdoutSpy: ReturnType<typeof vi.spyOn>;
+  let stdoutSpy: MockInstance<typeof process.stdout.write>;
 
   beforeEach(() => {
     stdoutSpy = vi

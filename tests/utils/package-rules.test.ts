@@ -75,7 +75,7 @@ describe('detectForbiddenPackages', () => {
     );
 
     expect(violations).toHaveLength(1);
-    expect(violations[0].packageName).toBe('@legacy/widget');
+    expect(violations[0]).toMatchObject({ packageName: '@legacy/widget' });
   });
 
   // `patterns` carries the RULE's globs, never the matched name — same as
@@ -93,13 +93,9 @@ describe('detectForbiddenPackages', () => {
       config,
     );
 
-    expect(violations.map((v) => v.patterns)).toEqual([
-      ['@legacy/*'],
-      ['@legacy/*'],
-    ]);
-    expect(violations.map((v) => v.packageName)).toEqual([
-      '@legacy/widget',
-      '@legacy/table',
+    expect(violations).toMatchObject([
+      { patterns: ['@legacy/*'], packageName: '@legacy/widget' },
+      { patterns: ['@legacy/*'], packageName: '@legacy/table' },
     ]);
   });
 
@@ -242,7 +238,10 @@ describe('detectForbiddenPackages', () => {
       config,
     );
 
-    expect(violations.map((v) => v.packageName)).toEqual(['moment', 'jest']);
+    expect(violations).toMatchObject([
+      { packageName: 'moment' },
+      { packageName: 'jest' },
+    ]);
   });
 });
 
@@ -428,9 +427,11 @@ describe('detectDeprecatedPackages', () => {
       config.rules['no-deprecated-packages'],
     );
 
-    expect(violations[0].severity).toBe('error');
-    expect(violations[0].message).toBe('use undici');
-    expect(violations[0].patterns).toEqual(['request']);
+    expect(violations[0]).toMatchObject({
+      severity: 'error',
+      message: 'use undici',
+      patterns: ['request'],
+    });
   });
 
   it('lets an off entry exempt a package, falling back to the baseline for others', () => {
@@ -448,7 +449,7 @@ describe('detectDeprecatedPackages', () => {
       config.rules['no-deprecated-packages'],
     );
 
-    expect(violations.map((v) => v.packageName)).toEqual(['left-pad']);
+    expect(violations).toMatchObject([{ packageName: 'left-pad' }]);
   });
 
   it('honors a glob pattern', () => {
@@ -465,7 +466,7 @@ describe('detectDeprecatedPackages', () => {
       config.rules['no-deprecated-packages'],
     );
 
-    expect(violations.map((v) => v.packageName)).toEqual(['moment']);
+    expect(violations).toMatchObject([{ packageName: 'moment' }]);
   });
 
   it('emits exactly one violation per package when several entries match', () => {
@@ -497,6 +498,8 @@ describe('detectDeprecatedPackages', () => {
       config.rules['no-deprecated-packages'],
     );
 
-    expect(violations[0].deprecated).toBe('Moment.js is a legacy project');
+    expect(violations[0]).toMatchObject({
+      deprecated: 'Moment.js is a legacy project',
+    });
   });
 });

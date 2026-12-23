@@ -182,7 +182,6 @@ describe('runPlugins', () => {
         ruleId: 'require-files',
         severity: 'error',
         patterns: ['LICENSE'],
-        matchedFiles: [],
       };
       let seen: readonly RuleViolation[] = [];
 
@@ -292,14 +291,14 @@ describe('runPlugins', () => {
 
     it('retains the original error as `cause`', async () => {
       const original = new Error('root cause');
-      const error = await run([
+      const error: unknown = await run([
         plugin('p', () => {
           throw original;
         }),
-      ]).catch((e: unknown) => e as PluginError);
+      ]).catch((e: unknown) => e);
 
-      expect(error.cause).toBe(original);
-      expect(error.pluginName).toBe('p');
+      expect(error).toBeInstanceOf(PluginError);
+      expect(error).toMatchObject({ cause: original, pluginName: 'p' });
     });
   });
 });
