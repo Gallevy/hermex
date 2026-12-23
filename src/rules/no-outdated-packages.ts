@@ -36,8 +36,7 @@ export function releaseAgeConnection(
 export interface BreachedTier {
   tier: OverdueTier;
   semverBump: SemverBump;
-  /** Newest release in the tier — the version to name when nothing
-   * still-in-window exists to recommend instead. */
+  /** Newest release in the tier. */
   version: string;
   /** How far past the threshold the tier's longest-waiting release is. */
   daysOverdue: number;
@@ -61,9 +60,8 @@ interface CopyVerdict {
   breaches: BreachedTier[];
   pendingUpgrade?: PendingUpgrade;
   /**
-   * The oldest release still inside its tier's window that would also leave
-   * the copy compliant once installed (#198). No fallback to `latest` when
-   * none exists (#26): callers fall back to the breached tier's newest.
+   * The release to move to. Always leaves the copy compliant once installed
+   * (#198), and always set when `breaches` isn't empty (#228).
    */
   minimumUpgrade?: {
     version: string;
@@ -168,53 +166,63 @@ function breachesOf(
  * enough. Moving 1.0.0 to 2.4.0 is a major bump, but once 2.4.0 is
  * installed a 48-day-old 2.5.0 is a minor one, and may already be past the
  * minor threshold (#198).
+ *
+ * `highestFirst` is sorted by version so an outdated candidate fails on the
+ * first few releases. Packages with thousands of releases need that.
  */
 function clearsBreach(
   candidate: string,
-  copy: ResolvedCopy,
+  highestFirst: ReleaseInfo[],
   thresholds: ReleaseAgeThresholds,
 ): boolean {
-  const byBump: ByBump = new Map();
-  for (const release of copy.newer) {
-    if (!semver.gt(release.version, candidate)) continue;
+  for (const release of highestFirst) {
+    if (!semver.gt(release.version, candidate)) return true;
     const bump = classifyBump(candidate, release.version);
-    if (!bump) continue;
-    const list = byBump.get(bump) ?? [];
-    list.push({ version: release.version, daysAgo: release.releasedDaysAgo });
-    byBump.set(bump, list);
+    const threshold = bump ? thresholds[bump] : false;
+    if (threshold !== false && release.releasedDaysAgo > threshold) {
+      return false;
+    }
   }
-  return breachesOf(byBump, thresholds).length === 0;
+  return true;
 }
 
 /**
- * The oldest release that is still inside its tier's window *and* would
- * leave the copy compliant once adopted — the most battle-tested thing you
- * could move to and pass the next run (#21, #198).
+ * The oldest release that would leave the copy compliant once adopted — the
+ * most battle-tested thing you could move to and pass the next run (#21,
+ * #198). Releases still inside their tier's window come first; when none of
+ * those clears the breach, the ones past it are tried too (#228).
+ *
+ * A breached copy always has one: nothing enforced is newer than its highest
+ * release in an enforced tier.
  */
 function minimumUpgradeOf(
   copy: ResolvedCopy,
   thresholds: ReleaseAgeThresholds,
   strategy: TargetStrategy,
 ): CopyVerdict['minimumUpgrade'] {
-  const inWindow = copy.newer.filter((release) => {
-    const threshold = thresholds[release.semverBump];
-    return (
-      threshold !== false &&
-      threshold !== undefined &&
-      release.releasedDaysAgo <= threshold
-    );
-  });
-
   // Oldest first; on a same-day tie, the lower version is the smaller move.
-  const ordered = [...inWindow].sort(
+  const ordered = [...copy.newer].sort(
     (a, b) =>
       b.releasedDaysAgo - a.releasedDaysAgo ||
       semver.compare(a.version, b.version),
   );
 
-  const found = ordered.find((release) =>
-    clearsBreach(release.version, copy, thresholds),
+  const inWindow: ReleaseInfo[] = [];
+  const pastWindow: ReleaseInfo[] = [];
+  for (const release of ordered) {
+    const threshold = thresholds[release.semverBump];
+    if (threshold === false || threshold === undefined) continue;
+    (release.releasedDaysAgo <= threshold ? inWindow : pastWindow).push(
+      release,
+    );
+  }
+
+  const highestFirst = [...copy.newer].sort((a, b) =>
+    semver.rcompare(a.version, b.version),
   );
+  const clears = (release: ReleaseInfo) =>
+    clearsBreach(release.version, highestFirst, thresholds);
+  const found = inWindow.find(clears) ?? pastWindow.find(clears);
   if (!found) return undefined;
 
   const chosen =
@@ -294,16 +302,16 @@ export interface PackageAssessment {
   /** Every breached tier of the governing copy, worst first — the detail
    * behind `overdueTier`, for callers that need to say *which* tiers. */
   breaches: BreachedTier[];
-  /** What to upgrade to: the oldest release that clears the breach (or,
-   * under `target: 'latest-patch'`, the newest patch on its line) when one
-   * exists, else the breached tier's own newest. */
+  /** What to upgrade to: the oldest release that clears the breach or, under
+   * `target: 'latest-patch'`, the newest patch on its line. Always set when
+   * something is overdue. */
   target?: {
     version: string;
     semverBump: SemverBump;
     releasedDaysAgo: number;
   };
-  /** Whether adopting `target` clears the breach. False when it is only the
-   * breached tier's newest (#26). */
+  /** Whether adopting `target` clears the breach: true whenever there is a
+   * target (#228). */
   targetClearsBreach: boolean;
   pendingUpgrade?: PendingUpgrade;
   /** Overdue copies the scope excludes. They never block `comply` but stay
@@ -367,16 +375,7 @@ export function assessPackage(
 
   const governing = enforced.reduce(worseOf);
   const top = governing.breaches[0];
-  const minimum = governing.minimumUpgrade;
-  const target =
-    minimum ??
-    (top
-      ? {
-          version: top.version,
-          semverBump: top.semverBump,
-          releasedDaysAgo: top.newestReleasedDaysAgo,
-        }
-      : undefined);
+  const target = governing.minimumUpgrade;
 
   return {
     measuredVersion: governing.version,
@@ -384,7 +383,7 @@ export function assessPackage(
     daysOverdue: top?.daysOverdue ?? 0,
     breaches: governing.breaches,
     target,
-    targetClearsBreach: minimum !== undefined,
+    targetClearsBreach: target !== undefined,
     pendingUpgrade: governing.pendingUpgrade,
     advisoryBreaches,
   };
@@ -410,7 +409,7 @@ export function evaluateOutdatedPackages(
     if (rule.severity === 'off') continue;
 
     const assessment = assessPackage(pkg.releases, rule);
-    // A breach always yields a target: at worst the breached tier's newest.
+    // A breach always yields a target (#228).
     if (assessment.overdueTier === null || !assessment.target) continue;
 
     violations.push({

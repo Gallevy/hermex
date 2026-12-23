@@ -31,9 +31,9 @@ export interface FixtureTimeline {
  * the release-age verdict, against the versions the fixture repos actually
  * have installed (see `fixtures/pnpm-lock.yaml`):
  *
- * - `moment` — overdue with no way out. Every candidate, `latest` included,
- *   is past its threshold, so there is no in-window upgrade target and the
- *   verdict falls back to latest (#26). Also carries a deprecation notice
+ * - `moment` — overdue, with only an old release to move to. Every candidate, `latest` included,
+ *   is past its threshold, so there is no in-window upgrade target and
+ *   latest is the target (#26). Also carries a deprecation notice
  *   on the installed version.
  * - `react` — overdue with a real target. The tier is breached by an old
  *   major, but newer majors are still inside the window, so hermex has
@@ -99,11 +99,14 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
   // Transitive only, under `@hermex/legacy-widget` in repos/version-conflict,
   // and overdue: an `error` entry fails on it under scope 'tree' and leaves
   // it out of the table under scope 'root', where it can't fail (#219).
+  // Every newer release is past its window, and 1.2.0 would leave 2.0.0
+  // overdue, so the only target that passes is 2.0.0 (#228).
   '@hermex/widget-runtime': {
-    latest: '1.2.0',
+    latest: '2.0.0',
     releases: {
       '1.0.0': { daysAgo: 800 },
       '1.2.0': { daysAgo: 200 },
+      '2.0.0': { daysAgo: 90 },
     },
   },
 };

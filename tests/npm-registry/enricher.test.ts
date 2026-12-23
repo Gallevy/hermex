@@ -663,7 +663,7 @@ describe('enrichFromRegistry â€” minCompliantVersion for all bump tiers (#2
       name: 'some-lib',
       time: {
         '2.1.0': daysAgo(300),
-        '2.5.0': daysAgo(50), // breaches the 45-day minor threshold, drives minor_overdue
+        '2.2.0': daysAgo(50), // breaches the 45-day minor threshold, drives minor_overdue
         '2.3.0': daysAgo(40), // within the 45-day minor threshold â€” compliant
       },
       versions: {},
@@ -678,7 +678,7 @@ describe('enrichFromRegistry â€” minCompliantVersion for all bump tiers (#2
     // A minor candidate at 40d (within its 45-day threshold) and a major
     // candidate at 55d (within its 60-day threshold) are both compliant;
     // the major one is older overall (55 > 40) and should win, even though
-    // it's a different tier from the minor candidate. 3.0.0 at 400d is
+    // it's a different tier from the minor candidate. 2.0.0 at 400d is
     // there only to breach the major threshold and give this scenario a
     // realistic worstLevel.
     const pkg = createMockPackage('mixed-tier-lib', { version: '1.0.0' });
@@ -687,14 +687,14 @@ describe('enrichFromRegistry â€” minCompliantVersion for all bump tiers (#2
       time: {
         '1.0.0': daysAgo(900),
         '1.5.0': daysAgo(40), // minor, compliant
-        '2.0.0': daysAgo(55), // major, compliant, oldest compliant overall â€” should win
-        '3.0.0': daysAgo(400), // major, breaches the threshold, drives major_overdue
+        '2.0.0': daysAgo(400), // major, breaches the threshold, drives major_overdue
+        '2.1.0': daysAgo(55), // major, compliant, oldest compliant overall â€” should win
       },
       versions: {},
     });
     const { first } = await callEnrich([pkg], BASE_CONFIG);
     expect(first()?.overdueTier).toBe('major');
-    expect(first()?.target?.version).toBe('2.0.0');
+    expect(first()?.target?.version).toBe('2.1.0');
     expect(first()?.target?.releasedDaysAgo).toBe(55);
   });
 
@@ -758,7 +758,7 @@ describe('enrichFromRegistry â€” minCompliantVersion falls back to latest (
     // minor's only candidate (1.5.0) is within its own 45-day threshold, but
     // installing it leaves 2.0.0 sitting there as a 90-day-old major, past
     // the 60-day threshold. It does not clear the breach, so it is no target;
-    // the major tier's own newest is named instead, flagged as not clearing.
+    // 2.0.0 does, even though it is past its own window (#228).
     const pkg = createMockPackage('mixed-stale-lib', { version: '1.0.0' });
     mockFetch.mockResolvedValueOnce({
       name: 'mixed-stale-lib',
@@ -773,7 +773,7 @@ describe('enrichFromRegistry â€” minCompliantVersion falls back to latest (
     const { first } = await callEnrich([pkg], BASE_CONFIG);
     expect(first()?.overdueTier).toBe('major');
     expect(first()?.target?.version).toBe('2.0.0');
-    expect(first()?.targetClearsBreach).toBe(false);
+    expect(first()?.targetClearsBreach).toBe(true);
   });
 
   it('does not fall back when installed is already on latest â€” nothing newer exists, so it is already compliant', async () => {
