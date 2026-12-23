@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config configs/no-files.config.ts` in `fixtures/` → exit 2, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures/cases/comply-exit-2.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures/cases/comply-exit-2.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-exit-2`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/38f47ee61d293e2c3ed571bf72cad1fbd4f5a60e/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/cc5837bb1c8830fc4873c83de3b09ebe9699bb2e/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
