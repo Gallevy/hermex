@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan` in `fixtures/repos/versus-pooled` → exit 0, as asserted
 
-**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases/versus-pooled.md))
+**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/cases/versus-pooled.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter versus-pooled`</sub>
 
 ## Config
 
-[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -68,13 +68,21 @@ Both branches count the same uses.
 
 Every use this branch counts:
 
+<details markdown="1"><summary><code>@acme/core</code>, call: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/legacy-page.tsx:5](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/legacy-page.tsx#L5) | <code>const theme = createTheme();</code> |
+
+</details>
+
 <details markdown="1"><summary><code>@acme/ui</code>, render: 3</summary>
 
 | Where | Code |
 | --- | --- |
-| [src/legacy-page.tsx:8](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/legacy-page.tsx#L8) | <code>return &#60;Card theme=&#123;theme&#125; /&#62;;</code> |
-| [src/legacy-settings.tsx:6](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L6) | <code>&#60;Panel&#62;</code> |
-| [src/legacy-settings.tsx:7](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L7) | <code>&#60;Button&#62;</code> |
+| [src/legacy-page.tsx:8](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/legacy-page.tsx#L8) | <code>return &#60;Card theme=&#123;theme&#125; /&#62;;</code> |
+| [src/legacy-settings.tsx:6](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L6) | <code>&#60;Panel&#62;</code> |
+| [src/legacy-settings.tsx:7](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L7) | <code>&#60;Button&#62;</code> |
 
 </details>
 
@@ -82,7 +90,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy-settings.tsx:8](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L8) | <code>&#60;GearIcon /&#62;</code> |
+| [src/legacy-settings.tsx:8](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L8) | <code>&#60;GearIcon /&#62;</code> |
 
 </details>
 
@@ -90,9 +98,9 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/new-page.tsx:5](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/new-page.tsx#L5) | <code>&#60;Card&#62;</code> |
-| [src/new-page.tsx:6](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/new-page.tsx#L6) | <code>&#60;Button /&#62;</code> |
-| [src/new-settings.tsx:4](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/versus-pooled/src/new-settings.tsx#L4) | <code>return &#60;Panel /&#62;;</code> |
+| [src/new-page.tsx:5](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/new-page.tsx#L5) | <code>&#60;Card&#62;</code> |
+| [src/new-page.tsx:6](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/new-page.tsx#L6) | <code>&#60;Button /&#62;</code> |
+| [src/new-settings.tsx:4](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/versus-pooled/src/new-settings.tsx#L4) | <code>return &#60;Panel /&#62;;</code> |
 
 </details>
 
@@ -111,25 +119,25 @@ hermex v<version>
 
   Design system (array)
   ──────────────────────────────────────────────────
-  @acme/ui, @acme/core, @acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+  @acme/ui, @acme/core, @acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders, 1 call)
     ↳ @acme/ui     (2 files, 3 renders)
-    ↳ @acme/core   (1 file)
+    ↳ @acme/core   (1 file, 1 call)
     ↳ @acme/icons  (1 file, 1 render)
   @new/ds                            ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
   Design system (glob)
   ──────────────────────────────────────────────────
-  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders)
+  @acme/*  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 4 renders, 1 call)
     ↳ @acme/ui     (2 files, 3 renders)
-    ↳ @acme/core   (1 file)
+    ↳ @acme/core   (1 file, 1 call)
     ↳ @acme/icons  (1 file, 1 render)
   @new/ds  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
   Design system (glob, icons excluded)
   ──────────────────────────────────────────────────
-  @acme/*, !@acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
+  @acme/*, !@acme/icons  ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders, 1 call)
     ↳ @acme/ui    (2 files, 3 renders)
-    ↳ @acme/core  (1 file)
+    ↳ @acme/core  (1 file, 1 call)
   @new/ds                ███████████████░░░░░░░░░░░░░░░ 50.0% (2 files, 3 renders)
 
 
@@ -158,7 +166,7 @@ Total: 23 patterns detected
 ├─────────────────────┼───────┤
 │ External Components │ 7     │
 ├─────────────────────┼───────┤
-│ Total Usages        │ 7     │
+│ Total Usages        │ 8     │
 └─────────────────────┴───────┘
 ```
 

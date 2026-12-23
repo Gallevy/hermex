@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-npm` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/cases/lockfile-npm.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/cases/lockfile-npm.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-npm`</sub>
 
@@ -28,12 +28,20 @@ Both branches count the same uses.
 
 Every use this branch counts:
 
+<details markdown="1"><summary><code>react</code>, call: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+
+</details>
+
 <details markdown="1"><summary><code>@design-system/foundation</code>, render: 2</summary>
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
-| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
 
 </details>
 
@@ -41,7 +49,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/ad149e0b2ae23bdc791fc11c1bb3a8e149972e3f/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/ff61d9ca73e77b5aba7a02e8766046638b4aea6d/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
 
 </details>
 
@@ -155,8 +163,11 @@ Every use this branch counts:
       ],
       "componentCount": 2,
       "usageCount": 2,
+      "renderCount": 2,
+      "callCount": 0,
+      "otherCount": 0,
       "importingFileCount": 1,
-      "percentage": 66.66666666666666,
+      "percentage": 50,
       "hasVersionConflict": false,
       "allVersions": [
         "2.5.0"
@@ -171,8 +182,11 @@ Every use this branch counts:
       ],
       "componentCount": 1,
       "usageCount": 1,
+      "renderCount": 1,
+      "callCount": 0,
+      "otherCount": 0,
       "importingFileCount": 1,
-      "percentage": 33.33333333333333,
+      "percentage": 25,
       "hasVersionConflict": false,
       "allVersions": [
         "1.2.3"
@@ -186,9 +200,12 @@ Every use this branch counts:
         "dependencies"
       ],
       "componentCount": 0,
-      "usageCount": 0,
+      "usageCount": 1,
+      "renderCount": 0,
+      "callCount": 1,
+      "otherCount": 0,
       "importingFileCount": 1,
-      "percentage": 0,
+      "percentage": 25,
       "hasVersionConflict": false,
       "allVersions": [
         "18.2.0"
@@ -203,6 +220,9 @@ Every use this branch counts:
       ],
       "componentCount": 0,
       "usageCount": 0,
+      "renderCount": 0,
+      "callCount": 0,
+      "otherCount": 0,
       "importingFileCount": 0,
       "percentage": 0,
       "hasVersionConflict": false,
