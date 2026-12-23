@@ -20,7 +20,6 @@ re-checked against the code and its issue.
 | [034](034-dead-code-and-typecheck-tests.md) | Delete dead exports, retire the docs generator, type-check `tests/` | [#116](https://github.com/Gallevy/hermex/issues/116) | Coordinate with 022. |
 | [035](035-coverage-record-and-verdict.md) | Record why each file was skipped; let `comply` fail on degraded coverage | [#129](https://github.com/Gallevy/hermex/issues/129) | Encodes assumptions #129 has not decided. |
 | [036](036-authenticated-registry-cache.md) | Cache authenticated registry responses | — | From #112, now closed. Encodes assumptions. The cache is still off whenever a token is set (`src/npm-registry/cache.ts`). |
-| [038](038-props-per-usage-and-values.md) | Record props per JSX usage and their static values | [#103](https://github.com/Gallevy/hermex/issues/103) | Encodes assumptions. Depends on 022. |
 | [047](047-shared-cli-table-factory.md) | One factory for the five `cli-table3` report tables | — | From PR #53, refreshed against the current code. |
 
 ## Plan 016: two directions
