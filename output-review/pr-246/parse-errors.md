@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/parse-errors.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/cases/parse-errors.md))
+**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/cases/parse-errors.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter parse-errors`</sub>
 
 ## Config
 
-[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
 
 ```json
 {

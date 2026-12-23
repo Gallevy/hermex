@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/all-sections.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/configs/all-sections.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/README.md)) · **Case** [`scan-human-all-sections`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/cases/scan-human-all-sections.md))
+**Config** [`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/configs/all-sections.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/README.md)) · **Case** [`scan-human-all-sections`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/cases/scan-human-all-sections.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-human-all-sections`</sub>
 
 ## Config
 
-[`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/54f8a286fd96648a1cfc8d588321c11dc606019a/fixtures/configs/all-sections.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/all-sections.config.ts`](https://github.com/Gallevy/hermex/blob/9114497114c59bb288f8643e2239940ff19f1c6e/fixtures/configs/all-sections.config.ts) — resolved, as the loader sees it
 
 ```json
 {
