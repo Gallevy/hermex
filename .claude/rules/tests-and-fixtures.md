@@ -1,0 +1,14 @@
+---
+paths:
+  - "tests/**"
+  - "fixtures/**"
+---
+
+# Tests and fixtures
+
+- `fixtures/` is excluded from oxfmt, oxlint and `tsc`. A syntax error in
+  `fixtures/cases.ts` only shows up in `pnpm run test:output`.
+- `tests/` is not type-checked: `tsconfig.json` includes only `src/` and
+  `scripts/`, and vitest strips types without checking them.
+- Unit tests cover logic and edge cases. Output-review cases stay few and cover
+  major user-visible behavior (see `fixtures/README.md`).

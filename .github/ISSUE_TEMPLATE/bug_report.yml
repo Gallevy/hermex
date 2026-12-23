@@ -1,0 +1,48 @@
+name: Bug report
+description: hermex crashes, prints something wrong, or gives the wrong verdict
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: What hermex does now, with the exact output if you have it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest config, source file and command that show it. Remove anything private.
+      placeholder: |
+        1. hermex.config.ts: ...
+        2. src/app.tsx: ...
+        3. Run `npx hermex comply`
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: hermex version
+      description: Output of `npx hermex --version`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, package manager and its version, OS.
+      placeholder: Node 24, pnpm 12.1, macOS
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open and closed issues for this bug.
+          required: true
