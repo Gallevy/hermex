@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/minimal.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures/configs/minimal.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures/README.md)) · **Case** [`scan-human-minimal`](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures/cases/scan-human-minimal.md))
+**Config** [`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures/configs/minimal.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures/README.md)) · **Case** [`scan-human-minimal`](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures/cases/scan-human-minimal.md))
 
 **Must not appear anywhere in stdout** `📦 Packages`, `⚛️ Components`, `🔍 Rules`, `⚖️ Versus`
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/647854334d75c644b8f6208c592ff9b4b6208e38/fixtures/configs/minimal.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/minimal.config.ts`](https://github.com/Gallevy/hermex/blob/be45dc3b1f559e95918f3bf57776c365a8deea95/fixtures/configs/minimal.config.ts) — resolved, as the loader sees it
 
 ```json
 {
