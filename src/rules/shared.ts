@@ -96,11 +96,9 @@ export interface NoOutdatedPackagesViolation extends BaseViolation<'no-outdated-
   overdueTier: OverdueTier;
   /** How far past its threshold the governing tier is. */
   daysOverdue: number;
-  /** What to upgrade to, per the entry's `target` strategy (#216). */
+  /** What to upgrade to, per the entry's `target` strategy (#216). Always
+   * clears the breach (#228). */
   target: { version: string; semverBump: SemverBump; releasedDaysAgo: number };
-  /** Whether adopting `target` clears the breach. False when no in-window
-   * release does and `target` is the breached tier's newest (#26). */
-  targetClearsBreach: boolean;
   /** Which copies the verdict counted: 'root' only the direct dependency,
    * 'tree' every resolved copy (#57). */
   scope: 'root' | 'tree';

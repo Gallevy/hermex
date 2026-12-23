@@ -139,7 +139,6 @@ describe('assessPackage — target', () => {
       version: '2.4.0',
       semverBump: 'major',
     });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   // Being on the newest release is always compliant (#26), so a release past
@@ -158,7 +157,6 @@ describe('assessPackage — target', () => {
       version: '2.5.0',
       semverBump: 'major',
     });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   // The overdue minor would leave 2.0.0 overdue, so installing it would
@@ -210,7 +208,6 @@ describe('assessPackage — target', () => {
       version: '1.0.0',
       semverBump: 'major',
     });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   // In window relative to the installed 1.0.0 is not enough: once 2.4.0 is
@@ -229,7 +226,6 @@ describe('assessPackage — target', () => {
     });
     const assessment = assessPackage(releases, ROOT);
     expect(assessment.target).toMatchObject({ version: '2.5.0' });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   // The same check inside one minor line: with a patch threshold, an old
@@ -248,7 +244,6 @@ describe('assessPackage — target', () => {
     const assessment = assessPackage(releases, ROOT);
     // 4.4.2 would face a 35-day 4.4.3 (patch: 30); 4.4.3 faces only 10 days.
     expect(assessment.target).toMatchObject({ version: '4.4.3' });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   // 2.4.0 is in its window, but installing it leaves 3.0.0 overdue.
@@ -264,7 +259,6 @@ describe('assessPackage — target', () => {
     });
     const assessment = assessPackage(releases, ROOT);
     expect(assessment.target).toMatchObject({ version: '3.0.0' });
-    expect(assessment.targetClearsBreach).toBe(true);
   });
 
   describe("target: 'latest-patch' (#198)", () => {
@@ -303,7 +297,6 @@ describe('assessPackage — target', () => {
         semverBump: 'minor',
         releasedDaysAgo: 0,
       });
-      expect(assessment.targetClearsBreach).toBe(true);
     });
 
     // A newer minor line exists but is not needed to comply: the strategy
@@ -324,7 +317,6 @@ describe('assessPackage — target', () => {
         target: 'latest-patch',
       });
       expect(assessment.target).toMatchObject({ version: '4.4.5' });
-      expect(assessment.targetClearsBreach).toBe(true);
     });
 
     it('applies to a target past its window too (#228)', () => {
@@ -476,7 +468,6 @@ describe('evaluateOutdatedPackages', () => {
     );
     expect(insideViolation).toMatchObject({
       target: { version: '1.2.0', semverBump: 'minor', releasedDaysAgo: 10 },
-      targetClearsBreach: true,
     });
 
     const [pastViolation] = evaluateOutdatedPackages(
@@ -485,7 +476,6 @@ describe('evaluateOutdatedPackages', () => {
     );
     expect(pastViolation).toMatchObject({
       target: { version: '2.0.0', semverBump: 'major', releasedDaysAgo: 100 },
-      targetClearsBreach: true,
     });
   });
 

@@ -831,12 +831,11 @@ Every resolved copy is listed, root and nested alike, flagged but unranked. **Th
   "overdueTier": "minor",
   "daysOverdue": 946,
   "target": { "version": "2.30.1", "semverBump": "minor", "releasedDaysAgo": 600 },
-  "targetClearsBreach": true,
   "scope": "root"
 }
 ```
 
-`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy, and `targetClearsBreach` is always `true` on a violation: adopting `target` makes the package compliant.
+`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy; adopting it always makes the package compliant.
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 

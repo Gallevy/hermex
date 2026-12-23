@@ -773,7 +773,6 @@ describe('enrichFromRegistry â€” minCompliantVersion falls back to latest (
     const { first } = await callEnrich([pkg], BASE_CONFIG);
     expect(first()?.overdueTier).toBe('major');
     expect(first()?.target?.version).toBe('2.0.0');
-    expect(first()?.targetClearsBreach).toBe(true);
   });
 
   it('does not fall back when installed is already on latest â€” nothing newer exists, so it is already compliant', async () => {
