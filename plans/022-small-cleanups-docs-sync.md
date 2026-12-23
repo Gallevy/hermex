@@ -12,6 +12,8 @@
 > state" excerpts against the live code before proceeding; on a mismatch,
 > treat it as a STOP condition.
 
+> **Only steps 4 and 5 are left.** Steps 1 to 3 are done.
+
 ## Status
 
 - **Priority**: P3
