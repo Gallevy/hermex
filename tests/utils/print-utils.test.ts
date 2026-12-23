@@ -64,6 +64,7 @@ const OUTDATED_RULES: ResolvedReleaseAgeRuleConfig[] = [
     patterns: ['**'],
     thresholds: { patch: 30, minor: 45, major: 60 },
     scope: 'root',
+    target: 'oldest',
   },
 ];
 

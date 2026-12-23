@@ -80,12 +80,14 @@ function rulesFor(config: LegacyConfig): ResolvedReleaseAgeRuleConfig[] {
       patterns: ['**'],
       thresholds: config.thresholds,
       scope: config.scope,
+      target: 'oldest',
     },
     {
       severity: 'error',
       patterns: config.enforceOn,
       thresholds: config.thresholds,
       scope: config.scope,
+      target: 'oldest',
     },
   ];
 }
