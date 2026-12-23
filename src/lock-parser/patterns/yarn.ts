@@ -52,7 +52,7 @@ function collectRootRanges(
 
 export class YarnLockfileAdapter implements LockfileAdapter {
   name = 'yarn';
-  supportedVersions = ['v1', 'v2+'];
+  supportedVersions = ['v1'];
 
   detect(projectPath: string): string | null {
     const lockfilePath = path.join(projectPath, 'yarn.lock');

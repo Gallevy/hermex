@@ -11,3 +11,5 @@
 A run that does find a mandatory violation still exits `1`.
 
 In the JSON, `compliance.status` can now be `incomplete`, with `compliant: false`. `summary` gains `filesFailed`, `lockfileFailed` and `registryLookupsFailed`.
+
+Yarn 2+ lockfiles were never parsed, so `comply` now exits `2` on those repos when it finds no mandatory violation. The lockfile line no longer lists `v2+` as supported.
