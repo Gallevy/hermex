@@ -8,6 +8,7 @@ export type {
   RuleConfig,
   PackageFieldRule,
   MaxFileSizeRule,
+  RequireUsageRule,
   EngineVersionRule,
   CodeownersRule,
   ReleaseAgeRuleConfig,

@@ -27,6 +27,16 @@ export interface NoFilesViolation extends BaseViolation<'no-files'> {
 }
 export type RequireFilesViolation = BaseViolation<'require-files'>;
 export type RequirePackagesViolation = BaseViolation<'require-packages'>;
+
+/**
+ * One violation per `require-usage` entry: the counts are pooled across
+ * every package matching `patterns`, so no single package is the subject.
+ */
+export interface RequireUsageViolation extends BaseViolation<'require-usage'> {
+  /** Combined `usageCount` of the matching packages. */
+  usage: number;
+  minUsage: number;
+}
 export type RequireScriptsViolation = BaseViolation<'require-scripts'>;
 
 export interface RequireCodeownersViolation extends BaseViolation<'require-codeowners'> {
@@ -115,6 +125,7 @@ export type CoreRuleViolation =
   | RequireFilesViolation
   | MaxFileSizeViolation
   | RequirePackagesViolation
+  | RequireUsageViolation
   | NoPackagesViolation
   | NoDeprecatedPackagesViolation
   | RequireScriptsViolation

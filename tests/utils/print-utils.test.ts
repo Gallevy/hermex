@@ -1142,6 +1142,24 @@ describe('printRules', () => {
     expect(output).toContain('not installed');
   });
 
+  it('prints a require-usage row with the pooled usage and the threshold', () => {
+    const violation: RuleViolation = {
+      ruleId: 'require-usage',
+      severity: 'error',
+      patterns: ['@acme/ds', '@acme/ds-*'],
+      usage: 1,
+      minUsage: 20,
+    };
+    printRules(makeAggregated({ ruleViolations: [violation] }));
+    const output = stripAnsi(
+      consoleSpy.mock.calls.map((call) => call.join(' ')).join('\n'),
+    );
+    expect(output).toContain('require-usage');
+    expect(output).toContain(
+      '@acme/ds, @acme/ds-* used 1 time, needs at least 20',
+    );
+  });
+
   it('info-severity violations do not affect errorCount/warnCount in the summary line', () => {
     const infoViolation: RuleViolation = {
       ruleId: 'no-files',

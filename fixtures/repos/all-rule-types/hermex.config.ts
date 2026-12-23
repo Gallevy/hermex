@@ -2,14 +2,14 @@ import type { HermexConfigInput } from '../../../src/config/types.ts';
 
 /**
  * Every rule type hermex has, all firing at once, at three different
- * severities. The primary fixture repo only ever trips three of the twelve —
+ * severities. The primary fixture repo only ever trips three of the thirteen —
  * so without this repo the rules table has never been reviewed with an
  * `require-engine-version` row, a `require-codeowners` row, or either of the
  * package-field shapes in it, and nothing would catch a renderer that
  * mishandles `fieldPath` / `installedRange` / a long `matchedFiles` list.
  * `no-outdated-packages` is the only rule that never renders a Rules-table row at
  * all (its display is the Packages table) — this is the only case that
- * exercises it alongside the other eleven in one run. `moment` is both
+ * exercises it alongside the other twelve in one run. `moment` is both
  * forbidden and deprecated here, which makes it the one row anywhere in the
  * fixtures that carries two Status badges at different severities.
  *
@@ -58,6 +58,11 @@ export default {
     ],
     'require-packages': [
       { severity: 'error', patterns: ['typescript'], message: 'TypeScript is required' },
+    ],
+    // react is used, just not enough: the row reports the pooled count
+    // against the threshold.
+    'require-usage': [
+      { severity: 'warn', patterns: ['react'], minUsage: 10, message: 'Build on the shared UI kit' },
     ],
     'require-scripts': [
       { severity: 'error', patterns: ['build', 'test'], message: 'Required npm scripts' },

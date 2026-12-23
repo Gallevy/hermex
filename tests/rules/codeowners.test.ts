@@ -19,6 +19,7 @@ const emptyRules: ResolvedRulesConfig = {
   'no-deprecated-packages': [],
   'no-outdated-packages': [],
   'require-packages': [],
+  'require-usage': [],
   'require-scripts': [],
   'require-package-fields': [],
   'no-package-fields': [],

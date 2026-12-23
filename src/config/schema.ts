@@ -62,6 +62,16 @@ const MaxFileSizeRuleOrArraySchema = z.union([
   z.array(MaxFileSizeRuleSchema),
 ]);
 
+const RequireUsageRuleSchema = RuleConfigSchema.extend({
+  /** The matching packages' pooled `usageCount` must reach this */
+  minUsage: z.number().int().positive(),
+}).strict();
+
+const RequireUsageRuleOrArraySchema = z.union([
+  RequireUsageRuleSchema,
+  z.array(RequireUsageRuleSchema),
+]);
+
 const EngineVersionRuleSchema = z
   .object({
     severity: RuleSeveritySchema,
@@ -118,6 +128,7 @@ const OverrideRulesSchema = z
     'no-packages': RuleConfigOrArraySchema.optional(),
     'no-deprecated-packages': RuleConfigOrArraySchema.optional(),
     'require-packages': RuleConfigOrArraySchema.optional(),
+    'require-usage': RequireUsageRuleOrArraySchema.optional(),
     'require-scripts': RuleConfigOrArraySchema.optional(),
     'require-package-fields': PackageFieldRuleOrArraySchema.optional(),
     'no-package-fields': PackageFieldRuleOrArraySchema.optional(),
@@ -278,6 +289,12 @@ export const HermexConfigSchema = z
          */
         'no-deprecated-packages': RuleConfigOrArraySchema.default([]),
         'require-packages': RuleConfigOrArraySchema.default([]),
+        /**
+         * Fails when the packages matching `patterns` are used fewer than
+         * `minUsage` times in total, counted as in `usageCount`. Whether
+         * they are installed is `require-packages`' question, not this one.
+         */
+        'require-usage': RequireUsageRuleOrArraySchema.default([]),
         'require-scripts': RuleConfigOrArraySchema.default([]),
         'require-package-fields': PackageFieldRuleOrArraySchema.default([]),
         'no-package-fields': PackageFieldRuleOrArraySchema.default([]),
@@ -295,6 +312,7 @@ export const HermexConfigSchema = z
         'no-packages': [] as RuleConfig[],
         'no-deprecated-packages': [] as RuleConfig[],
         'require-packages': [] as RuleConfig[],
+        'require-usage': [] as RequireUsageRule[],
         'require-scripts': [] as RuleConfig[],
         'require-package-fields': [] as PackageFieldRule[],
         'no-package-fields': [] as PackageFieldRule[],
@@ -369,6 +387,7 @@ export type RuleConfig = z.infer<typeof RuleConfigSchema>;
 export type PackageFieldRule = z.infer<typeof PackageFieldRuleSchema>;
 /** `maxSize` is normalized to whole bytes on parse — authored as `number | string`, read as `number`. */
 export type MaxFileSizeRule = z.infer<typeof MaxFileSizeRuleSchema>;
+export type RequireUsageRule = z.infer<typeof RequireUsageRuleSchema>;
 export type EngineVersionRule = z.infer<typeof EngineVersionRuleSchema>;
 export type CodeownersRule = z.infer<typeof CodeownersRuleSchema>;
 export type ReleaseAgeRuleConfig = z.infer<typeof ReleaseAgeRuleConfigSchema>;

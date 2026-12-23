@@ -6,6 +6,7 @@ import type {
   RuleConfig,
   PackageFieldRule,
   MaxFileSizeRule,
+  RequireUsageRule,
   EngineVersionRule,
   CodeownersRule,
   ReleaseAgeRuleConfig,
@@ -22,6 +23,7 @@ type Resolved<T extends { severity: string }> = T & {
 export type ResolvedRuleConfig = Resolved<RuleConfig>;
 export type ResolvedPackageFieldRule = Resolved<PackageFieldRule>;
 export type ResolvedMaxFileSizeRule = Resolved<MaxFileSizeRule>;
+export type ResolvedRequireUsageRule = Resolved<RequireUsageRule>;
 export type ResolvedEngineVersionRule = Resolved<EngineVersionRule>;
 export type ResolvedCodeownersRule = Resolved<CodeownersRule>;
 /**
@@ -42,6 +44,7 @@ export interface ResolvedRulesConfig {
   'no-packages': ResolvedRuleConfig[];
   'no-deprecated-packages': ResolvedDeprecatedPackagesRuleConfig[];
   'require-packages': ResolvedRuleConfig[];
+  'require-usage': ResolvedRequireUsageRule[];
   'require-scripts': ResolvedRuleConfig[];
   'require-package-fields': ResolvedPackageFieldRule[];
   'no-package-fields': ResolvedPackageFieldRule[];
@@ -138,6 +141,7 @@ function resolveRules(rules: RulesConfig): ResolvedRulesConfig {
       [],
       toArray(rules['require-packages']),
     ),
+    'require-usage': upsertPatternRules([], toArray(rules['require-usage'])),
     'require-scripts': upsertPatternRules(
       [],
       toArray(rules['require-scripts']),
@@ -219,6 +223,12 @@ export function applyOverrides(
           rules['require-packages'] = upsertPatternRules(
             rules['require-packages'],
             toArray(o['require-packages']),
+          );
+        }
+        if (o['require-usage'] !== undefined) {
+          rules['require-usage'] = upsertPatternRules(
+            rules['require-usage'],
+            toArray(o['require-usage']),
           );
         }
         if (o['require-scripts'] !== undefined) {

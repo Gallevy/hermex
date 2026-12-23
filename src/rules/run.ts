@@ -4,6 +4,7 @@ import type { PackageInventoryEntry } from '../utils/package-inventory';
 import {
   detectForbiddenPackages,
   detectRequiredPackages,
+  detectRequiredUsage,
 } from '../utils/package-rules';
 import { evaluateRules } from './evaluator';
 import { evaluateRegistryRules, needsRegistry } from './registry-rules';
@@ -51,6 +52,7 @@ export async function runRules({
   const violations: RuleViolation[] = [
     ...detectForbiddenPackages(inventory, config),
     ...detectRequiredPackages(inventory, config),
+    ...detectRequiredUsage(inventory, config),
     ...evaluateRules(repoPath, config.rules, config.excludes, files),
   ];
 

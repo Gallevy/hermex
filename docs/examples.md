@@ -239,7 +239,7 @@ same set of strings), not a glob comparison — write the override's
 
 Every rule type supports this (`no-files`, `require-files`,
 `max-file-size`, `no-packages`, `no-deprecated-packages`, `require-packages`,
-`require-scripts`, `require-package-fields`, `no-package-fields`,
+`require-usage`, `require-scripts`, `require-package-fields`, `no-package-fields`,
 `require-engine-version`). The
 exception is `require-codeowners`, which only ever holds a single rule — any
 matching override's `require-codeowners` replaces the base one outright, and
@@ -400,6 +400,52 @@ In the JSON output, each hit is an ordinary entry in `ruleViolations` with `rule
 ```
 
 A glob rule that matches several packages produces one entry per package, all sharing the same `patterns`.
+
+### Required Usage
+
+`require-packages` only checks that a package is installed, so adding it to `package.json` is enough to
+pass. `require-usage` checks that the code actually uses it:
+
+```ts
+export default defineConfig({
+  rules: {
+    'require-usage': [
+      {
+        severity: 'error',
+        patterns: ['@acme/ds', '@acme/ds-*'],
+        minUsage: 20,
+        message: 'Build screens with the design system',
+      },
+    ],
+  },
+});
+```
+
+The entry fails when the packages matching `patterns` are used fewer than `minUsage` times **in total**.
+A use is what `usageCount` counts (see [What `packages[]` contains](#what-packages-contains)): renders, calls
+and other uses. Unused imports, type-only imports and side-effect imports such as
+`import '@acme/ds/styles.css'` count 0, so none of them can satisfy the rule.
+
+- `minUsage` is required and must be a positive integer.
+- Installation is not checked. A package that is used but not declared passes, and one that is declared
+  but unused fails. Pair it with `require-packages` to require both.
+- `packages.ignore` does not exempt a package: it hides a package from the report, it doesn't stop it
+  counting.
+- Only scanned files count, so `includes` and `excludes` decide whether stories and tests count.
+
+Each failing entry is one row in the Rules table, `@acme/ds, @acme/ds-* used 3 times, needs at least 20`,
+and one entry in `ruleViolations`:
+
+```jsonc
+{
+  "ruleId": "require-usage",
+  "severity": "error",
+  "patterns": ["@acme/ds", "@acme/ds-*"],
+  "message": "Build screens with the design system",
+  "usage": 3, // pooled usageCount of every matching package
+  "minUsage": 20
+}
+```
 
 ### Deprecated Packages
 
@@ -783,7 +829,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `packages` | Every package the repo owns — see below. Carries version, `declaredIn`, usage counts, `deprecated` (npm's notice, when the registry was consulted) and `releases` — the registry timeline — whenever the registry was consulted. |
 | `components` | Every component found, with its source package, usage count and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |
-| `ruleViolations` | **Every rule hit, in one list** — `no-files`, `require-files`, `max-file-size`, `require-packages`, `no-packages`, `no-deprecated-packages`, `require-scripts`, `require-package-fields`, `no-package-fields`, `require-engine-version`, `require-codeowners`, `no-outdated-packages`. Filter on `ruleId`. |
+| `ruleViolations` | **Every rule hit, in one list** — `no-files`, `require-files`, `max-file-size`, `require-packages`, `require-usage`, `no-packages`, `no-deprecated-packages`, `require-scripts`, `require-package-fields`, `no-package-fields`, `require-engine-version`, `require-codeowners`, `no-outdated-packages`. Filter on `ruleId`. |
 | `compliance` | The canonical verdict — see above. |
 
 `ruleViolations` is the single source of truth for rule hits. Entries share a common shape (`ruleId`, `severity`, `patterns`, `message?`, `matchedFiles`) and add per-type fields where they apply: `packageName` for `no-packages`, `packageName`/`deprecated` for `no-deprecated-packages`, `fieldPath`/`actualValue` for the package-field rules, `maxSizeBytes`/`oversizeFiles` for `max-file-size`, `installedRange`/`requiredRange` for `require-engine-version`, `measuredVersion`/`overdueTier`/`scope` for `no-outdated-packages`.

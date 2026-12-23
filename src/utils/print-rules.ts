@@ -22,6 +22,8 @@ export function formatRuleType(violation: RuleViolation): string {
       return 'max-file-size';
     case 'require-packages':
       return 'require-packages';
+    case 'require-usage':
+      return 'require-usage';
     case 'no-packages':
       return 'no-packages';
     case 'no-deprecated-packages':
@@ -86,6 +88,9 @@ function describeGroup(group: CoreRuleViolation[]): string {
 
     case 'require-packages':
       return `${patterns} not installed${suffix}`;
+
+    case 'require-usage':
+      return `${patterns} used ${chalk.yellow(v0.usage)} ${v0.usage === 1 ? 'time' : 'times'}, needs at least ${chalk.cyan(v0.minUsage)}${suffix}`;
 
     case 'require-scripts':
       return `script ${patterns} missing in package.json${suffix}`;

@@ -3,6 +3,7 @@ import {
   detectDeprecatedPackages,
   detectForbiddenPackages,
   detectRequiredPackages,
+  detectRequiredUsage,
 } from '../../src/utils/package-rules';
 import { HermexConfigSchema } from '../../src/config/schema';
 import type { HermexConfigInput } from '../../src/config/schema';
@@ -371,6 +372,194 @@ describe('detectRequiredPackages', () => {
     });
 
     expect(detectRequiredPackages([], config)).toEqual([]);
+  });
+});
+
+describe('detectRequiredUsage', () => {
+  const usedTimes = (name: string, usageCount: number) =>
+    createMockInventoryEntry(name, { usageCount });
+
+  it('passes when usage reaches minUsage exactly', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 3 },
+        ],
+      },
+    });
+
+    expect(detectRequiredUsage([usedTimes('@acme/ds', 3)], config)).toEqual([]);
+  });
+
+  it('yields one violation carrying usage and minUsage when below the threshold', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          {
+            severity: 'warn',
+            patterns: ['@acme/ds'],
+            minUsage: 3,
+            message: 'Adopt the design system',
+          },
+        ],
+      },
+    });
+
+    expect(detectRequiredUsage([usedTimes('@acme/ds', 2)], config)).toEqual([
+      {
+        ruleId: 'require-usage',
+        severity: 'warn',
+        patterns: ['@acme/ds'],
+        message: 'Adopt the design system',
+        usage: 2,
+        minUsage: 3,
+      },
+    ]);
+  });
+
+  it('pools usage across every package matching the patterns into one violation', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          {
+            severity: 'error',
+            patterns: ['@acme/ds', '@acme/ds-*'],
+            minUsage: 10,
+          },
+        ],
+      },
+    });
+    const inventory = [
+      usedTimes('@acme/ds', 2),
+      usedTimes('@acme/ds-icons', 3),
+      usedTimes('@other/ds', 50),
+    ];
+
+    const violations = detectRequiredUsage(inventory, config);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ usage: 5, minUsage: 10 });
+  });
+
+  it('fails an installed but unused package', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 1 },
+        ],
+      },
+    });
+
+    expect(
+      detectRequiredUsage([declaredOnly('@acme/ds')], config),
+    ).toMatchObject([{ usage: 0 }]);
+  });
+
+  it('fails with usage 0 when no package matches', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 1 },
+        ],
+      },
+    });
+
+    expect(detectRequiredUsage([], config)).toMatchObject([{ usage: 0 }]);
+  });
+
+  it('passes a used package that is neither declared nor installed', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 1 },
+        ],
+      },
+    });
+    const phantom = createMockInventoryEntry('@acme/ds', {
+      declaredIn: [],
+      rootVersion: null,
+      version: null,
+      allVersions: [],
+      usageCount: 4,
+    });
+
+    expect(detectRequiredUsage([phantom], config)).toEqual([]);
+  });
+
+  it('still counts a package matched by packages.ignore', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 1 },
+        ],
+      },
+    });
+    const ignored = createMockInventoryEntry('@acme/ds', {
+      ignored: true,
+      usageCount: 1,
+    });
+
+    expect(detectRequiredUsage([ignored], config)).toEqual([]);
+  });
+
+  it('evaluates each entry on its own', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 1 },
+          { severity: 'warn', patterns: ['@acme/charts'], minUsage: 5 },
+        ],
+      },
+    });
+    const inventory = [usedTimes('@acme/ds', 1), usedTimes('@acme/charts', 4)];
+
+    expect(detectRequiredUsage(inventory, config)).toMatchObject([
+      { patterns: ['@acme/charts'], usage: 4, minUsage: 5 },
+    ]);
+  });
+
+  it('a require-usage rule authored with severity "off" never runs', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'off', patterns: ['@acme/ds'], minUsage: 1 },
+        ],
+      },
+    });
+
+    expect(detectRequiredUsage([], config)).toEqual([]);
+  });
+});
+
+describe('require-usage schema', () => {
+  const parse = (minUsage: unknown) =>
+    HermexConfigSchema.safeParse({
+      rules: {
+        'require-usage': { severity: 'error', patterns: ['x'], minUsage },
+      },
+    }).success;
+
+  it('accepts a positive integer minUsage', () => {
+    expect(parse(1)).toBe(true);
+  });
+
+  it.each([0, -1, 1.5, '3', undefined])('rejects minUsage %s', (value) => {
+    expect(parse(value)).toBe(false);
+  });
+
+  it('rejects an unknown field', () => {
+    expect(
+      HermexConfigSchema.safeParse({
+        rules: {
+          'require-usage': {
+            severity: 'error',
+            patterns: ['x'],
+            minUsage: 1,
+            minFiles: 1,
+          },
+        },
+      }).success,
+    ).toBe(false);
   });
 });
 

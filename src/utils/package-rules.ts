@@ -78,6 +78,40 @@ export function detectRequiredPackages(
 }
 
 /**
+ * Pools `usageCount` over every package matching an entry's `patterns` and
+ * compares it with `minUsage`. Usage alone decides: a phantom dependency
+ * passes, and `ignored` packages still count, as in `detectRequiredPackages`.
+ */
+export function detectRequiredUsage(
+  inventory: PackageInventoryEntry[],
+  config?: ResolvedHermexConfig,
+): RuleViolation[] {
+  const usageRules = config?.rules['require-usage'] ?? [];
+  if (usageRules.length === 0) return [];
+
+  const violations: RuleViolation[] = [];
+  for (const rule of usageRules) {
+    let usage = 0;
+    for (const entry of inventory) {
+      if (micromatch.isMatch(entry.packageName, rule.patterns)) {
+        usage += entry.usageCount;
+      }
+    }
+    if (usage < rule.minUsage) {
+      violations.push({
+        ruleId: 'require-usage',
+        severity: rule.severity,
+        patterns: rule.patterns,
+        message: rule.message,
+        usage,
+        minUsage: rule.minUsage,
+      });
+    }
+  }
+  return violations;
+}
+
+/**
  * Judges the deprecation notice enrichment recorded on each package (#107).
  * Takes `PackageDistribution[]` because `deprecated` only exists after
  * `enrichFromRegistry` runs. One entry governs each package, last match

@@ -63,6 +63,32 @@ describe('applyOverrides', () => {
     ]);
   });
 
+  it('upserts a require-usage override by patterns, replacing the base threshold', () => {
+    const config = createConfig({
+      rules: {
+        'require-usage': [
+          { severity: 'error', patterns: ['@acme/ds'], minUsage: 20 },
+        ],
+      },
+      overrides: [
+        {
+          match: ['@acme/legacy'],
+          rules: {
+            'require-usage': [
+              { severity: 'warn', patterns: ['@acme/ds'], minUsage: 1 },
+            ],
+          },
+        },
+      ],
+    });
+
+    const result = applyOverrides(config, repo('@acme/legacy'));
+
+    expect(result.rules['require-usage']).toEqual([
+      { severity: 'warn', patterns: ['@acme/ds'], minUsage: 1 },
+    ]);
+  });
+
   it('leaves rules untouched when the repo name does not match', () => {
     const config = createConfig({
       rules: {

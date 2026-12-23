@@ -1,11 +1,11 @@
 # `repos/all-rule-types/`
 
-A repo engineered so **every one of the twelve rule types fires at once**, at
+A repo engineered so **every one of the thirteen rule types fires at once**, at
 three different severities.
 
 ## What it proves
 
-The primary fixture repo only ever trips three of the twelve. Without this
+The primary fixture repo only ever trips three of the thirteen. Without this
 repo the rules table has never been reviewed with a `max-file-size` row, an
 `require-engine-version` row, a `codeowners` row, or either of the two
 package-field shapes in it — so nothing would catch a renderer that
@@ -25,6 +25,7 @@ field reports the offending value.
 | `max-file-size` | warn | `assets/logo.svg` is 1410 B, over its 1 KB ceiling |
 | `no-packages` | error | `moment` is declared |
 | `require-packages` | error | `typescript` is not declared |
+| `require-usage` | warn | `react` is used fewer than 10 times |
 | `require-scripts` | error | no `build`, no `test` — only `lint` |
 | `require-package-fields` | warn | `license` is missing |
 | `no-package-fields` | warn | `publishConfig.registry` points at an internal registry |
@@ -71,7 +72,7 @@ reads "have the wrong owner".
 
 | Case | Command | Expects |
 | --- | --- | --- |
-| `comply-all-rule-types` | `hermex comply` | exit 1, every rule type represented — eleven in the Rules table, release-age in the Packages table |
+| `comply-all-rule-types` | `hermex comply` | exit 1, every rule type represented — twelve in the Rules table, release-age in the Packages table |
 | `comply-all-rule-types-json` | `hermex comply --format json` | exit 1, the machine-readable shape of each rule type |
 
 ## Layout
@@ -80,7 +81,7 @@ reads "have the wrong owner".
 .babelrc                 no-files hit
 .github/CODEOWNERS       two of three src files covered
 assets/logo.svg          1410 B, over the 1 KB max-file-size ceiling
-hermex.config.ts         all twelve rules, three severities
+hermex.config.ts         all thirteen rules, three severities
 jest.config.js           no-files hit
 package.json             engines >=16, no license, publishConfig.registry, moment (forbidden + deprecated)
 src/legacy.tsx           owned by the wrong team
