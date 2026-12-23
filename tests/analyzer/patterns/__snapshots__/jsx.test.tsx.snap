@@ -263,7 +263,6 @@ exports[`Parser - Direct Import > should parse direct import 1`] = `
   "summary": {
     "totalComponents": 5,
     "totalImports": 5,
-    "totalUsagePatterns": 13,
   },
   "uses": [
     {

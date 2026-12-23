@@ -779,7 +779,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | Field | What it holds |
 |---|---|
 | `version` | The hermex version that produced the report. |
-| `summary` | Aggregate counts: `filesAnalyzed`, `totalImports`, `totalComponents`, `totalUsagePatterns`, plus `patternCounts` — per-pattern-type usage counts (`imports.named`, `usage.jsx`, …). |
+| `summary` | Aggregate counts: `filesAnalyzed`, `totalImports`, `totalComponents`. |
 | `packages` | Every package the repo owns — see below. Carries version, `declaredIn`, usage counts, `deprecated` (npm's notice, when the registry was consulted) and `releases` — the registry timeline — whenever the registry was consulted. |
 | `components` | Every component found, with its source package, usage count and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |
@@ -860,11 +860,8 @@ export default defineConfig({
 | `output.packages: false` | omits `packages` |
 | `output.components: false` | omits `components` |
 | `output.versus: false` | omits `versus` |
-| `output.patterns: false` **and** `output.details: false` | omits `summary.patternCounts` |
 | `output.releases: 'full'` | adds `newer[]`, every newer release, to each `packages[].releases.resolved[]` (JSON only; default `'summary'`) |
 | `output.rules`, `output.summary` | **no effect** — see below |
-
-`patternCounts` is the one field that answers to two toggles, because both human sections render that same array — the Patterns section as a table/chart, the Details section as a flat list. It therefore only drops when *both* are off; gating on `output.patterns` alone would strip it from the JSON while the terminal still printed it under Details. (`output.details` has no other effect on JSON — despite the name, that section prints pattern totals, not per-file records.)
 
 `version`, the `summary` counters, `ruleViolations` and `compliance` are always emitted. They are the machine-readable verdict, and `comply` prints rules in human mode regardless of `output.rules`, so gating them here would make the JSON lossier than the terminal output it mirrors — a silent way to blind CI. `output.summary` has no counterpart either: the human Summary table shows derived metrics (package count, external components, total usages) that share only `filesAnalyzed` with the counters serialized here, so there is no JSON field it cleanly owns.
 
@@ -957,8 +954,6 @@ export default defineConfig({
     summary: 'log', // 'log' | false
     packages: 'table', // 'table' | 'chart' | false
     components: 'table', // 'table' | 'chart' | false
-    patterns: false, // hide patterns section
-    details: false, // hide per-file details
     versus: true, // show versus section
     rules: true, // show compliance section
     releases: 'summary', // JSON only: 'summary' | 'full' (every newer release)
@@ -966,7 +961,7 @@ export default defineConfig({
 });
 ```
 
-These are not human-format-only: `packages`, `components`, `patterns` and `versus` also drop the matching field from `--format json` — see [Trimming the JSON with `output.*`](#trimming-the-json-with-output).
+These are not human-format-only: `packages`, `components` and `versus` also drop the matching field from `--format json` — see [Trimming the JSON with `output.*`](#trimming-the-json-with-output).
 
 ## Full Example
 
@@ -1005,7 +1000,6 @@ export default defineConfig({
     summary: 'log',
     packages: 'table',
     components: 'table',
-    patterns: 'table',
     versus: true,
     rules: true,
   },

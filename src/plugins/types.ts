@@ -79,7 +79,6 @@ export interface PluginInventoryView {
     readonly filesAnalyzed: number;
     readonly totalImports: number;
     readonly totalComponents: number;
-    readonly totalUsagePatterns: number;
   };
   readonly packages: readonly PackageDistribution[];
   readonly components: readonly ComponentUsage[];

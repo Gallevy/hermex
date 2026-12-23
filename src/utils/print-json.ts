@@ -11,10 +11,8 @@ import { toReleasesReport } from '../npm-registry/release-report';
  * `ruleViolations` is the single list of every rule hit (#77).
  *
  * `output.*` toggles omit datasets as they do in the terminal (#63, #91).
- * `summary.patternCounts` drops only when both `output.patterns` and
- * `output.details` are off, since both sections render it. `version`,
- * `summary`, `ruleViolations` and `compliance` are never gated: they are the
- * verdict, and honouring `output.rules` would let a config blind CI.
+ * `version`, `summary`, `ruleViolations` and `compliance` are never gated: they
+ * are the verdict, and honouring `output.rules` would let a config blind CI.
  */
 export function printJson(
   aggregated: AggregatedReport,
@@ -27,10 +25,6 @@ export function printJson(
       filesAnalyzed: aggregated.filesAnalyzed,
       totalImports: aggregated.totalImports,
       totalComponents: aggregated.totalComponents,
-      totalUsagePatterns: aggregated.totalUsagePatterns,
-      ...(output.patterns || output.details
-        ? { patternCounts: aggregated.patternCounts }
-        : {}),
     },
     ...(output.packages
       ? {

@@ -13,8 +13,8 @@ case's working directory.
 
 | Config | Changes | Expected output | Cases |
 | --- | --- | --- | --- |
-| [`all-sections.config.ts`](./all-sections.config.ts) | Every `output.*` section on, including `details` and `patterns`, which the default leaves off. | Every human renderer at once — the only cover the details and patterns renderers get. | `scan-human-all-sections` |
-| [`charts.config.ts`](./charts.config.ts) | `packages`, `components`, `patterns` set to `chart` instead of `table`. | Bar charts. Widths are derived from the largest value per section, so this is what catches scaling and label-alignment regressions. | `scan-human-charts` |
+| [`all-sections.config.ts`](./all-sections.config.ts) | Every `output.*` section switched on explicitly. | Every human renderer at once. | `scan-human-all-sections` |
+| [`charts.config.ts`](./charts.config.ts) | `packages` and `components` set to `chart` instead of `table`. | Bar charts. Widths are derived from the largest value per section, so this is what catches scaling and label-alignment regressions. | `scan-human-charts` |
 | [`minimal.config.ts`](./minimal.config.ts) | Every section off except `summary`. | Summary only. Switched-off sections must be **absent**, not empty and not rendered anyway ([#63](https://github.com/Gallevy/hermex/issues/63)) — the case's `absent` list enforces it. | `scan-human-minimal`, `scan-json-toggles` |
 | [`no-files.config.ts`](./no-files.config.ts) | `includes` that match nothing. | A pipeline failure before analysis. `comply` exits **2** (could not run), `scan` exits **0**. That asymmetry is deliberate and both halves are cases. | `comply-exit-2`, `scan-no-files` |
 | [`overrides.config.ts`](./overrides.config.ts) | An `overrides[]` entry matching `hermex-fixtures`. | Resolved severities, not authored ones: `no-packages` on `moment` drops error → warn, and `require-files` on `.editorconfig` is off and **gone from the table**, not greyed out. Remaining error rules are untouched on purpose — an override that made the repo compliant would prove the rules vanished. | `comply-overrides` |

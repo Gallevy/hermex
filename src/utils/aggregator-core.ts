@@ -17,8 +17,6 @@ import type {
   PackageInventoryEntry,
 } from './package-inventory';
 import { buildPackageInventory } from './package-inventory';
-import type { PatternCount } from './pattern-counter';
-import { countPatterns, getPatternDisplayName } from './pattern-counter';
 import type { VersusResult } from './versus';
 import { calculateVersusResults } from './versus';
 
@@ -30,8 +28,6 @@ export interface AnalysisFacts {
   filesAnalyzed: number;
   totalImports: number;
   totalComponents: number;
-  totalUsagePatterns: number;
-  patternCounts: PatternCount[];
   componentUsage: Map<string, ComponentUsage>;
   topComponents: ComponentUsage[];
   /** Every package known to this run, on all three axes — the list every rule and view below is derived from. */
@@ -74,14 +70,11 @@ export function aggregateReports(
   const importingFiles = new Map<string, Set<string>>();
   const functionUsage = new Map<string, FunctionUsage>();
   let totalImports = 0;
-  let totalUsagePatterns = 0;
-  const patternCountMap = new Map<string, number>();
 
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
     totalImports += report.summary.totalImports;
-    totalUsagePatterns += report.summary.totalUsagePatterns;
 
     // Files, counted separately from uses: a migration is done per file (#174).
     for (const packageName of collectImportedPackages(
@@ -134,21 +127,11 @@ export function aggregateReports(
       if (imported.has(jsx.component.split('.')[0])) continue;
       addComponent(jsx.component, 'unknown', jsx.offsets.length);
     }
-
-    countPatterns(report, patternCountMap);
   }
 
   const topComponents = Array.from(componentUsageMap.values()).sort(
     (a, b) => b.count - a.count,
   );
-
-  const patternCounts = Array.from(patternCountMap.entries())
-    .map(([type, count]) => ({
-      patternType: type,
-      displayName: getPatternDisplayName(type),
-      count,
-    }))
-    .sort((a, b) => b.count - a.count);
 
   const packageInventory = buildPackageInventory({
     versions,
@@ -179,8 +162,6 @@ export function aggregateReports(
     filesAnalyzed: reports.length,
     totalImports,
     totalComponents: componentUsageMap.size,
-    totalUsagePatterns,
-    patternCounts,
     componentUsage: componentUsageMap,
     topComponents,
     packageInventory,

@@ -37,7 +37,6 @@ function jsxUsage(component: string): JSXUsage {
 function reportWithNamedImport(name: string, source: string) {
   const report = createMockReport();
   report.summary.totalImports = 1;
-  report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
   report.uses.push({ source, kind: 'render', component: name, offsets: [0] });
@@ -55,7 +54,6 @@ function reportWithAliasedImport(
 ) {
   const report = createMockReport();
   report.summary.totalImports = 1;
-  report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name: imported, source });
   report.patterns.imports.aliased.push({ imported, local, source });
   report.patterns.usage.jsx.push(jsxUsage(local));
@@ -74,9 +72,7 @@ describe('aggregateReports — empty input', () => {
     expect(result.filesAnalyzed).toBe(0);
     expect(result.totalImports).toBe(0);
     expect(result.totalComponents).toBe(0);
-    expect(result.totalUsagePatterns).toBe(0);
     expect(result.packageDistribution).toEqual([]);
-    expect(result.patternCounts).toEqual([]);
     expect(result.versusResults).toEqual([]);
     expect(result.topComponents).toEqual([]);
   });
@@ -383,44 +379,6 @@ describe('aggregateReports — declared-only packages', () => {
       componentCount: 0,
       percentage: 0,
     });
-  });
-});
-
-describe('aggregateReports — pattern counts', () => {
-  it('counts patterns from reports', () => {
-    const report = createMockReport();
-    report.patterns.imports.default.push({ name: 'React', source: 'react' });
-
-    const result = aggregateReports([report]);
-
-    const defaultImports = result.patternCounts.find(
-      (p) => p.patternType === 'imports.default',
-    );
-    expect(defaultImports).toBeDefined();
-    expect(defaultImports?.count).toBe(1);
-    expect(defaultImports?.displayName).toBe('Default Imports');
-  });
-
-  it('aggregates pattern counts across reports and sorts by count', () => {
-    const reportA = reportWithNamedImport('Button', 'react');
-    const reportB = reportWithNamedImport('Input', 'react');
-    reportB.patterns.imports.default.push({ name: 'React', source: 'react' });
-
-    const result = aggregateReports([reportA, reportB], { react: '18.0.0' });
-
-    const named = result.patternCounts.find(
-      (p) => p.patternType === 'imports.named',
-    );
-    const jsx = result.patternCounts.find((p) => p.patternType === 'usage.jsx');
-    const defaults = result.patternCounts.find(
-      (p) => p.patternType === 'imports.default',
-    );
-    expect(named?.count).toBe(2);
-    expect(jsx?.count).toBe(2);
-    expect(defaults?.count).toBe(1);
-    // Sorted descending by count
-    const counts = result.patternCounts.map((p) => p.count);
-    expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 });
 

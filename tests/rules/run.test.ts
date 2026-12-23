@@ -37,7 +37,6 @@ function jsxUsage(component: string): JSXUsage {
 function reportWithNamedImport(name: string, source: string): UsageReport {
   const report = createMockReport();
   report.summary.totalImports = 1;
-  report.summary.totalUsagePatterns = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
   report.uses.push({ source, kind: 'render', component: name, offsets: [0] });

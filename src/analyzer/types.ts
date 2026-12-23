@@ -135,7 +135,6 @@ export interface UsageReport {
   summary: {
     totalImports: number;
     totalComponents: number;
-    totalUsagePatterns: number;
   };
   patterns: {
     imports: {

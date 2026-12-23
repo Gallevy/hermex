@@ -21,14 +21,8 @@ are no CLI flags for scan behavior; `scan`/`comply` only take `--config`,
 ## Key Features
 
 - **Fast oxc-based Parsing**: Static analysis using [oxc](https://oxc.rs/)'s Rust-based parser
-- **Comprehensive Pattern Detection**: Identifies 10+ React usage patterns including:
-  - Direct imports (default, named, namespace, aliased)
-  - JSX element usage
-  - Variable assignments and destructuring
-  - Conditional usage (ternary operators)
-  - Collection mappings (arrays and objects)
-  - Lazy and dynamic imports
-  - Advanced patterns (HOC, memo, forwardRef, portals)
+- **Usage Counts**: Every render, call and other use of each package, with the
+  components and the number of files behind them
 - **Version Tracking**: Components reported with exact package versions from lockfiles
 - **Multi-Lockfile Support**: Parses package-lock.json, yarn.lock, and pnpm-lock.yaml
 - **Flexible Output**: Table and chart visualization formats
@@ -129,34 +123,6 @@ Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):
 
   No external components found
 
-🔍 Code Patterns
-
-┌──────────────────────┬───────┐
-│ Pattern              │ Count │
-├──────────────────────┼───────┤
-│ Named Imports        │ 130   │
-├──────────────────────┼───────┤
-│ Default Imports      │ 51    │
-├──────────────────────┼───────┤
-│ JSX Usage            │ 45    │
-├──────────────────────┼───────┤
-│ Object Mappings      │ 19    │
-├──────────────────────┼───────┤
-│ Variable Assignments │ 9     │
-├──────────────────────┼───────┤
-│ Conditional Usage    │ 7     │
-├──────────────────────┼───────┤
-│ Namespace Imports    │ 4     │
-├──────────────────────┼───────┤
-│ Aliased Imports      │ 4     │
-├──────────────────────┼───────┤
-│ Destructuring        │ 2     │
-├──────────────────────┼───────┤
-│ Portal Usage         │ 1     │
-└──────────────────────┴───────┘
-
-Total: 272 patterns detected
-
 📊 Summary
 
 ┌─────────────────────┬───────┐
@@ -178,14 +144,12 @@ Total: 272 patterns detected
 2. **Version Tracking** - Know exactly which component versions are in use
 3. **Migration Planning** - Identify components that need updating when migrating UI libraries
 4. **Component Analytics** - Track most-used components and usage patterns
-5. **Code Quality** - Identify complex usage patterns that may need refactoring
-6. **Team Insights** - Understand how your team uses component libraries
-7. **Documentation** - Generate usage reports for component library documentation
+5. **Team Insights** - Understand how your team uses component libraries
+6. **Documentation** - Generate usage reports for component library documentation
 
 ## Documentation
 
 - **[Examples](./docs/examples.md)** - Comprehensive examples and command usage
-- **[Patterns Guide](./docs/patterns.md)** - All detectable React usage patterns
 - **[Plugins](./docs/plugins.md)** - Run another tool as part of a hermex run, including an oxlint recipe
 
 ## Tech Stack

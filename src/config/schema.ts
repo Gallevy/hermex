@@ -310,10 +310,6 @@ export const HermexConfigSchema = z
         packages: z
           .union([z.enum(['table', 'chart']), z.literal(false)])
           .default('table'),
-        patterns: z
-          .union([z.enum(['table', 'chart']), z.literal(false)])
-          .default('table'),
-        details: z.boolean().default(false),
         versus: z.boolean().default(true),
         rules: z.boolean().default(true),
         format: z.enum(['human', 'json']).default('human'),
@@ -326,8 +322,6 @@ export const HermexConfigSchema = z
         summary: 'log' as const,
         components: 'table' as const,
         packages: 'table' as const,
-        patterns: 'table' as const,
-        details: false,
         versus: true,
         rules: true,
         format: 'human' as const,

@@ -27,7 +27,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'scan-human-all-sections',
     proves:
-      'Every human section rendered at once, including details and patterns, which the default config leaves off.',
+      'Every human section switched on explicitly and rendered at once.',
     cwd: '.',
     args: ['scan', '--config', 'configs/all-sections.config.ts'],
     expectExit: 0,
@@ -35,7 +35,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'scan-human-charts',
     proves:
-      'The bar-chart renderer: bar scaling and label alignment for packages, components and patterns.',
+      'The bar-chart renderer: bar scaling and label alignment for packages and components.',
     cwd: '.',
     args: ['scan', '--config', 'configs/charts.config.ts'],
     expectExit: 0,
@@ -56,7 +56,7 @@ export const cases: FixtureCase[] = [
   {
     name: 'scan-json',
     proves:
-      'The full JSON contract: summary.patternCounts (#80), every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].count keyed on it, with present:false marking a configured package the repo does not have.',
+      'The full JSON contract: every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].count keyed on it, with present:false marking a configured package the repo does not have.',
     cwd: '.',
     args: ['scan', '--format', 'json'],
     expectExit: 0,

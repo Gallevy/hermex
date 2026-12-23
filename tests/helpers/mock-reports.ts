@@ -24,7 +24,7 @@ export function createMockReport(
 ): UsageReport {
   return {
     filePath: 'mock.tsx',
-    summary: { totalImports: 0, totalComponents: 0, totalUsagePatterns: 0 },
+    summary: { totalImports: 0, totalComponents: 0 },
     patterns: {
       imports: { default: [], named: [], namespace: [], aliased: [] },
       usage: {

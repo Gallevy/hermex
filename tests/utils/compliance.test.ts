@@ -20,8 +20,6 @@ function makeAggregated(
     filesAnalyzed: 1,
     totalImports: 1,
     totalComponents: 1,
-    totalUsagePatterns: 1,
-    patternCounts: [],
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],

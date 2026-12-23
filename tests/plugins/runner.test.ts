@@ -10,8 +10,6 @@ function facts(overrides: Partial<AnalysisFacts> = {}): AnalysisFacts {
     filesAnalyzed: 3,
     totalImports: 7,
     totalComponents: 2,
-    totalUsagePatterns: 11,
-    patternCounts: [],
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],
@@ -173,7 +171,6 @@ describe('runPlugins', () => {
         filesAnalyzed: 3,
         totalImports: 7,
         totalComponents: 2,
-        totalUsagePatterns: 11,
       });
     });
 

@@ -75,8 +75,4 @@ export default {
     'require-package-fields': [{ severity: 'warn', patterns: ['engines', 'license'] }],
     'require-engine-version': { severity: 'warn', range: '>=20', message: 'Minimum Node 20 required' },
   },
-  output: {
-    details: false,
-    patterns: false,
-  },
 } satisfies HermexConfigInput;

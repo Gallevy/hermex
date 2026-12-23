@@ -7,8 +7,6 @@ export default {
     summary: 'log',
     packages: false,
     components: false,
-    patterns: false,
-    details: false,
     versus: false,
     rules: false,
   },

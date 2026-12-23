@@ -7,8 +7,6 @@ export default {
     summary: 'log',
     packages: 'table',
     components: 'table',
-    patterns: 'table',
-    details: true,
     versus: true,
     rules: true,
   },
