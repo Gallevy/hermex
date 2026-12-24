@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json` in `fixtures/repos/corrupt-lockfile` → exit 2, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/301ab11064c3a59d47a61bd13a02a0734cf2e60e/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/301ab11064c3a59d47a61bd13a02a0734cf2e60e/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/301ab11064c3a59d47a61bd13a02a0734cf2e60e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/301ab11064c3a59d47a61bd13a02a0734cf2e60e/fixtures/cases/comply-corrupt-lockfile-json.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/8be73a306fb625a544e3245226979701e74af9c5/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/8be73a306fb625a544e3245226979701e74af9c5/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/8be73a306fb625a544e3245226979701e74af9c5/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/8be73a306fb625a544e3245226979701e74af9c5/fixtures/cases/comply-corrupt-lockfile-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-corrupt-lockfile-json`</sub>
 
@@ -32,7 +32,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/301ab11064c3a59d47a61bd13a02a0734cf2e60e/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/8be73a306fb625a544e3245226979701e74af9c5/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
 
 </details>
 
@@ -48,8 +48,9 @@ Every use this branch counts:
     "filesFailed": 0,
     "lockfileFailed": true,
     "registryLookupsFailed": 0,
-    "totalImports": 1,
-    "totalComponents": 0
+    "packages": 1,
+    "externalComponents": 0,
+    "totalUsages": 0
   },
   "packages": [
     {
