@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/cases/comply-all-rule-types.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/cases/comply-all-rule-types.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,14 +22,14 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
   "includes": [
     "src/**/*.{tsx,jsx,ts,js}"
   ],
-  "releaseAge": {
+  "registry": {
     "cacheDisabled": true
   },
   "rules": {
@@ -152,8 +152,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy.tsx:4](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/src/legacy.tsx#L4) | <code>return &#60;span&#62;&#123;useMemo(() =&#62; 'legacy', &#91;&#93;)&#125;&#60;/span&#62;;</code> |
-| [src/owned.tsx:4](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/src/owned.tsx#L4) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+| [src/legacy.tsx:4](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/src/legacy.tsx#L4) | <code>return &#60;span&#62;&#123;useMemo(() =&#62; 'legacy', &#91;&#93;)&#125;&#60;/span&#62;;</code> |
+| [src/owned.tsx:4](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/src/owned.tsx#L4) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
 
 </details>
 
@@ -161,7 +161,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/orphan.tsx:4](https://github.com/Gallevy/hermex/blob/4688c87c60744d1801d2d3706fa2cb1a72948090/fixtures/repos/all-rule-types/src/orphan.tsx#L4) | <code>return &#60;Fragment&#62;orphan&#60;/Fragment&#62;;</code> |
+| [src/orphan.tsx:4](https://github.com/Gallevy/hermex/blob/d3253382fc3e2950969089421f29402290adadaf/fixtures/repos/all-rule-types/src/orphan.tsx#L4) | <code>return &#60;Fragment&#62;orphan&#60;/Fragment&#62;;</code> |
 
 </details>
 
@@ -196,9 +196,9 @@ hermex v<version>
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ max-file-size          │ 🟡 assets/**/*.svg over 1 KB (logo.svg at 1.4 KB) — Compress it or serve it from the CDN      │
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
-│ package-fields         │ 🟡 field license missing in package.json                                                      │
+│ require-package-fields │ 🟡 field license missing in package.json                                                      │
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
-│ package-fields         │ 🟡 field publishConfig.registry is forbidden in package.json — Publish to the public registry │
+│ no-package-fields      │ 🟡 field publishConfig.registry is forbidden in package.json — Publish to the public registry │
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ no-deprecated-packages │ 🟡 moment is deprecated — Moment is in maintenance mode — prefer date-fns or dayjs            │
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
