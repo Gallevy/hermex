@@ -42,6 +42,8 @@ export default {
 } satisfies HermexConfigInput;
 ```
 
+The default `includes` doesn't match `.mts` or `.cts` files. To analyze them too, add the extensions: `includes: ['**/*.{tsx,jsx,ts,js,mts,cts}']`.
+
 ## Ignoring Packages
 
 Exclude packages from the packages table entirely:
@@ -828,6 +830,15 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `compliance` | The canonical verdict — see above. |
 
 `ruleViolations` is the single source of truth for rule hits. Entries share a common shape (`ruleId`, `severity`, `patterns`, `message?`, `matchedFiles`) and add per-type fields where they apply: `packageName` for `no-packages`, `packageName`/`deprecated` for `no-deprecated-packages`, `fieldPath`/`actualValue` for the package-field rules, `maxSizeBytes`/`oversizeFiles` for `max-file-size`, `installedRange`/`requiredRange` for `require-engine-version`, `measuredVersion`/`overdueTier`/`scope` for `no-outdated-packages`.
+
+#### How the format is versioned
+
+The JSON follows hermex's own version, the one in its `version` field. There is no separate schema version.
+
+- **During 3.x**, fields are only added. Ignore any field you don't recognize, and a 3.x upgrade won't break your parser.
+- **Renaming or removing a field** needs a new major version, 4.0.
+
+This starts with the stable 3.0.0. Fields can still change between the 3.0.0 betas.
 
 #### Facts vs. verdict
 

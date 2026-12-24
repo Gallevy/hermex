@@ -9,38 +9,6 @@ import { formatBytes } from './byte-size';
 import { formatTruncatedList } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 
-export function formatRuleType(violation: RuleViolation): string {
-  // Plugin rule ids pass through untouched (#102).
-  if (isPluginViolation(violation)) return violation.ruleId;
-
-  switch (violation.ruleId) {
-    case 'no-files':
-      return 'no-files';
-    case 'require-files':
-      return 'require-files';
-    case 'max-file-size':
-      return 'max-file-size';
-    case 'require-packages':
-      return 'require-packages';
-    case 'no-packages':
-      return 'no-packages';
-    case 'no-deprecated-packages':
-      return 'no-deprecated-packages';
-    case 'require-scripts':
-      return 'require-scripts';
-    case 'require-package-fields':
-      return 'package-fields';
-    case 'no-package-fields':
-      return 'package-fields';
-    case 'require-engine-version':
-      return 'require-engine-version';
-    case 'require-codeowners':
-      return 'require-codeowners';
-    case 'no-outdated-packages':
-      return 'no-outdated-packages';
-  }
-}
-
 function basename(file: string): string {
   const parts = file.replace(/\\/g, '/').split('/');
   return parts[parts.length - 1];
@@ -153,6 +121,7 @@ const ONE_ROW_PER_VIOLATION = new Set<CoreRuleViolation['ruleId']>([
 ]);
 
 export interface Row {
+  /** The violation's `ruleId`, as in the config and the JSON output. */
   rule: string;
   /** Without the severity icon: each surface places it differently. */
   description: string;
@@ -173,7 +142,7 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
   for (const v of violations) {
     if (isPluginViolation(v)) {
       rows.push({
-        rule: formatRuleType(v),
+        rule: v.ruleId,
         description: describePlugin(v),
         severity: v.severity,
       });
@@ -184,7 +153,7 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
 
     if (ONE_ROW_PER_VIOLATION.has(v.ruleId)) {
       rows.push({
-        rule: formatRuleType(v),
+        rule: v.ruleId,
         description: describeIndividual(v),
         severity: v.severity,
       });
@@ -200,7 +169,7 @@ export function buildRuleRows(violations: RuleViolation[]): Row[] {
     ) as CoreRuleViolation[];
 
     rows.push({
-      rule: formatRuleType(v),
+      rule: v.ruleId,
       description: describeGroup(group),
       severity: v.severity,
     });
