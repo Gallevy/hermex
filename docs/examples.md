@@ -596,10 +596,10 @@ Omitting `values` means "forbidden if present at all, regardless of value."
 
 ```ts
 export default defineConfig({
-  releaseAge: {
+  registry: {
     // Pure connection/infra settings — no policy here. Optional entirely;
-    // omit it if you don't need registry/authToken/cache tuning.
-    // registry: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
+    // omit it if you don't need url/authToken/cache tuning.
+    // url: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
     // authToken: process.env.NPM_TOKEN,  // for private registries
     // cacheTtlMs: 1000 * 60 * 60,
     // concurrency: 16,  // registry requests in flight; lower it if your registry rate-limits
@@ -750,7 +750,7 @@ A run is "Could not verify" when any of these could be hiding a violation:
 |---|---|
 | A file matched by `includes` doesn't parse | Fix the file, or add it to `excludes` if it isn't meant to parse |
 | The lockfile doesn't parse | Regenerate it |
-| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `releaseAge.registry` and `releaseAge.authToken` |
+| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `registry.url` and `registry.authToken` |
 
 A package the registry doesn't have (`404`, typically a private one) and a skipped `.d.ts` file don't affect the verdict. If hermex did find a mandatory violation, the exit code is `1` and the gaps are listed under the count.
 
@@ -789,7 +789,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | Field | What it holds |
 |---|---|
 | `version` | The hermex version that produced the report. |
-| `summary` | Aggregate counts: `filesAnalyzed`, `totalImports`, `totalComponents`. What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every failed lookup, including ones that don't affect the verdict. |
+| `summary` | The same numbers as the terminal Summary: `filesAnalyzed`, `packages` (how many), `externalComponents` (components traced to a package) and `totalUsages` (the sum of `usageCount`). What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every failed lookup, including ones that don't affect the verdict. |
 | `packages` | Every package the repo owns — see below. Carries version, `declaredIn`, usage counts, `deprecated` (npm's notice, when the registry was consulted) and `releases` — the registry timeline — whenever the registry was consulted. |
 | `components` | Every component found, with its source package, usage count and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |
@@ -872,7 +872,7 @@ export default defineConfig({
 | `output.releases: 'full'` | adds `newer[]`, every newer release, to each `packages[].releases.resolved[]` (JSON only; default `'summary'`) |
 | `output.rules`, `output.summary` | **no effect** — see below |
 
-`version`, the `summary` counters, `ruleViolations` and `compliance` are always emitted. They are the machine-readable verdict, and `comply` prints rules in human mode regardless of `output.rules`, so gating them here would make the JSON lossier than the terminal output it mirrors — a silent way to blind CI. `output.summary` has no counterpart either: the human Summary table shows derived metrics (package count, external components, total usages) that share only `filesAnalyzed` with the counters serialized here, so there is no JSON field it cleanly owns.
+`version`, the `summary` counters, `ruleViolations` and `compliance` are always emitted. They are the machine-readable verdict, and `comply` prints rules in human mode regardless of `output.rules`, so gating them here would make the JSON lossier than the terminal output it mirrors — a silent way to blind CI. `output.summary` only hides the terminal Summary; the JSON `summary` has the same numbers and is always there.
 
 Because a disabled section is absent rather than empty, narrow before reading it — `result.components ?? []` — and note that `TypeScript`'s `HermexScanResult` marks exactly these fields optional.
 

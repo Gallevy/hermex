@@ -108,8 +108,6 @@ function makeAggregated(
 ): AggregatedReport {
   return {
     filesAnalyzed: 5,
-    totalImports: 10,
-    totalComponents: 3,
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],
@@ -2176,8 +2174,6 @@ describe('printJson', () => {
       'compliance',
     ]);
     expect(parsed.summary.filesAnalyzed).toBe(5);
-    expect(parsed.summary.totalImports).toBe(10);
-    expect(parsed.summary.totalComponents).toBe(3);
   });
 
   it('emits the official compliance verdict (status + counts) so consumers need not re-derive it (#55)', () => {

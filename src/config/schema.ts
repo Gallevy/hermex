@@ -331,14 +331,14 @@ export const HermexConfigSchema = z
     /**
      * Connection settings for `no-outdated-packages` and
      * `no-deprecated-packages`. Whether they run is decided by `rules`.
-     * `registry` points lookups at an npm-compatible mirror. hermex doesn't
+     * `url` points lookups at an npm-compatible mirror. hermex doesn't
      * read `NPM_CONFIG_REGISTRY` itself; pass it here from the config (#205).
      * `concurrency` caps requests in flight (default 16); lower it for a
      * registry that rate-limits.
      */
-    releaseAge: z
+    registry: z
       .object({
-        registry: z.url().optional(),
+        url: z.url().optional(),
         authToken: z.string().optional(),
         cacheTtlMs: z.number().int().positive().optional(),
         cacheDisabled: z.boolean().default(false),
@@ -373,5 +373,5 @@ export type OverrideConfig = HermexConfig['overrides'][number];
 export type OutputConfig = HermexConfig['output'];
 export type PluginsConfig = HermexConfig['plugins'];
 /** Connection/infra settings only — policy lives on each `ReleaseAgeRuleConfig` entry instead. */
-export type ReleaseAgeConfig = HermexConfig['releaseAge'];
+export type RegistryConfig = HermexConfig['registry'];
 export type ReleaseAgeThresholds = ReleaseAgeRuleConfig['thresholds'];

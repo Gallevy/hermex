@@ -16,7 +16,7 @@ export type {
   RulesConfig,
   OverrideConfig,
   OutputConfig,
-  ReleaseAgeConfig,
+  RegistryConfig,
   ReleaseAgeThresholds,
 } from './config/types';
 import type { HermexConfigInput } from './config/types';
@@ -96,8 +96,12 @@ export interface HermexScanResult {
     lockfileFailed: boolean;
     /** Registry lookups that failed. A package the registry doesn't have isn't one. */
     registryLookupsFailed: number;
-    totalImports: number;
-    totalComponents: number;
+    /** The number of entries in `packages`. */
+    packages: number;
+    /** Components traced to a package. Local and `unknown` ones aren't counted. */
+    externalComponents: number;
+    /** The sum of `usageCount` over `packages`. */
+    totalUsages: number;
   };
   /**
    * Every package this repo owns: declared in `package.json`, a direct
