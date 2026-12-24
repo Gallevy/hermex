@@ -12,12 +12,13 @@ import { generateReport } from '../analyzer/core/report';
 type OxcLang = 'ts' | 'tsx' | 'jsx';
 
 /**
- * Every non-`.ts`/`.tsx` file is parsed as JSX. oxc doesn't enable JSX for
- * `.js` by default, so it is set explicitly.
+ * JSX is on for every JavaScript file, because oxc doesn't enable it for `.js`
+ * by default. It is off for `.ts`, `.mts` and `.cts`, as in TypeScript, where
+ * `<T>value` is a type assertion.
  */
 function oxcLangForFile(filePath: string): OxcLang {
   const ext = path.extname(filePath).toLowerCase();
-  if (ext === '.ts') return 'ts';
+  if (ext === '.ts' || ext === '.mts' || ext === '.cts') return 'ts';
   if (ext === '.tsx') return 'tsx';
   // .jsx / .js / .mjs / .cjs
   return 'jsx';
