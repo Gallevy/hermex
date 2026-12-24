@@ -153,6 +153,7 @@ Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):
 ## Documentation
 
 - **[Examples](./docs/examples.md)** - Comprehensive examples and command usage
+- **[Migrating to v3](./docs/migrating-to-v3.md)** - What to change when upgrading from 2.x
 - **[Plugins](./docs/plugins.md)** - Run another tool as part of a hermex run, including an oxlint recipe
 
 ## Tech Stack

@@ -1,6 +1,6 @@
 # hermex - Examples Guide
 
-Practical examples for configuring and running hermex v2.
+Practical examples for configuring and running hermex v3. Upgrading from 2.x? See [Migrating from hermex 2.x to 3.x](./migrating-to-v3.md).
 
 ## Getting Started
 
