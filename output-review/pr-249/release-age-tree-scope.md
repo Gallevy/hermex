@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --config tree.config.ts` in `fixtures/repos/version-conflict` → exit 1, as asserted
 
-**Config** [`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/tree.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-tree-scope`](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/cases/release-age-tree-scope.md))
+**Config** [`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/tree.config.ts) · **Fixture** [`fixtures/repos/version-conflict`](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict) ([overview](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/README.md)) · **Case** [`release-age-tree-scope`](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/cases/release-age-tree-scope.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,11 +22,11 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/tree.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/version-conflict/tree.config.ts`](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/tree.config.ts) — resolved, as the loader sees it
 
 ```json
 {
-  "releaseAge": {
+  "registry": {
     "cacheDisabled": true
   },
   "rules": {
@@ -58,7 +58,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/src/app.tsx#L4) | <code>const &#91;n, setN&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/src/app.tsx#L4) | <code>const &#91;n, setN&#93; = useState(0);</code> |
 
 </details>
 
@@ -66,8 +66,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [tree.config.ts:5](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/tree.config.ts#L5) | <code>...base,</code> |
-| [tree.config.ts:7](https://github.com/Gallevy/hermex/blob/2b2d1eb4a0397f228ed64c4bf8903f5f9f996e05/fixtures/repos/version-conflict/tree.config.ts#L7) | <code>...base.rules,</code> |
+| [tree.config.ts:5](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/tree.config.ts#L5) | <code>...base,</code> |
+| [tree.config.ts:7](https://github.com/Gallevy/hermex/blob/064973b4f39ae1759d48da2a20458339dc97fe7d/fixtures/repos/version-conflict/tree.config.ts#L7) | <code>...base.rules,</code> |
 
 </details>
 
