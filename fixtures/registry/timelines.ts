@@ -3,7 +3,7 @@
  *
  * Release ages are recorded as **days before "now"**, never as absolute
  * dates. A recorded date would make every flagged package drift: a version
- * published on a fixed date crosses `releaseAge.thresholds` at some point
+ * published on a fixed date crosses its `thresholds` at some point
  * and the output silently changes, so a diff that was meant to show a code
  * change shows the calendar instead. Expressed relatively, the same
  * package is overdue by the same number of days forever.

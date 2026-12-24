@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assessPackage,
   evaluateOutdatedPackages,
-  releaseAgeConnection,
+  registryConnection,
 } from '../../src/rules/no-outdated-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import type { PackageReleases, SemverBump } from '../../src/npm-registry/types';
@@ -44,16 +44,18 @@ function withNewer(
   });
 }
 
-describe('releaseAgeConnection', () => {
+describe('registryConnection', () => {
   it('passes through the connection fields', () => {
     expect(
-      releaseAgeConnection({
+      registryConnection({
+        url: 'https://npm.example',
         authToken: 'tok',
         cacheTtlMs: 1000,
         cacheDisabled: true,
         concurrency: 16,
       }),
     ).toEqual({
+      url: 'https://npm.example',
       authToken: 'tok',
       cacheTtlMs: 1000,
       cacheDisabled: true,
@@ -62,7 +64,7 @@ describe('releaseAgeConnection', () => {
   });
 
   it('leaves the optional fields undefined when the block omits them', () => {
-    expect(releaseAgeConnection({ cacheDisabled: false })).toEqual({
+    expect(registryConnection({ cacheDisabled: false })).toEqual({
       authToken: undefined,
       cacheTtlMs: undefined,
       cacheDisabled: false,

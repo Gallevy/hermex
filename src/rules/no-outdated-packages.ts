@@ -2,12 +2,12 @@ import semver from 'semver';
 import { resolveReleaseAgeRule } from '../config/overrides';
 import type {
   ResolvedReleaseAgeRuleConfig,
-  ReleaseAgeConfig,
+  RegistryConfig,
   ReleaseAgeThresholds,
 } from '../config/types';
 import type { PackageDistribution } from '../utils/aggregator';
 import { classifyBump } from '../npm-registry/semver-bump';
-import type { ReleaseAgeConnection } from '../npm-registry/enricher';
+import type { RegistryConnection } from '../npm-registry/enricher';
 import type {
   OverdueTier,
   PackageReleases,
@@ -19,12 +19,10 @@ import type { RuleViolation } from './shared';
 
 export { resolveReleaseAgeRule };
 
-/** The connection fields of the `releaseAge` block, for the registry layer. */
-export function releaseAgeConnection(
-  config: ReleaseAgeConfig,
-): ReleaseAgeConnection {
+/** The connection fields of the `registry` block, for the registry layer. */
+export function registryConnection(config: RegistryConfig): RegistryConnection {
   return {
-    registry: config.registry,
+    url: config.url,
     authToken: config.authToken,
     cacheTtlMs: config.cacheTtlMs,
     cacheDisabled: config.cacheDisabled,

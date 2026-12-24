@@ -5,7 +5,7 @@ at the root, react 17.0.2 pulled in under `@hermex/legacy-widget`.
 
 ## What it proves
 
-The only fixture where `releaseAge.scope` changes the verdict
+The only fixture where `scope` on a `no-outdated-packages` entry changes the verdict
 ([#57](https://github.com/Gallevy/hermex/issues/57)). Two cases run the same
 repo under the two scopes, so the diff between their baselines *is* the
 definition of the setting:
@@ -52,7 +52,7 @@ network.
 ## Layout
 
 ```
-hermex.config.ts   releaseAge.scope: 'root'
+hermex.config.ts   no-outdated-packages scope: 'root'
 tree.config.ts     the same, with scope: 'tree'
 package.json       react ^18.3.0 + @hermex/legacy-widget ^1.0.0
 pnpm-lock.yaml     react 18.3.1 at the root, react 17.0.2 and
