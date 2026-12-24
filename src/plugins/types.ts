@@ -77,8 +77,9 @@ export type PluginViolationInput = Omit<PluginViolation, 'plugin'>;
 export interface PluginInventoryView {
   readonly summary: {
     readonly filesAnalyzed: number;
-    readonly totalImports: number;
-    readonly totalComponents: number;
+    readonly packages: number;
+    readonly externalComponents: number;
+    readonly totalUsages: number;
   };
   readonly packages: readonly PackageDistribution[];
   readonly components: readonly ComponentUsage[];

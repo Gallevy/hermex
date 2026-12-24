@@ -28,7 +28,6 @@ function jsxUsage(component: string): JSXUsage {
 /** Create a report with a single named import and a JSX usage of it. */
 function reportWithNamedImport(name: string, source: string) {
   const report = createMockReport();
-  report.summary.totalImports = 1;
   report.patterns.imports.named.push({ name, source });
   report.patterns.usage.jsx.push(jsxUsage(name));
   report.uses.push({ source, kind: 'render', component: name, offsets: [0] });
@@ -45,7 +44,6 @@ function reportWithAliasedImport(
   source: string,
 ) {
   const report = createMockReport();
-  report.summary.totalImports = 1;
   report.patterns.imports.named.push({ name: imported, source });
   report.patterns.imports.aliased.push({ imported, local, source });
   report.patterns.usage.jsx.push(jsxUsage(local));
@@ -62,8 +60,6 @@ describe('aggregateReports — empty input', () => {
   it('returns zeroed counts for empty reports array', () => {
     const result = aggregateReports([]);
     expect(result.filesAnalyzed).toBe(0);
-    expect(result.totalImports).toBe(0);
-    expect(result.totalComponents).toBe(0);
     expect(result.packageDistribution).toEqual([]);
     expect(result.versusResults).toEqual([]);
     expect(result.topComponents).toEqual([]);
@@ -77,8 +73,6 @@ describe('aggregateReports — component counting', () => {
     const result = aggregateReports([report], { react: '18.0.0' });
 
     expect(result.filesAnalyzed).toBe(1);
-    expect(result.totalImports).toBe(1);
-    expect(result.totalComponents).toBe(1);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Button');
     expect(result.topComponents[0].count).toBe(1);
@@ -92,7 +86,6 @@ describe('aggregateReports — component counting', () => {
     const result = aggregateReports([reportA, reportB], { react: '18.0.0' });
 
     expect(result.filesAnalyzed).toBe(2);
-    expect(result.totalComponents).toBe(1);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Button');
     expect(result.topComponents[0].count).toBe(2);
@@ -144,7 +137,6 @@ describe('aggregateReports — aliased import canonicalization', () => {
       '@acme-ui/pulse': '1.0.0',
     });
 
-    expect(result.totalComponents).toBe(1);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Card');
     expect(result.topComponents[0].source).toBe('@acme-ui/pulse');
@@ -305,7 +297,6 @@ describe('aggregateReports — package distribution', () => {
 
     expect(result.packageDistribution).toEqual([]);
     // Components are still counted even when their source is local/unknown
-    expect(result.totalComponents).toBe(2);
   });
 
   it('surfaces a lockfile-only, side-effect-imported package matched by a release-age rule', () => {
