@@ -108,11 +108,13 @@ Nexus), set `registry.url`. hermex does not read `NPM_CONFIG_REGISTRY`
 on its own; since the config is TypeScript, pass it through yourself:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   registry: {
     url: process.env.NPM_CONFIG_REGISTRY ?? 'https://registry.npmjs.org',
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 ## Example Output

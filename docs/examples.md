@@ -14,10 +14,13 @@ npx hermex scan
 
 ```ts
 // hermex.config.ts
-import { defineConfig } from 'hermex';
+import type { HermexConfigInput } from 'hermex';
 
-export default defineConfig({});
+export default {} satisfies HermexConfigInput;
 ```
+
+`import type` is erased before the config runs, so the config also loads under `npx hermex` in a repo
+where hermex isn't installed. See [Keeping your config npx-safe](./plugins.md#keeping-your-config-npx-safe).
 
 Running `hermex scan` with no config (or an empty one) uses defaults: scans `**/*.{tsx,jsx,ts,js}`, excludes `node_modules/dist/build`, shows packages + components + summary.
 
@@ -26,7 +29,9 @@ Running `hermex scan` with no config (or an empty one) uses defaults: scans `**/
 Control which files are analyzed via `includes` and `excludes`:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   includes: ['src/**/*.{tsx,jsx}'],
   excludes: [
     '**/node_modules/**',
@@ -34,7 +39,7 @@ export default defineConfig({
     '**/*.test.tsx',
     '**/*.stories.tsx',
   ],
-});
+} satisfies HermexConfigInput;
 ```
 
 ## Ignoring Packages
@@ -42,11 +47,13 @@ export default defineConfig({
 Exclude packages from the packages table entirely:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   packages: {
     ignore: ['react', 'react-dom'], // exclude from output entirely
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 `ignore` is a *reporting* filter, not an uninstall: an ignored package is left out of the packages
@@ -58,7 +65,9 @@ table and is never flagged by `no-packages`, but it still counts as installed fo
 Track how a migration between competing packages is going:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   versus: [
     {
       name: 'Design System Migration',
@@ -69,7 +78,7 @@ export default defineConfig({
       packages: ['moment', 'date-fns'],
     },
   ],
-});
+} satisfies HermexConfigInput;
 ```
 
 **One side, many packages.** Each item of `packages` is one *side* of the comparison, and a side
@@ -77,7 +86,9 @@ can pool several packages — so a migration away from a whole family reads as t
 its replacement, not as an N-way split:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   versus: [
     {
       name: 'Design System Migration',
@@ -90,7 +101,7 @@ export default defineConfig({
       packages: [['@acme/*', '!@acme/icons'], '@new/ds'],
     },
   ],
-});
+} satisfies HermexConfigInput;
 ```
 
 A pooled side counts **distinct files** importing any of its packages — a file importing both
@@ -180,7 +191,9 @@ above, keyed by identity — a rule's `patterns` (or `range` for
   per-rule `'off'`.
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'require-packages': [
       { severity: 'error', patterns: ['typescript'] },
@@ -219,7 +232,7 @@ export default defineConfig({
       },
     },
   ],
-});
+} satisfies HermexConfigInput;
 ```
 
 `@acme/checkout` ends up with all three `require-packages` rules
@@ -255,14 +268,16 @@ with no `overrides` involved at all — same as ESLint/oxlint, `'off'` just
 disables a rule wherever it's written:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'require-packages': [
       { severity: 'error', patterns: ['typescript'] },
       { severity: 'off', patterns: ['@acme/shell'] }, // written, but disabled
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 This repo only ever gets the `typescript` rule — the `@acme/shell` entry is
@@ -284,7 +299,9 @@ just recorded), `warn` for a nudge, and `error` for a hard requirement
 that a file must NOT be present.
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'no-files': [
       {
@@ -304,7 +321,7 @@ export default defineConfig({
       { severity: 'warn', patterns: ['.editorconfig'] },
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 ### File Size Limits
@@ -316,7 +333,9 @@ a unit — `'200kb'`, `'1.5mb'`, `'500b'`. Units are binary, so 1 KB is 1024 B
 exactly on the ceiling passes; only files strictly over it are reported.
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'max-file-size': [
       {
@@ -329,7 +348,7 @@ export default defineConfig({
       { severity: 'warn', patterns: ['src/**/*.json'], maxSize: 51200 },
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 Each rule reports a single violation listing every file over its ceiling, so
@@ -340,7 +359,9 @@ an `oversizeFiles` array of `{ file, sizeBytes }`, largest first.
 ### Banned Packages
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'no-packages': [
       {
@@ -362,7 +383,7 @@ export default defineConfig({
       },
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 `no-packages` matches any package your repo owns — one that is imported in your scanned source,
@@ -406,13 +427,15 @@ A glob rule that matches several packages produces one entry per package, all sh
 Flags packages whose publisher has deprecated them on npm.
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'no-deprecated-packages': [
       { severity: 'error', patterns: ['**'] },
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 `patterns` match package names, the same way `no-packages` does. The rules-table row carries npm's own
@@ -509,14 +532,16 @@ Requires every scanned file to have an owner in your `CODEOWNERS` file
 that order):
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'require-codeowners': {
       severity: 'error',
       message: 'Every scanned file must have a CODEOWNERS entry',
     },
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 Ownership follows CODEOWNERS' own gitignore-style pattern matching, with
@@ -530,7 +555,9 @@ Require a *specific* owner (not just "owned by someone"), useful for
 critical paths that must be reviewed by a particular team:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'require-codeowners': {
       severity: 'error',
@@ -538,7 +565,7 @@ export default defineConfig({
       message: 'Critical paths must be owned by @org/platform-team',
     },
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 `requiredOwners` matches CODEOWNERS entries' owner strings exactly (as
@@ -550,7 +577,9 @@ who isn't in `requiredOwners`.
 ### Script and Field Requirements
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   rules: {
     'require-scripts': [
       {
@@ -581,7 +610,7 @@ export default defineConfig({
       message: 'Node 20+ required',
     },
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 `no-package-fields` is the mirror of `require-package-fields`: it fires
@@ -595,7 +624,9 @@ Omitting `values` means "forbidden if present at all, regardless of value."
 `no-outdated-packages` is a rule, authored the same way as every other rule (`rules['no-outdated-packages']`) — full `error`/`warn`/`info`/`off` severity, `patterns` naming which packages an entry governs, and its own `thresholds`/`scope`. Whether the rule runs at all is decided purely by whether this array is non-empty for a given repo — there's no separate `enabled` flag, the same way `no-files: []` already means "does nothing":
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   registry: {
     // Pure connection/infra settings — no policy here. Optional entirely;
     // omit it if you don't need url/authToken/cache tuning.
@@ -609,7 +640,7 @@ export default defineConfig({
       { severity: 'error', patterns: ['@my-org/*'] },
     ],
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 Splits the packages table's `Version` column into **Installed** and **Minimum target**, so the version
@@ -855,13 +886,15 @@ Deriving anything else from `releases` is deliberate: hermex does not cache its 
 The [output section toggles](#output-control) apply to `--format json` exactly as they do to the human printers. A section switched off is **omitted from the payload**, not emitted as an empty array — the point is a smaller file, and on a large repo `components[]` and `packages[]` are the bulk of it:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   output: {
     format: 'json',
     components: false, // no `components` key at all
     packages: false, // no `packages` key at all
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 | Config | Effect on the JSON |
@@ -958,7 +991,9 @@ Because `hermex comply` exits non-zero on violations, and GitHub Actions `run:` 
 All output sections are toggled in config, not via CLI flags:
 
 ```ts
-export default defineConfig({
+import type { HermexConfigInput } from 'hermex';
+
+export default {
   output: {
     summary: 'log', // 'log' | false
     packages: 'table', // 'table' | 'chart' | false
@@ -967,7 +1002,7 @@ export default defineConfig({
     rules: true, // show compliance section
     releases: 'summary', // JSON only: 'summary' | 'full' (every newer release)
   },
-});
+} satisfies HermexConfigInput;
 ```
 
 These are not human-format-only: `packages`, `components` and `versus` also drop the matching field from `--format json` — see [Trimming the JSON with `output.*`](#trimming-the-json-with-output).
@@ -975,9 +1010,9 @@ These are not human-format-only: `packages`, `components` and `versus` also drop
 ## Full Example
 
 ```ts
-import { defineConfig } from 'hermex';
+import type { HermexConfigInput } from 'hermex';
 
-export default defineConfig({
+export default {
   includes: ['src/**/*.{tsx,jsx,ts,js}'],
   excludes: ['**/node_modules/**', '**/dist/**', '**/*.test.*'],
 
@@ -1012,5 +1047,5 @@ export default defineConfig({
     versus: true,
     rules: true,
   },
-});
+} satisfies HermexConfigInput;
 ```
