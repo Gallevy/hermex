@@ -3,6 +3,7 @@ import type { ComplianceResult } from './compliance';
 import type { OutputConfig } from '../config/types';
 import type { HermexScanResult } from '../index';
 import { computeCompliance } from './compliance';
+import { countSummary } from './summary-counts';
 import { getVersion } from './version';
 import { toReleasesReport } from '../npm-registry/release-report';
 
@@ -19,15 +20,15 @@ export function printJson(
   output: OutputConfig,
   compliance: ComplianceResult = computeCompliance(aggregated),
 ): void {
+  const { filesAnalyzed, ...counts } = countSummary(aggregated);
   const result = {
     version: getVersion(),
     summary: {
-      filesAnalyzed: aggregated.filesAnalyzed,
+      filesAnalyzed,
       filesFailed: aggregated.coverage.filesFailed,
       lockfileFailed: aggregated.coverage.lockfileFailed,
       registryLookupsFailed: aggregated.coverage.registryLookupsFailed,
-      totalImports: aggregated.totalImports,
-      totalComponents: aggregated.totalComponents,
+      ...counts,
     },
     ...(output.packages
       ? {

@@ -56,7 +56,6 @@ describe('aggregateReports — component source collisions', () => {
 
     // Both sources are distinct components for aggregation purposes, even
     // though they share the JSX name `Button`.
-    expect(result.totalComponents).toBe(2);
     expect(result.topComponents).toHaveLength(2);
     expect(result.topComponents.every((c) => c.name === 'Button')).toBe(true);
     expect(result.topComponents.map((c) => c.source).sort()).toEqual([
@@ -97,7 +96,6 @@ describe('aggregateReports — component source collisions', () => {
 
     const result = aggregateReports([reportA, reportB], VERSIONS);
 
-    expect(result.totalComponents).toBe(1);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].count).toBe(2);
     expect(result.topComponents[0].files).toEqual(new Set(['a.tsx', 'b.tsx']));
