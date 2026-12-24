@@ -37,6 +37,8 @@ export default defineConfig({
 });
 ```
 
+The default `includes` doesn't match `.mts` or `.cts` files. To analyze them too, add the extensions: `includes: ['**/*.{tsx,jsx,ts,js,mts,cts}']`.
+
 ## Ignoring Packages
 
 Exclude packages from the packages table entirely:

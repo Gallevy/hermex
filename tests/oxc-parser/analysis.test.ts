@@ -164,13 +164,38 @@ describe('oxc — file extensions', () => {
     },
   );
 
-  test('TypeScript syntax parses in .ts', () => {
+  test.each(['file.ts', 'file.mts', 'file.cts'])(
+    'TypeScript syntax parses in %s',
+    (file) => {
+      const report = parseCode(
+        `${IMPORTS}interface P { a: string }\nconst B: typeof Button = Button;`,
+        file,
+      );
+
+      expect(report.components).toContain('B');
+    },
+  );
+
+  // JSX mode rejects this syntax, so it proves these files get plain `ts`.
+  test.each(['file.ts', 'file.mts', 'file.cts'])(
+    'an angle-bracket type assertion parses in %s',
+    (file) => {
+      const report = parseCode(
+        `import { get } from 'lodash';\nconst name = <string>get({}, 'name');`,
+        file,
+      );
+
+      expect(report.uses).toMatchObject([{ source: 'lodash', kind: 'call' }]);
+    },
+  );
+
+  test('import = require() is counted in .cts', () => {
     const report = parseCode(
-      `${IMPORTS}interface P { a: string }\nconst B: typeof Button = Button;`,
-      'file.ts',
+      `import _ = require('lodash');\n_.get({}, 'name');`,
+      'file.cts',
     );
 
-    expect(report.components).toContain('B');
+    expect(report.uses).toMatchObject([{ source: 'lodash', kind: 'call' }]);
   });
 });
 
