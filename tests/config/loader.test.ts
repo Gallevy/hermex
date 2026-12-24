@@ -116,31 +116,38 @@ describe('loadConfig', () => {
     );
   });
 
-  it('accepts a custom npm registry under releaseAge.registry (#205)', async () => {
+  it('accepts a custom npm registry under registry.url (#205)', async () => {
     const cwd = scratchDir();
     const configPath = writeConfig(
       cwd,
-      `export default { releaseAge: { registry: 'https://artifactory.example/api/npm/npm' } };`,
+      `export default { registry: { url: 'https://artifactory.example/api/npm/npm' } };`,
     );
     const result = await loadConfig(cwd, configPath);
-    expect(result.releaseAge.registry).toBe(
-      'https://artifactory.example/api/npm/npm',
-    );
+    expect(result.registry.url).toBe('https://artifactory.example/api/npm/npm');
   });
 
-  it('rejects a releaseAge.registry that is not a URL', async () => {
+  it('rejects a registry.url that is not a URL', async () => {
     const cwd = scratchDir();
     const configPath = writeConfig(
       cwd,
-      `export default { releaseAge: { registry: 'not a url' } };`,
+      `export default { registry: { url: 'not a url' } };`,
     );
     await expect(loadConfig(cwd, configPath)).rejects.toThrow();
   });
 
-  it('leaves releaseAge.registry unset by default', async () => {
+  it('leaves registry.url unset by default', async () => {
     const cwd = scratchDir();
     const result = await loadConfig(cwd);
-    expect(result.releaseAge.registry).toBeUndefined();
+    expect(result.registry.url).toBeUndefined();
+  });
+
+  it('rejects the 2.x releaseAge block (#236)', async () => {
+    const cwd = scratchDir();
+    const configPath = writeConfig(
+      cwd,
+      `export default { releaseAge: { cacheDisabled: true } };`,
+    );
+    await expect(loadConfig(cwd, configPath)).rejects.toThrow(/releaseAge/);
   });
 
   // The deprecated-key migration runs inside loadConfig, before Zod — these
