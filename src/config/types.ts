@@ -14,7 +14,7 @@ export type {
   RulesConfig,
   OverrideConfig,
   OutputConfig,
-  ReleaseAgeConfig,
+  RegistryConfig,
   ReleaseAgeThresholds,
 } from './schema';
 // Post-resolution types (severity 'off' resolved away) — internal only, not

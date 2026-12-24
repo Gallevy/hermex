@@ -19,7 +19,7 @@ import type { HermexConfigInput } from '../../../src/config/types.ts';
  */
 export default {
   includes: ['src/**/*.{tsx,jsx,ts,js}'],
-  releaseAge: {
+  registry: {
     cacheDisabled: true,
   },
   rules: {

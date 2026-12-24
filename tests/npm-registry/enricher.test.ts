@@ -3,7 +3,7 @@ import semver from 'semver';
 import micromatch from 'micromatch';
 import {
   enrichFromRegistry,
-  type ReleaseAgeConnection,
+  type RegistryConnection,
 } from '../../src/npm-registry/enricher';
 import type { PackageDistribution } from '../../src/utils/aggregator';
 import type { ReleaseAgeThresholds } from '../../src/config/types';
@@ -95,7 +95,7 @@ function rulesFor(config: LegacyConfig): ResolvedReleaseAgeRuleConfig[] {
 async function callEnrich(
   packages: PackageDistribution[],
   config: LegacyConfig = BASE_CONFIG,
-  connection: ReleaseAgeConnection = { cacheDisabled: false },
+  connection: RegistryConnection = { cacheDisabled: false },
 ) {
   const { enriched, notFound, failed } = await enrichFromRegistry(
     packages,
@@ -479,7 +479,7 @@ describe('enrichFromRegistry â€” batching', () => {
     mockFetch.mockReset();
   });
 
-  it('never has more lookups in flight than releaseAge.concurrency', async () => {
+  it('never has more lookups in flight than registry.concurrency', async () => {
     const packages = Array.from({ length: 10 }, (_, i) =>
       createMockPackage(`pkg-${i}`, { version: '1.0.0' }),
     );
@@ -1295,7 +1295,7 @@ describe('enrichFromRegistry — registry URL (#205)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('queries npmjs when releaseAge.registry is not set', async () => {
+  it('queries npmjs when registry.url is not set', async () => {
     await enrichFromRegistry([pkg()], { cacheDisabled: false });
     expect(mockFetch).toHaveBeenCalledWith(
       '@acme/private',
@@ -1307,7 +1307,7 @@ describe('enrichFromRegistry — registry URL (#205)', () => {
 
   it('queries the configured registry instead of npmjs', async () => {
     await enrichFromRegistry([pkg()], {
-      registry: 'https://artifactory.example/api/npm/npm',
+      url: 'https://artifactory.example/api/npm/npm',
       cacheDisabled: false,
     });
     expect(mockFetch).toHaveBeenCalledWith(
@@ -1321,7 +1321,7 @@ describe('enrichFromRegistry — registry URL (#205)', () => {
   it('lets the internal fixture registry override win over config', async () => {
     vi.stubEnv('HERMEX_FIXTURE_REGISTRY', 'http://127.0.0.1:4873');
     await enrichFromRegistry([pkg()], {
-      registry: 'https://artifactory.example/api/npm/npm',
+      url: 'https://artifactory.example/api/npm/npm',
       cacheDisabled: false,
     });
     expect(mockFetch).toHaveBeenCalledWith(
