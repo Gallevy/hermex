@@ -16,7 +16,7 @@ export type {
   RulesConfig,
   OverrideConfig,
   OutputConfig,
-  ReleaseAgeConfig,
+  RegistryConfig,
   ReleaseAgeThresholds,
 } from './config/types';
 import type { HermexConfigInput } from './config/types';

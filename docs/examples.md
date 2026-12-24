@@ -596,10 +596,10 @@ Omitting `values` means "forbidden if present at all, regardless of value."
 
 ```ts
 export default defineConfig({
-  releaseAge: {
+  registry: {
     // Pure connection/infra settings — no policy here. Optional entirely;
-    // omit it if you don't need registry/authToken/cache tuning.
-    // registry: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
+    // omit it if you don't need url/authToken/cache tuning.
+    // url: process.env.NPM_CONFIG_REGISTRY,  // npm-compatible mirror; npmjs when unset
     // authToken: process.env.NPM_TOKEN,  // for private registries
     // cacheTtlMs: 1000 * 60 * 60,
     // concurrency: 16,  // registry requests in flight; lower it if your registry rate-limits
@@ -750,7 +750,7 @@ A run is "Could not verify" when any of these could be hiding a violation:
 |---|---|
 | A file matched by `includes` doesn't parse | Fix the file, or add it to `excludes` if it isn't meant to parse |
 | The lockfile doesn't parse | Regenerate it |
-| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `releaseAge.registry` and `releaseAge.authToken` |
+| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `registry.url` and `registry.authToken` |
 
 A package the registry doesn't have (`404`, typically a private one) and a skipped `.d.ts` file don't affect the verdict. If hermex did find a mandatory violation, the exit code is `1` and the gaps are listed under the count.
 

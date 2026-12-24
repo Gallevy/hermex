@@ -4,11 +4,13 @@
 
 Upgrade notes for release-age from 2.x (#219).
 
-**The config moved.** The `releaseAge` policy keys became entries under `rules['no-outdated-packages']` (#183), and the strict config schema rejects the old keys. Only connection settings (`registry`, `authToken`, `cacheTtlMs`, `cacheDisabled`, `concurrency`) stay under `releaseAge`.
+**The config moved.** The `releaseAge` policy keys became entries under `rules['no-outdated-packages']` (#183), and the strict config schema rejects the old keys. The connection settings moved to a `registry` block (#236).
 
 | 2.x `releaseAge` | 3.x |
 | --- | --- |
 | `enabled: true` | any `no-outdated-packages` entry turns the rule on |
+| `registry` | `registry.url` |
+| `authToken`, `cacheTtlMs`, `cacheDisabled` | the same names under `registry` |
 | `thresholds`, `scope` | the same fields on each entry |
 | `scopeExceptions: ['x']` | another entry for `x` with the opposite `scope`, listed later (last match wins) |
 | `enforceOn: ['@my-org/*']` | `{ severity: 'error', patterns: ['@my-org/*'] }` |
