@@ -26,11 +26,7 @@ import {
 import { enrichFromRegistry } from '../../src/npm-registry/enricher';
 import { printComponents } from '../../src/utils/print-components';
 import { printVersus } from '../../src/utils/print-versus';
-import {
-  printRules,
-  buildRuleRows,
-  formatRuleType,
-} from '../../src/utils/print-rules';
+import { printRules, buildRuleRows } from '../../src/utils/print-rules';
 import { printErrors } from '../../src/utils/print-errors';
 import { printJson } from '../../src/utils/print-json';
 import { printComplianceVerdict } from '../../src/utils/print-compliance';
@@ -112,8 +108,6 @@ function makeAggregated(
 ): AggregatedReport {
   return {
     filesAnalyzed: 5,
-    totalImports: 10,
-    totalComponents: 3,
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],
@@ -1135,19 +1129,15 @@ describe('printRules', () => {
     expect(output).toContain('1 error, 1 warning, 1 info');
   });
 
-  it('renders require-package-fields/no-package-fields violations under the package-fields label', () => {
-    const violation: RuleViolation = {
-      ruleId: 'require-package-fields',
-      severity: 'warn',
-      patterns: ['license'],
-    };
-    const aggregated = makeAggregated({ ruleViolations: [violation] });
-    printRules(aggregated);
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).toContain('package-fields');
-    expect(output).not.toContain('pkg_fields');
+  it('prints the real rule id for each package-field rule', () => {
+    const violations: RuleViolation[] = [
+      { ruleId: 'require-package-fields', severity: 'warn', patterns: ['a'] },
+      { ruleId: 'no-package-fields', severity: 'warn', patterns: ['b'] },
+    ];
+    expect(buildRuleRows(violations).map((row) => row.rule)).toEqual([
+      'require-package-fields',
+      'no-package-fields',
+    ]);
   });
 
   it('truncates a no-files violation with many matched files instead of listing them all', () => {
@@ -1548,7 +1538,7 @@ describe('buildRuleRows', () => {
     it('renders the namespaced rule id as the rule column, unshortened', () => {
       // hermex passes the wrapped tool's identifiers through rather than
       // translating them (#102).
-      expect(formatRuleType({ ...base })).toBe('oxlint/no-debugger');
+      expect(buildRuleRows([base])[0].rule).toBe('oxlint/no-debugger');
     });
   });
 });
@@ -2184,8 +2174,6 @@ describe('printJson', () => {
       'compliance',
     ]);
     expect(parsed.summary.filesAnalyzed).toBe(5);
-    expect(parsed.summary.totalImports).toBe(10);
-    expect(parsed.summary.totalComponents).toBe(3);
   });
 
   it('emits the official compliance verdict (status + counts) so consumers need not re-derive it (#55)', () => {

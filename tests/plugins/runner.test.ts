@@ -8,8 +8,6 @@ import type { RuleViolation } from '../../src/rules/shared';
 function facts(overrides: Partial<AnalysisFacts> = {}): AnalysisFacts {
   return {
     filesAnalyzed: 3,
-    totalImports: 7,
-    totalComponents: 2,
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],
@@ -198,8 +196,9 @@ describe('runPlugins', () => {
       expect(seen?.files).toEqual(['a.tsx', 'b.tsx']);
       expect(seen?.inventory.summary).toEqual({
         filesAnalyzed: 3,
-        totalImports: 7,
-        totalComponents: 2,
+        packages: 0,
+        externalComponents: 0,
+        totalUsages: 0,
       });
     });
 

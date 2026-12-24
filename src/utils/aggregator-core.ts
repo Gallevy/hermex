@@ -26,8 +26,6 @@ import { calculateVersusResults } from './versus';
  */
 export interface AnalysisFacts {
   filesAnalyzed: number;
-  totalImports: number;
-  totalComponents: number;
   componentUsage: Map<string, ComponentUsage>;
   topComponents: ComponentUsage[];
   /** Every package known to this run, on all three axes — the list every rule and view below is derived from. */
@@ -82,13 +80,10 @@ export function aggregateReports(
   // package, and once per pooled versus side (#206).
   const importingFiles = new Map<string, Set<string>>();
   const functionUsage = new Map<string, FunctionUsage>();
-  let totalImports = 0;
 
   const availablePackages = new Set(Object.keys(versions));
 
   for (const report of reports) {
-    totalImports += report.summary.totalImports;
-
     // Files, counted separately from uses: a migration is done per file (#174).
     for (const packageName of collectImportedPackages(
       report,
@@ -173,8 +168,6 @@ export function aggregateReports(
 
   return {
     filesAnalyzed: reports.length,
-    totalImports,
-    totalComponents: componentUsageMap.size,
     componentUsage: componentUsageMap,
     topComponents,
     packageInventory,

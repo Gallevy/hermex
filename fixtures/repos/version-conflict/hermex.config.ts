@@ -1,7 +1,7 @@
 import type { HermexConfigInput } from '../../../src/config/types.ts';
 
 export default {
-  releaseAge: {
+  registry: {
     cacheDisabled: true,
   },
   rules: {

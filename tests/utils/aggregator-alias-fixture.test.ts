@@ -26,7 +26,6 @@ describe('aggregateReports — aliased import canonicalization, through the full
 
     const result = aggregateReports(reports, VERSIONS);
 
-    expect(result.totalComponents).toBe(1);
     expect(result.topComponents).toHaveLength(1);
 
     const card = result.topComponents[0];

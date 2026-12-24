@@ -102,8 +102,9 @@ describe('CLI smoke tests', () => {
       'filesFailed',
       'lockfileFailed',
       'registryLookupsFailed',
-      'totalImports',
-      'totalComponents',
+      'packages',
+      'externalComponents',
+      'totalUsages',
     ]);
     // scan --format json carries the same official compliance verdict as
     // comply, so consumers get a canonical status off either command (#55).

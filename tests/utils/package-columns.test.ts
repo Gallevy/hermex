@@ -40,8 +40,6 @@ function makeAggregated(
 ): AggregatedReport {
   return {
     filesAnalyzed: 1,
-    totalImports: 1,
-    totalComponents: 1,
     componentUsage: new Map(),
     topComponents: [],
     packageInventory: [],

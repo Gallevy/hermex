@@ -3,6 +3,7 @@ import type { ResolvedHermexConfig } from '../config/overrides';
 import type { RuleViolation } from '../rules/shared';
 import type { AnalysisFacts } from '../utils/aggregator';
 import { sortViolationsBySeverity } from '../utils/severity-format';
+import { countSummary } from '../utils/summary-counts';
 import type {
   HermexPlugin,
   PluginContext,
@@ -42,11 +43,7 @@ function buildInventoryView(
   pluginViolations: readonly PluginViolation[],
 ): PluginInventoryView {
   return {
-    summary: {
-      filesAnalyzed: facts.filesAnalyzed,
-      totalImports: facts.totalImports,
-      totalComponents: facts.totalComponents,
-    },
+    summary: countSummary(facts),
     packages: facts.packageDistribution,
     components: facts.topComponents,
     versus: facts.versusResults,

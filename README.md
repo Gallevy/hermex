@@ -93,8 +93,8 @@ details and a full CI usage example.
 ### Environment variables
 
 - `HERMEX_REGISTRY_AUTH_TOKEN` — auth token used when querying the npm registry
-  for release age analysis (`releaseAge`). Used as a fallback when
-  `releaseAge.authToken` is not set in the config file.
+  for the registry-backed rules. Used as a fallback when
+  `registry.authToken` is not set in the config file.
 
 > **Tip**: Instead of storing `authToken` in your config file, set the
 > `HERMEX_REGISTRY_AUTH_TOKEN` environment variable. The config field takes
@@ -104,13 +104,13 @@ details and a full CI usage example.
 
 Release age and deprecation lookups query `https://registry.npmjs.org` by
 default. To use an npm-compatible mirror or proxy (Artifactory, Verdaccio,
-Nexus), set `releaseAge.registry`. hermex does not read `NPM_CONFIG_REGISTRY`
+Nexus), set `registry.url`. hermex does not read `NPM_CONFIG_REGISTRY`
 on its own; since the config is TypeScript, pass it through yourself:
 
 ```ts
 export default defineConfig({
-  releaseAge: {
-    registry: process.env.NPM_CONFIG_REGISTRY ?? 'https://registry.npmjs.org',
+  registry: {
+    url: process.env.NPM_CONFIG_REGISTRY ?? 'https://registry.npmjs.org',
   },
 });
 ```

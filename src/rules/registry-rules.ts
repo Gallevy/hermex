@@ -11,7 +11,7 @@ import { enrichFromRegistry } from '../npm-registry/enricher';
 import { detectDeprecatedPackages } from '../utils/package-rules';
 import {
   evaluateOutdatedPackages,
-  releaseAgeConnection,
+  registryConnection,
 } from './no-outdated-packages';
 import type { RuleViolation } from './shared';
 
@@ -65,7 +65,7 @@ export async function evaluateRegistryRules(
 
   const { enriched, notFound, failed } = await enrichFromRegistry(
     packages,
-    releaseAgeConnection(config.releaseAge),
+    registryConnection(config.registry),
   );
 
   return {

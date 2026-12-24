@@ -10,23 +10,23 @@ import { getPackageInfo, type CacheOptions } from './cache';
 import { classifyBump } from './semver-bump';
 import { mapPool } from '../utils/pool';
 
-/** Where lookups go when `releaseAge.registry` is not set. */
+/** Where lookups go when `registry.url` is not set. */
 export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org';
 
 /**
- * The registry to query: `releaseAge.registry`, else npmjs (#205).
+ * The registry to query: `registry.url`, else npmjs (#205).
  * `HERMEX_FIXTURE_REGISTRY` is internal and undocumented: it points the
  * output review at its mock server, so it wins over config.
  */
-export function resolveRegistryUrl(connection: ReleaseAgeConnection): string {
+export function resolveRegistryUrl(connection: RegistryConnection): string {
   return (
     process.env['HERMEX_FIXTURE_REGISTRY'] ??
-    connection.registry ??
+    connection.url ??
     DEFAULT_NPM_REGISTRY_URL
   );
 }
 
-/** Requests in flight when `releaseAge.concurrency` is not set. */
+/** Requests in flight when `registry.concurrency` is not set. */
 export const DEFAULT_REGISTRY_CONCURRENCY = 16;
 
 function daysSince(dateStr: string): number {
@@ -113,10 +113,10 @@ export function computePackageReleases(
   };
 }
 
-/** Connection settings for the registry, mirroring the `releaseAge` config block. */
-export interface ReleaseAgeConnection {
+/** Connection settings for the registry, mirroring the `registry` config block. */
+export interface RegistryConnection {
   /** npm-compatible registry base URL; npmjs when unset. */
-  registry?: string;
+  url?: string;
   authToken?: string;
   cacheTtlMs?: number;
   cacheDisabled: boolean;
@@ -149,7 +149,7 @@ export interface EnrichmentResult {
  */
 export async function enrichFromRegistry(
   packages: PackageDistribution[],
-  connection: ReleaseAgeConnection,
+  connection: RegistryConnection,
 ): Promise<EnrichmentResult> {
   const registryUrl = resolveRegistryUrl(connection);
   const authToken =
