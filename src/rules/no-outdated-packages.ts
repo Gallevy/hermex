@@ -382,25 +382,68 @@ export function assessPackage(
 }
 
 /**
+ * An upgrade coming due under the governing `no-outdated-packages` entry:
+ * the "due in N days" countdown, for packages with nothing overdue yet. A
+ * policy judgment, so it is reported beside `ruleViolations` and never in
+ * `packages[]` (#189); it never changes the verdict (#232).
+ */
+export interface PendingUpgradeEntry {
+  packageName: string;
+  /** The governing entry's severity, which the upgrade will carry once due. */
+  severity: 'error' | 'warn' | 'info';
+  /** The installed copy the countdown is measured against. */
+  measuredVersion: string;
+  /** The newest release in the tier coming due. */
+  version: string;
+  semverBump: SemverBump;
+  /** The governing entry's threshold for that tier. */
+  thresholdDays: number;
+  /** Days until the tier's oldest release passes `thresholdDays`. */
+  daysRemaining: number;
+}
+
+export interface OutdatedPackagesResult {
+  violations: RuleViolation[];
+  /** Soonest first. */
+  pendingUpgrades: PendingUpgradeEntry[];
+}
+
+/**
  * Evaluates `no-outdated-packages` over packages already enriched with
  * registry facts: one violation per package whose governing entry is
- * breached and not 'off'. Pure; the registry I/O is in `enrichFromRegistry`.
+ * breached, one pending upgrade per package with a countdown running, and
+ * nothing for an 'off' entry. Pure; the registry I/O is in
+ * `enrichFromRegistry`.
  */
-export function evaluateOutdatedPackages(
+export function assessOutdatedPackages(
   packages: PackageDistribution[],
   rules: ResolvedReleaseAgeRuleConfig[],
-): RuleViolation[] {
-  if (rules.length === 0) return [];
-
+): OutdatedPackagesResult {
   const violations: RuleViolation[] = [];
+  const pendingUpgrades: PendingUpgradeEntry[] = [];
+  if (rules.length === 0) return { violations, pendingUpgrades };
+
   for (const pkg of packages) {
     if (!pkg.releases) continue;
 
-    // An 'off' entry still has release data for the table, but no violation.
+    // An 'off' entry still has release data for the table, but no verdict.
     const rule = resolveReleaseAgeRule(pkg.packageName, rules);
     if (rule.severity === 'off') continue;
 
     const assessment = assessPackage(pkg.releases, rule);
+    const pending = assessment.pendingUpgrade;
+    if (pending) {
+      pendingUpgrades.push({
+        packageName: pkg.packageName,
+        severity: rule.severity,
+        measuredVersion: assessment.measuredVersion,
+        version: pending.version,
+        semverBump: pending.semverBump,
+        thresholdDays: pending.thresholdDays,
+        daysRemaining: pending.daysRemaining,
+      });
+    }
+
     // A breach always yields a target (#228).
     if (assessment.overdueTier === null || !assessment.target) continue;
 
@@ -418,5 +461,18 @@ export function evaluateOutdatedPackages(
     });
   }
 
-  return violations;
+  pendingUpgrades.sort(
+    (a, b) =>
+      a.daysRemaining - b.daysRemaining ||
+      a.packageName.localeCompare(b.packageName),
+  );
+  return { violations, pendingUpgrades };
+}
+
+/** The violations half of `assessOutdatedPackages`. */
+export function evaluateOutdatedPackages(
+  packages: PackageDistribution[],
+  rules: ResolvedReleaseAgeRuleConfig[],
+): RuleViolation[] {
+  return assessOutdatedPackages(packages, rules).violations;
 }

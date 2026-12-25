@@ -2,6 +2,7 @@ import type { UsageReport } from '../analyzer/types';
 import type { ResolvedHermexConfig } from '../config/types';
 import type { LockfileResolutionMap, MultiVersionMap } from '../lock-parser';
 import type { RuleViolation } from '../rules/evaluator';
+import type { PendingUpgradeEntry } from '../rules/no-outdated-packages';
 import type {
   ComponentUsage,
   PackageDistribution,
@@ -54,6 +55,8 @@ export interface RunCoverage {
 export interface AggregatedReport extends AnalysisFacts {
   /** Every rule hit, `no-packages` and plugin findings included (#77). */
   ruleViolations: RuleViolation[];
+  /** Upgrades coming due, soonest first. Never part of the verdict (#232). */
+  pendingUpgrades: PendingUpgradeEntry[];
   coverage: RunCoverage;
 }
 

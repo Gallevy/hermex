@@ -45,6 +45,10 @@ export interface FixtureTimeline {
  * - `react-dom` — not overdue yet. A fresh patch exists inside its
  *   threshold, which is the "coming due in N days" advisory, not a
  *   violation.
+ * - `es-toolkit` — also coming due, but under the implicit `['**']`
+ *   baseline rather than an authored entry: a second countdown with its own
+ *   severity and threshold, so the JSON's `pendingUpgrades` shows both
+ *   come from the governing entry (#232).
  * - `@hermex/legacy-widget` — overdue, and owned by `repos/version-conflict/`
  *   without ever being imported. Its only reason to exist is #171: a
  *   package with no measured usage is still a release-age target once
@@ -82,6 +86,13 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
     releases: {
       '18.3.1': { daysAgo: 700 },
       '18.3.2': { daysAgo: 10 },
+    },
+  },
+  'es-toolkit': {
+    latest: '1.40.0',
+    releases: {
+      '1.39.10': { daysAgo: 120 },
+      '1.40.0': { daysAgo: 40 },
     },
   },
   // Only reachable from `repos/version-conflict/`, which declares it and

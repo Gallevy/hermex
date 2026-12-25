@@ -114,6 +114,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    pendingUpgrades: [],
     coverage: FULL_COVERAGE,
     ...overrides,
   };
@@ -2215,6 +2216,7 @@ describe('printJson', () => {
       'components',
       'versus',
       'ruleViolations',
+      'pendingUpgrades',
       'compliance',
     ]);
     expect(parsed.summary.filesAnalyzed).toBe(5);
@@ -2513,6 +2515,7 @@ describe('printJson', () => {
         'version',
         'summary',
         'ruleViolations',
+        'pendingUpgrades',
         'compliance',
       ]);
     });
@@ -2552,6 +2555,7 @@ describe('printJson', () => {
         'components',
         'versus',
         'ruleViolations',
+        'pendingUpgrades',
         'compliance',
       ]);
     });

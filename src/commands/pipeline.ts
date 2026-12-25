@@ -118,6 +118,7 @@ export async function runPipeline(
   // here (#84).
   const {
     violations,
+    pendingUpgrades,
     packages,
     notFound,
     lookupsFailed,
@@ -174,6 +175,7 @@ export async function runPipeline(
         ...violations,
         ...pluginViolations,
       ]),
+      pendingUpgrades,
       coverage: {
         noFilesMatched: files.length === 0,
         filesFailed: parseErrors.length,

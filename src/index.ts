@@ -51,6 +51,7 @@ export type {
 } from './utils/package-distribution';
 export type { VersusResult, VersusEntry, VersusMember } from './utils/versus';
 export type { RuleViolation } from './rules/evaluator';
+export type { PendingUpgradeEntry } from './rules/no-outdated-packages';
 export type {
   PackageReleasesReport,
   ResolvedCopyReport,
@@ -133,6 +134,12 @@ export interface HermexScanResult {
    * it is part of the verdict.
    */
   ruleViolations: import('./rules/evaluator').RuleViolation[];
+  /**
+   * `no-outdated-packages` upgrades coming due: the "due in N days"
+   * countdown, one per package with nothing overdue yet, soonest first.
+   * Empty when the rule didn't run. Never counted in `compliance` (#232).
+   */
+  pendingUpgrades: import('./rules/no-outdated-packages').PendingUpgradeEntry[];
   /**
    * The compliance verdict; read `status` rather than re-deriving it (#55).
    * `compliant` is true exactly when `comply` exits 0; `status: 'warning'`
