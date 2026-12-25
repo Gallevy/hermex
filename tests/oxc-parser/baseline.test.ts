@@ -135,7 +135,7 @@ const PATTERN_SNIPPETS: Record<string, string> = {
   'namespace computed member access': `import * as UI from '@ui/components';\nconst el = UI['Button'];`,
   'optional chaining member access': `import * as UI from '@ui/components';\nconst el = UI?.Button;`,
 
-  // Class method bodies go unanalyzed (see the `MethodDefinition` case in
+  // Class method bodies go unanalyzed (see `skipped` in
   // src/analyzer/core/visitor.ts). These pin that behaviour.
   'class method body': `${IMPORTS}class W extends React.Component { render() { return <Button variant="a" />; } }`,
   'class getter body': `${IMPORTS}class W { get el() { return <Button />; } }`,
@@ -143,10 +143,13 @@ const PATTERN_SNIPPETS: Record<string, string> = {
   'class property arrow': `${IMPORTS}class W { render = () => <Button variant="a" />; }`,
   'class static block': `${IMPORTS}class W { static { const el = Button; } }`,
   'class computed method name': `${IMPORTS}class W { [key]() { return <Button />; } }`,
+  'class method name computed from an import': `import * as UI from '@ui/components';\nclass W { [UI.Button]() { return UI.Card; } }`,
+  'class method decorator': `import * as UI from '@ui/components';\nclass W { @UI.Button render() {} }`,
 
   'literals of every kind': `const s = 'a', n = 1, b = true, nul = null, re = /x/g, big = 1n;`,
   'template literal with a member expression': `import * as UI from '@ui/components';\nconst s = \`\${UI.Button}\`;`,
   'class with a decorator': `@sealed class Widget { render() { return null; } }`,
+  'import inside a module declaration': `import '@ui/components';\ndeclare module '@ui/components' { import { Theme } from '@ui/theme'; }`,
   'export forms': `${IMPORTS}export default Button;\nexport { Card };\nexport const Named = Button;`,
 };
 

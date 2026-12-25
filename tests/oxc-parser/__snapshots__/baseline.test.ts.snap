@@ -4332,6 +4332,72 @@ exports[`baseline — per-analyzer snippets > class method body 1`] = `
 }
 `;
 
+exports[`baseline — per-analyzer snippets > class method decorator 1`] = `
+{
+  "components": [],
+  "filePath": "snippet.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [],
+      "namespace": [
+        {
+          "line": 1,
+          "name": "UI",
+          "source": "@ui/components",
+        },
+      ],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 0,
+    "totalImports": 1,
+  },
+}
+`;
+
+exports[`baseline — per-analyzer snippets > class method name computed from an import 1`] = `
+{
+  "components": [
+    "Button",
+  ],
+  "filePath": "snippet.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [],
+      "namespace": [
+        {
+          "line": 1,
+          "name": "UI",
+          "source": "@ui/components",
+        },
+      ],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
+  },
+}
+`;
+
 exports[`baseline — per-analyzer snippets > class property arrow 1`] = `
 {
   "components": [
@@ -4768,6 +4834,40 @@ exports[`baseline — per-analyzer snippets > export forms 1`] = `
   "summary": {
     "totalComponents": 3,
     "totalImports": 2,
+  },
+}
+`;
+
+exports[`baseline — per-analyzer snippets > import inside a module declaration 1`] = `
+{
+  "components": [
+    "Theme",
+  ],
+  "filePath": "snippet.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 60,
+          "name": "Theme",
+          "source": "@ui/theme",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
   },
 }
 `;
