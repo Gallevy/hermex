@@ -7,7 +7,11 @@ import {
   resolveReleaseAgeRule,
 } from '../rules/no-outdated-packages';
 import { drawBar } from './chart-renderer';
-import { formatDaysOverdue, formatDaysRemaining } from './format-utils';
+import {
+  formatDaysOverdue,
+  formatDaysRemaining,
+  formatNoun,
+} from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 import type { PackageFlag } from './package-flags';
 import {
@@ -72,7 +76,7 @@ export function describeAdvisoryBreaches(
 ): string | undefined {
   const n = assessment?.advisoryBreaches.length ?? 0;
   if (n === 0) return undefined;
-  return `${n} nested ${n > 1 ? 'copies' : 'copy'} overdue, not enforced but recommended to resolve`;
+  return `${formatNoun(n, { one: 'nested copy', other: 'nested copies' })} overdue, not enforced but recommended to resolve`;
 }
 
 // The one version the verdict was measured against. Under `scope: 'tree'`

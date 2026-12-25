@@ -1,4 +1,5 @@
 import chalk from 'chalk';
+import { formatNoun } from './format-utils';
 import type { RuleViolation } from '../rules/evaluator';
 
 export type DisplaySeverity = 'error' | 'warn' | 'info' | 'success';
@@ -129,13 +130,13 @@ export function formatSeverityTally(
   if (groups.error.length > 0)
     parts.push(
       severityColor('error')(
-        `${groups.error.length} error${groups.error.length > 1 ? 's' : ''}`,
+        formatNoun(groups.error.length, { one: 'error', other: 'errors' }),
       ),
     );
   if (groups.warn.length > 0)
     parts.push(
       severityColor('warn')(
-        `${groups.warn.length} warning${groups.warn.length > 1 ? 's' : ''}`,
+        formatNoun(groups.warn.length, { one: 'warning', other: 'warnings' }),
       ),
     );
   if (options?.includeInfo && groups.info.length > 0)

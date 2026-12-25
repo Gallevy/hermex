@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
 import { drawBar } from './chart-renderer';
+import { formatNoun } from './format-utils';
 
 /** The versus bars. Each bar counts the files importing a side (#174). */
 const BAR_WIDTH = 30;
@@ -15,12 +16,19 @@ function describeEntry(
     'importingFileCount' | 'renderCount' | 'callCount' | 'otherCount'
   >,
 ): string {
-  const plural = (n: number, noun: string) =>
-    `${n} ${n === 1 ? noun : `${noun}s`}`;
-  const parts = [plural(entry.importingFileCount, 'file')];
-  if (entry.renderCount > 0) parts.push(plural(entry.renderCount, 'render'));
-  if (entry.callCount > 0) parts.push(plural(entry.callCount, 'call'));
-  if (entry.otherCount > 0) parts.push(plural(entry.otherCount, 'other use'));
+  const parts = [
+    formatNoun(entry.importingFileCount, { one: 'file', other: 'files' }),
+  ];
+  if (entry.renderCount > 0)
+    parts.push(
+      formatNoun(entry.renderCount, { one: 'render', other: 'renders' }),
+    );
+  if (entry.callCount > 0)
+    parts.push(formatNoun(entry.callCount, { one: 'call', other: 'calls' }));
+  if (entry.otherCount > 0)
+    parts.push(
+      formatNoun(entry.otherCount, { one: 'other use', other: 'other uses' }),
+    );
   return `(${parts.join(', ')})`;
 }
 
