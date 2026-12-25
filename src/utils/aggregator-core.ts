@@ -36,6 +36,8 @@ export interface AnalysisFacts {
 
 /** What the run couldn't read, so a pass can't be mistaken for a check (#129). */
 export interface RunCoverage {
+  /** `includes` matched no files, so no source was checked (#272). */
+  noFilesMatched: boolean;
   /** Files that matched `includes` but couldn't be parsed. */
   filesFailed: number;
   /** The lockfile exists but couldn't be parsed. */

@@ -18,6 +18,7 @@ import type {
 
 /** A run that read everything it was asked to. */
 export const FULL_COVERAGE: RunCoverage = {
+  noFilesMatched: false,
   filesFailed: 0,
   lockfileFailed: false,
   registryLookupsFailed: 0,

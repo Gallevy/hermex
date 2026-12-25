@@ -3,7 +3,7 @@
 
 # `scan-no-files`
 
-The same pipeline failure under `scan` reports the problem and exits 0 — the deliberate asymmetry with comply-exit-2, kept visible so it cannot drift unnoticed.
+`scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272).
 
 ## What runs
 

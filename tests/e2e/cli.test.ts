@@ -319,15 +319,42 @@ describe('comply command', () => {
     expect(parsed.summary.filesFailed).toBe(1);
   });
 
-  it('exits 2 when no files match includes', () => {
-    const configPath = join(
+  describe('when no files match includes (#272)', () => {
+    const config = join(ROOT, 'tests/e2e/hermex-comply-nofiles.config.ts');
+    const failing = join(
       ROOT,
-      'tests',
-      'e2e',
-      'hermex-comply-nofiles.config.ts',
+      'tests/e2e/hermex-comply-nofiles-fail.config.ts',
     );
-    const result = run(['comply', '--config', configPath]);
-    expect(result.status).toBe(2);
+
+    it('comply exits 2 and says why', () => {
+      const result = run(['comply', '--config', config]);
+      expect(result.status).toBe(2);
+      expect(result.stdout).toContain('Could not verify');
+      expect(result.stdout).toContain('No files matched `includes`');
+      expect(result.stdout).not.toContain('Analysis complete');
+    });
+
+    it.each([
+      ['scan', 0],
+      ['comply', 2],
+    ])('%s prints the JSON report and exits %i', (command, status) => {
+      const result = run([command, '--config', config, '--format', 'json']);
+      expect(result.status).toBe(status);
+      const parsed = JSON.parse(result.stdout);
+      expect(parsed.summary.filesAnalyzed).toBe(0);
+      expect(parsed.packages.length).toBeGreaterThan(0);
+      expect(parsed.compliance.status).toBe('incomplete');
+    });
+
+    it('comply still finds a forbidden package and exits 1', () => {
+      const result = run(['comply', '--config', failing, '--format', 'json']);
+      expect(result.status).toBe(1);
+      const parsed = JSON.parse(result.stdout);
+      expect(parsed.compliance.status).toBe('non-compliant');
+      expect(parsed.ruleViolations).toMatchObject([
+        { ruleId: 'no-packages', packageName: 'react' },
+      ]);
+    });
   });
 
   it('output.format json emits valid JSON and still exits non-zero on violations', () => {

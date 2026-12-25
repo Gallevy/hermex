@@ -34,14 +34,14 @@ export interface PipelineResult {
 
 /**
  * Runs the shared parse → aggregate → rules → registry pipeline used by
- * both `scan` and `comply`. Returns `null` if no files matched (the spinner
- * has already reported the failure); throws on unexpected errors.
+ * both `scan` and `comply`. Throws on unexpected errors. Finding no files
+ * isn't one: rules about packages and the repo don't need source files (#272).
  */
 export async function runPipeline(
   config: HermexConfig,
   spinner: Ora,
   isJson: boolean,
-): Promise<PipelineResult | null> {
+): Promise<PipelineResult> {
   // Overrides resolve against the repo being analyzed (cwd), not the config
   // file's location, which `--config` can point elsewhere.
   const resolvedConfig = applyOverrides(config, process.cwd());
@@ -68,12 +68,11 @@ export async function runPipeline(
         `No files found matching includes: ${resolvedConfig.includes.join(', ')}`,
       ),
     );
-    return null;
+  } else {
+    spinner.succeed(chalk.green(`Found ${files.length} files`));
+    if (spinner.isEnabled) spinner.start('Analyzing files...');
   }
 
-  spinner.succeed(chalk.green(`Found ${files.length} files`));
-
-  if (spinner.isEnabled) spinner.start('Analyzing files...');
   const reports: UsageReport[] = [];
   const parseErrors: ParseError[] = [];
 
@@ -93,11 +92,13 @@ export async function runPipeline(
     }
   }
 
-  spinner.succeed(
-    chalk.green(
-      `Analysis complete! Analyzed ${reports.length}/${files.length} files`,
-    ),
-  );
+  if (files.length > 0) {
+    spinner.succeed(
+      chalk.green(
+        `Analysis complete! Analyzed ${reports.length}/${files.length} files`,
+      ),
+    );
+  }
 
   printErrors(parseErrors, isJson);
 
@@ -171,6 +172,7 @@ export async function runPipeline(
         ...pluginViolations,
       ]),
       coverage: {
+        noFilesMatched: files.length === 0,
         filesFailed: parseErrors.length,
         lockfileFailed: lockfileResult.parseFailed,
         registryLookupsFailed: lookupsFailed,

@@ -367,6 +367,7 @@ describe('computeCompliance — what could not be read (#129)', () => {
   };
 
   it.each([
+    [{ noFilesMatched: true }, 'No files matched `includes`'],
     [{ filesFailed: 1 }, '1 file could not be parsed'],
     [{ filesFailed: 2 }, '2 files could not be parsed'],
     [{ lockfileFailed: true }, 'The lockfile could not be parsed'],

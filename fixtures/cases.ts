@@ -222,18 +222,32 @@ export const cases: FixtureCase[] = [
   {
     name: 'comply-exit-2',
     proves:
-      'A pipeline failure (nothing matched `includes`) exits 2, not 1 — a consumer must be able to tell "could not run" from "not compliant".',
-    cwd: '.',
-    args: ['comply', '--config', 'configs/no-files.config.ts'],
+      'Nothing matched `includes`, in a repo that breaks no rule: "Could not verify" and exit 2, never "Compliant" (#272).',
+    cwd: 'repos/compliant',
+    args: ['comply', '--config', '../../configs/no-files.config.ts'],
     expectExit: 2,
   },
   {
     name: 'scan-no-files',
     proves:
-      'The same pipeline failure under `scan` reports the problem and exits 0 — the deliberate asymmetry with comply-exit-2, kept visible so it cannot drift unnoticed.',
+      '`scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272).',
     cwd: '.',
     args: ['scan', '--config', 'configs/no-files.config.ts'],
     expectExit: 0,
+  },
+  {
+    name: 'comply-no-files-json',
+    proves:
+      'Nothing matched `includes`, in a repo that breaks its rules: the JSON is complete, with `filesAnalyzed: 0`, and the violations that need no source file still exit 1 (#272).',
+    cwd: '.',
+    args: [
+      'comply',
+      '--format',
+      'json',
+      '--config',
+      'configs/no-files.config.ts',
+    ],
+    expectExit: 1,
   },
 
   // ── could not verify ─────────────────────────────────────────────────────

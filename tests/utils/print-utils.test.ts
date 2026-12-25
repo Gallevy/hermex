@@ -2357,10 +2357,10 @@ describe('printJson', () => {
     printJson(
       makeAggregated({
         coverage: {
+          ...FULL_COVERAGE,
           filesFailed: 2,
           lockfileFailed: true,
           registryLookupsFailed: 3,
-          enforcedLookupsFailed: 0,
         },
       }),
       makeOutput(),
