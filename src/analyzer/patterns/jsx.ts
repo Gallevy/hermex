@@ -16,7 +16,7 @@ export function analyzeJSXElement(node: any, state: ParserState): void {
 /**
  * Analyzes JSX opening element and tracks component usage
  */
-export function analyzeJSXOpeningElement(node: any, state: ParserState): void {
+function analyzeJSXOpeningElement(node: any, state: ParserState): void {
   const elementName = getJSXElementName(node.name);
 
   // Check if this is a known component
