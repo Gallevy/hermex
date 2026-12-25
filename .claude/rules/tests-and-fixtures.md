@@ -11,4 +11,5 @@ paths:
 - `tests/` is not type-checked: `tsconfig.json` includes only `src/` and
   `scripts/`, and vitest strips types without checking them.
 - Unit tests cover logic and edge cases. Output-review cases stay few and cover
-  major user-visible behavior (see `fixtures/README.md`).
+  major user-visible behavior. See "Unit test or output review?" in
+  `fixtures/README.md`.
