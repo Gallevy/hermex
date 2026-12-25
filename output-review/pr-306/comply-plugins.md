@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config ../../configs/plugins.config.ts` in `fixtures/repos/compliant` → exit 1, as asserted
 
-**Config** [`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/configs/plugins.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/repos/compliant/README.md)) · **Case** [`comply-plugins`](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/cases/comply-plugins.md))
+**Config** [`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/configs/plugins.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/compliant/README.md)) · **Case** [`comply-plugins`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/cases/comply-plugins.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-plugins`</sub>
 
 ## Config
 
-[`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/configs/plugins.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/configs/plugins.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -63,7 +63,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/761e6bdb5e4bbb37ef964a6792c0efd7269b0bad/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
 
 </details>
 
