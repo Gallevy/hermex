@@ -1,3 +1,5 @@
+import { Option } from 'commander';
+import type { Command } from 'commander';
 import ora from 'ora';
 import type { Ora } from 'ora';
 import chalk from 'chalk';
@@ -15,6 +17,27 @@ export interface CommandContextOptions {
   format?: 'human' | 'json';
   /** Set to false when --no-color is passed. */
   color?: boolean;
+}
+
+export interface CommonOptions extends CommandContextOptions {
+  /** Path to the config file (from --config). */
+  config?: string;
+}
+
+/** Declares the options every command takes, {@link CommonOptions}. */
+export function addCommonOptions(command: Command): Command {
+  return command
+    .option(
+      '--config <path>',
+      'Path to hermex config file (overrides CWD discovery)',
+    )
+    .addOption(
+      new Option(
+        '--format <format>',
+        'Output format, overrides output.format in the config file',
+      ).choices(['human', 'json']),
+    )
+    .option('--no-color', 'Disable colored output (see also NO_COLOR env var)');
 }
 
 /**
