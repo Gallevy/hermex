@@ -60,5 +60,5 @@ function printComponentsChart(components: ComponentUsage[]) {
     value: comp.renderCount,
   }));
 
-  renderBarChart(data, { maxWidth: 50 });
+  renderBarChart(data);
 }

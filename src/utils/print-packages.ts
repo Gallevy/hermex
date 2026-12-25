@@ -6,6 +6,7 @@ import {
   assessPackage,
   resolveReleaseAgeRule,
 } from '../rules/no-outdated-packages';
+import { drawBar } from './chart-renderer';
 import { formatDaysOverdue, formatDaysRemaining } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 import type { PackageFlag } from './package-flags';
@@ -281,15 +282,10 @@ function printPackagesChart(
   const maxLabelLength = Math.max(...charted.map((p) => p.packageName.length));
 
   charted.forEach((pkg) => {
-    const barLength = Math.round(
-      (pkg.percentage / maxPercentage) * maxBarWidth,
-    );
-    const emptyLength = maxBarWidth - barLength;
     // Badges go at the end: as a prefix, their ANSI codes broke the padding (#86).
     const label = pkg.packageName.padEnd(maxLabelLength, ' ');
 
-    const bar =
-      chalk.green('█'.repeat(barLength)) + chalk.gray('░'.repeat(emptyLength));
+    const bar = drawBar(pkg.percentage / maxPercentage, maxBarWidth);
 
     const badges = formatPackageFlags(collectPackageFlags(pkg, violations));
 
