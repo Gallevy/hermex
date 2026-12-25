@@ -15,8 +15,6 @@ import type { VersusResult } from '../utils/versus';
  */
 export const KNOWN_HOOKS = ['onRunComplete'] as const;
 
-export type KnownHook = (typeof KNOWN_HOOKS)[number];
-
 export interface HermexPluginHooks {
   /**
    * The only hook in 3.0. Runs once after the inventory and hermex's own

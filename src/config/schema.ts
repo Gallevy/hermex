@@ -384,7 +384,6 @@ export type VersusConfig = HermexConfig['versus'][number];
 export type RulesConfig = HermexConfig['rules'];
 export type OverrideConfig = HermexConfig['overrides'][number];
 export type OutputConfig = HermexConfig['output'];
-export type PluginsConfig = HermexConfig['plugins'];
 /** Connection/infra settings only — policy lives on each `ReleaseAgeRuleConfig` entry instead. */
 export type RegistryConfig = HermexConfig['registry'];
 export type ReleaseAgeThresholds = ReleaseAgeRuleConfig['thresholds'];
