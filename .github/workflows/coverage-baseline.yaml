@@ -58,9 +58,9 @@ jobs:
       # per-statement coverage-final.json — is what a report is built *from*,
       # and the PR side builds its own from its own run.
       #
-      # 90 days, well beyond the 14 that output-review's pages get: this is
-      # the only copy of the number, and a quiet month on main must not leave
-      # every open PR without a comparison. It is one small JSON file.
+      # 90 days, well beyond the 14 that output-review's pages get: once it
+      # expires, every PR has to measure the target branch itself until the
+      # next push here. It is one small JSON file.
       #
       # `if-no-files-found: error` on purpose. A silently empty baseline
       # artifact would degrade every PR that pulls it, and the failure would
