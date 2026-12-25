@@ -93,7 +93,7 @@ export function describeBundleImpact(
 
 /** Separator between facts on a Notes line. A real arrow: "->" only renders
  * as one in ligature fonts. */
-export const NOTE_ARROW = '→';
+const NOTE_ARROW = '→';
 
 export interface PackageNote {
   /** Always the info icon: notes are advisory and never part of the verdict. */
