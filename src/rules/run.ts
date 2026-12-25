@@ -36,6 +36,8 @@ export interface RuleRunResult {
   violations: RuleViolation[];
   /** Registry-enriched when a registry-backed rule ran; the input list unchanged otherwise. */
   packages: PackageDistribution[];
+  /** Packages the registry doesn't have; 0 when no rule needed the registry. */
+  notFound: number;
   /** Registry lookups that failed; 0 when no rule needed the registry. */
   lookupsFailed: number;
   /** Those of `lookupsFailed` that could have failed `comply` (#129). */
@@ -69,6 +71,7 @@ export async function runRules({
     return {
       violations,
       packages,
+      notFound: 0,
       lookupsFailed: 0,
       enforcedLookupsFailed: 0,
     };
@@ -90,6 +93,7 @@ export async function runRules({
   return {
     violations: [...violations, ...registryViolations],
     packages: enriched,
+    notFound,
     lookupsFailed,
     enforcedLookupsFailed,
   };

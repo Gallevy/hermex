@@ -96,6 +96,12 @@ export interface HermexScanResult {
     lockfileFailed: boolean;
     /** Registry lookups that failed. A package the registry doesn't have isn't one. */
     registryLookupsFailed: number;
+    /**
+     * Packages the registry doesn't have (404): private ones, usually because
+     * the auth token is missing or wrong. No registry rule could check them,
+     * and they don't change the verdict (#276).
+     */
+    registryPackagesNotFound: number;
     /** The number of entries in `packages`. */
     packages: number;
     /** Components traced to a package. Local and `unknown` ones aren't counted. */

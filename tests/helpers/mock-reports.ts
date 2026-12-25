@@ -22,6 +22,7 @@ export const FULL_COVERAGE: RunCoverage = {
   filesFailed: 0,
   lockfileFailed: false,
   registryLookupsFailed: 0,
+  registryPackagesNotFound: 0,
   enforcedLookupsFailed: 0,
 };
 

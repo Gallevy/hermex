@@ -189,7 +189,8 @@ The numbers move without any change to your code, so don't compare them with one
 | `totalComponents` | `externalComponents`, which leaves out components hermex couldn't trace to a package. For the old number, use the length of `components`. |
 | `totalImports`, `totalUsagePatterns`, `patternCounts` | removed |
 
-New fields: `packages`, `totalUsages`, `filesFailed`, `lockfileFailed` and `registryLookupsFailed`.
+New fields: `packages`, `totalUsages`, `filesFailed`, `lockfileFailed`, `registryLookupsFailed` and
+`registryPackagesNotFound`.
 
 ### `ruleViolations[]`
 

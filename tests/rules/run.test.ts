@@ -191,7 +191,7 @@ describe('runRules — registry gate', () => {
     const onRegistryFinish = vi.fn();
 
     const analysis = aggregateReports([report], { react: '18.0.0' }, config);
-    const { packages } = await runRules({
+    const { packages, notFound } = await runRules({
       repoPath: __dirname,
       config,
       files: [],
@@ -204,6 +204,7 @@ describe('runRules — registry gate', () => {
     expect(onRegistryFinish).not.toHaveBeenCalled();
     // The package list comes back untouched — no enrichment pass ran (#107).
     expect(packages).toBe(analysis.packageDistribution);
+    expect(notFound).toBe(0);
   });
 });
 
@@ -244,6 +245,17 @@ describe('runRules — failed registry lookups (#129)', () => {
       });
       expect(result.lookupsFailed).toBe(2);
       expect(result.enforcedLookupsFailed).toBe(1);
+    },
+  );
+
+  it.each(['error', 'warn'] as const)(
+    'counts a 404 as not found and not as failed, under a %s entry (#276)',
+    async (severity) => {
+      const result = await runWithRegistryDown({
+        'no-outdated-packages': [{ severity, patterns: ['@acme/*'] }],
+      });
+      expect(result.notFound).toBe(1);
+      expect(result.lookupsFailed).toBe(2);
     },
   );
 
