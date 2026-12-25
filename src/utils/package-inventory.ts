@@ -15,7 +15,7 @@ export type DeclaredPackages = Record<string, DependencyBucket[]>;
 export interface ComponentUsage {
   name: string;
   source: string;
-  count: number;
+  renderCount: number;
   files: Set<string>;
 }
 
@@ -184,11 +184,11 @@ export function buildPackageInventory(
 
     const existing = usage.get(component.source);
     if (existing) {
-      existing.renderCount += component.count;
+      existing.renderCount += component.renderCount;
       existing.componentCount++;
     } else {
       usage.set(component.source, {
-        renderCount: component.count,
+        renderCount: component.renderCount,
         componentCount: 1,
       });
     }

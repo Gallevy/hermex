@@ -199,11 +199,11 @@ call for opposite reactions:
   None of these packages was found in this repo.
 ```
 
-In `--format json`, the same split is under `versus[].entries[]` as `count`, `usageCount`
+In `--format json`, the same split is under `versus[].entries[]` as `importingFileCount`, `usageCount`
 (with its `renderCount`, `callCount` and `otherCount`), `percentage` and `present`. `packageName` is the package name, or the patterns joined together for a
 pooled side. A named side also has `name`, and its `packageName` is the same as without one. A pooled or named side also carries
-`members[]` — `packageName`, `count` and the same usage counts for each package it matched; a side that is
-just one package name has no `members`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
+`members[]` — `packageName`, `importingFileCount` and the same usage counts for each package it matched; a side that is
+just one package name has no `members`. `importingFileCount` is also on every row of `packages[]`,
 beside `usageCount` — the first counts files, the second counts uses. A file that imports only types from a package doesn't count.
 
 ## Overrides — Repo-Scoped Rules
@@ -856,7 +856,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `version` | The hermex version that produced the report. |
 | `summary` | The same numbers as the terminal Summary: `filesAnalyzed`, `packages` (how many), `externalComponents` (components traced to a package) and `totalUsages` (the sum of `usageCount`). What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every failed lookup, including ones that don't affect the verdict. `registryPackagesNotFound` counts the packages the registry doesn't have (`404`). It never affects the verdict, but if it isn't the number of private packages you expect, check `registry.url` and `registry.authToken`: npm also answers `404` for a private package when the token is missing or wrong. |
 | `packages` | Every package the repo owns — see below. Carries version, `declaredIn`, usage counts, `deprecated` (npm's notice, when the registry was consulted) and `releases` — the registry timeline — whenever the registry was consulted. |
-| `components` | Every component found, with its source package, usage count and the files using it. The one place component names live. |
+| `components` | Every component found, with its source package, `renderCount` and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |
 | `ruleViolations` | **Every rule hit, in one list** — `no-files`, `require-files`, `max-file-size`, `require-packages`, `no-packages`, `no-deprecated-packages`, `require-scripts`, `require-package-fields`, `no-package-fields`, `require-engine-version`, `require-codeowners`, `no-outdated-packages`. Filter on `ruleId`. |
 | `pendingUpgrades` | `no-outdated-packages` upgrades coming due, with `daysRemaining`. Never part of the verdict. |

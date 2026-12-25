@@ -11,12 +11,12 @@ const BAR_WIDTH = 30;
 function describeEntry(
   entry: Pick<
     VersusEntry,
-    'count' | 'renderCount' | 'callCount' | 'otherCount'
+    'importingFileCount' | 'renderCount' | 'callCount' | 'otherCount'
   >,
 ): string {
   const plural = (n: number, noun: string) =>
     `${n} ${n === 1 ? noun : `${noun}s`}`;
-  const parts = [plural(entry.count, 'file')];
+  const parts = [plural(entry.importingFileCount, 'file')];
   if (entry.renderCount > 0) parts.push(plural(entry.renderCount, 'render'));
   if (entry.callCount > 0) parts.push(plural(entry.callCount, 'call'));
   if (entry.otherCount > 0) parts.push(plural(entry.otherCount, 'other use'));
@@ -68,7 +68,7 @@ function printVersusResult(result: VersusResult) {
     printMembers(entry);
   }
 
-  if (result.totalCount === 0) {
+  if (result.totalImportingFileCount === 0) {
     console.log(
       chalk.gray(
         result.entries.some((e) => e.present)

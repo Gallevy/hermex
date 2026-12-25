@@ -75,7 +75,7 @@ describe('aggregateReports — component counting', () => {
     expect(result.filesAnalyzed).toBe(1);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Button');
-    expect(result.topComponents[0].count).toBe(1);
+    expect(result.topComponents[0].renderCount).toBe(1);
     expect(result.topComponents[0].source).toBe('react');
   });
 
@@ -88,7 +88,7 @@ describe('aggregateReports — component counting', () => {
     expect(result.filesAnalyzed).toBe(2);
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Button');
-    expect(result.topComponents[0].count).toBe(2);
+    expect(result.topComponents[0].renderCount).toBe(2);
   });
 });
 
@@ -115,7 +115,7 @@ describe('aggregateReports — component files', () => {
 
     const button = result.componentUsage.get('react::Button');
     expect(button?.files).toEqual(new Set(['a.tsx']));
-    expect(button?.count).toBe(2);
+    expect(button?.renderCount).toBe(2);
   });
 });
 
@@ -140,7 +140,7 @@ describe('aggregateReports — aliased import canonicalization', () => {
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Card');
     expect(result.topComponents[0].source).toBe('@acme-ui/pulse');
-    expect(result.topComponents[0].count).toBe(2);
+    expect(result.topComponents[0].renderCount).toBe(2);
     expect(result.topComponents[0].files).toEqual(new Set(['a.tsx', 'b.tsx']));
   });
 
@@ -156,7 +156,7 @@ describe('aggregateReports — aliased import canonicalization', () => {
 
     expect(result.topComponents).toHaveLength(1);
     expect(result.topComponents[0].name).toBe('Card');
-    expect(result.topComponents[0].count).toBe(2);
+    expect(result.topComponents[0].renderCount).toBe(2);
   });
 
   it('reflects the canonical name, not the alias, in package distribution', () => {
@@ -232,7 +232,7 @@ export const A = () => <><Fancy /><Fancy /><Button /></>;`,
     const result = aggregateReports([report], VERSIONS);
 
     expect(
-      result.topComponents.map((c) => [c.name, c.source, c.count]),
+      result.topComponents.map((c) => [c.name, c.source, c.renderCount]),
     ).toEqual([
       ['Fancy', 'unknown', 2],
       ['Button', '@acme/ds', 1],
@@ -257,7 +257,7 @@ export const A = () => <><Fancy /><Fancy /><Button /></>;`,
     expect(result.topComponents[0]).toMatchObject({
       name: 'Card',
       source: '@acme/ds',
-      count: 2,
+      renderCount: 2,
     });
   });
 });
@@ -383,14 +383,14 @@ describe('aggregateReports — versus results', () => {
     const versus = result.versusResults[0];
     expect(versus.name).toBe('Date libraries');
     expect(versus.packages).toEqual(['moment', 'dayjs']);
-    expect(versus.totalCount).toBe(2);
+    expect(versus.totalImportingFileCount).toBe(2);
     expect(versus.entries).toHaveLength(2);
 
     const moment = versus.entries.find((e) => e.packageName === 'moment');
     const dayjs = versus.entries.find((e) => e.packageName === 'dayjs');
-    expect(moment?.count).toBe(1);
+    expect(moment?.importingFileCount).toBe(1);
     expect(moment?.percentage).toBe(50);
-    expect(dayjs?.count).toBe(1);
+    expect(dayjs?.importingFileCount).toBe(1);
     expect(dayjs?.percentage).toBe(50);
   });
 
@@ -407,9 +407,9 @@ describe('aggregateReports — versus results', () => {
     );
 
     const versus = result.versusResults[0];
-    expect(versus.totalCount).toBe(1);
+    expect(versus.totalImportingFileCount).toBe(1);
     const dayjs = versus.entries.find((e) => e.packageName === 'dayjs');
-    expect(dayjs?.count).toBe(0);
+    expect(dayjs?.importingFileCount).toBe(0);
     expect(dayjs?.percentage).toBe(0);
   });
 });

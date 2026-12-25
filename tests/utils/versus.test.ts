@@ -16,14 +16,14 @@ describe('calculateVersusResults', () => {
 
     const [result] = calculateVersusResults([moment, dayjs], versusConfigs);
 
-    expect(result.totalCount).toBe(40);
+    expect(result.totalImportingFileCount).toBe(40);
     expect(result.entries.map((e) => e.packageName)).toEqual([
       'moment',
       'dayjs',
     ]);
-    expect(result.entries[0].count).toBe(30);
+    expect(result.entries[0].importingFileCount).toBe(30);
     expect(result.entries[0].percentage).toBeCloseTo(75);
-    expect(result.entries[1].count).toBe(10);
+    expect(result.entries[1].importingFileCount).toBe(10);
     expect(result.entries[1].percentage).toBeCloseTo(25);
   });
 
@@ -47,10 +47,10 @@ describe('calculateVersusResults', () => {
 
     const [result] = calculateVersusResults([moment, dateFns], versusConfigs);
 
-    expect(result.totalCount).toBe(10);
+    expect(result.totalImportingFileCount).toBe(10);
     expect(result.entries[0]).toMatchObject({
       packageName: 'date-fns',
-      count: 8,
+      importingFileCount: 8,
     });
     expect(result.entries[0].percentage).toBeCloseTo(80);
     expect(result.entries[1].percentage).toBeCloseTo(20);
@@ -73,10 +73,10 @@ describe('calculateVersusResults', () => {
       [{ name: 'UI', packages: ['@chakra-ui/react', '@mui/material'] }],
     );
 
-    expect(result.totalCount).toBe(4);
+    expect(result.totalImportingFileCount).toBe(4);
     expect(result.entries[0]).toMatchObject({
       packageName: '@mui/material',
-      count: 3,
+      importingFileCount: 3,
     });
   });
 
@@ -101,14 +101,14 @@ describe('calculateVersusResults', () => {
 
     const byName = new Map(result.entries.map((e) => [e.packageName, e]));
     expect(byName.get('@chakra-ui/react')).toMatchObject({
-      count: 1,
+      importingFileCount: 1,
       usageCount: 90,
       renderCount: 70,
       callCount: 15,
       otherCount: 5,
     });
     expect(byName.get('@mui/material')).toMatchObject({
-      count: 3,
+      importingFileCount: 3,
       renderCount: 2,
     });
     // 3 of 4 files, not 2 of 92 uses.
@@ -126,11 +126,11 @@ describe('calculateVersusResults', () => {
     const [result] = calculateVersusResults([moment], versusConfigs);
 
     const dayjsEntry = result.entries.find((e) => e.packageName === 'dayjs');
-    expect(dayjsEntry?.count).toBe(0);
+    expect(dayjsEntry?.importingFileCount).toBe(0);
     expect(dayjsEntry?.percentage).toBe(0);
   });
 
-  // The second half of #174: `count: 0` alone cannot tell "a dependency
+  // The second half of #174: `importingFileCount: 0` alone cannot tell "a dependency
   // nobody has imported yet" from "not in this repo at all" (misspelled,
   // `packages.ignore`d, or purely transitive), and the two call for opposite
   // reactions from the reader.
@@ -150,11 +150,20 @@ describe('calculateVersusResults', () => {
     );
 
     const byName = new Map(result.entries.map((e) => [e.packageName, e]));
-    expect(byName.get('moment')).toMatchObject({ count: 5, present: true });
+    expect(byName.get('moment')).toMatchObject({
+      importingFileCount: 5,
+      present: true,
+    });
     // Installed and declared, simply not imported yet — a migration at 0%.
-    expect(byName.get('dayjs')).toMatchObject({ count: 0, present: true });
+    expect(byName.get('dayjs')).toMatchObject({
+      importingFileCount: 0,
+      present: true,
+    });
     // Not a dependency at all; the 0 here means nothing about any migration.
-    expect(byName.get('dat-fns')).toMatchObject({ count: 0, present: false });
+    expect(byName.get('dat-fns')).toMatchObject({
+      importingFileCount: 0,
+      present: false,
+    });
   });
 
   // `packageDistribution` drops purely transitive packages, and an
@@ -183,7 +192,7 @@ describe('calculateVersusResults', () => {
     );
 
     const lodash = result.entries.find((e) => e.packageName === 'lodash');
-    expect(lodash).toMatchObject({ count: 3, present: true });
+    expect(lodash).toMatchObject({ importingFileCount: 3, present: true });
     expect(lodash?.percentage).toBeCloseTo(75);
   });
 
@@ -204,10 +213,10 @@ describe('calculateVersusResults', () => {
       [{ name: 'Utilities', packages: ['lodash', 'es-toolkit'] }],
     );
 
-    expect(result.totalCount).toBe(1);
+    expect(result.totalImportingFileCount).toBe(1);
     expect(
       result.entries.find((e) => e.packageName === 'lodash'),
-    ).toMatchObject({ count: 0, present: false });
+    ).toMatchObject({ importingFileCount: 0, present: false });
   });
 
   it('returns an empty array when there is no versus config', () => {
@@ -225,10 +234,10 @@ describe('calculateVersusResults', () => {
 
     const [result] = calculateVersusResults([], versusConfigs);
 
-    expect(result.totalCount).toBe(0);
+    expect(result.totalImportingFileCount).toBe(0);
     for (const entry of result.entries) {
       expect(entry.percentage).toBe(0);
-      expect(entry.count).toBe(0);
+      expect(entry.importingFileCount).toBe(0);
       expect(entry.present).toBe(false);
     }
   });
@@ -292,19 +301,22 @@ describe('calculateVersusResults', () => {
       expect(old).toMatchObject({
         packageName: '@acme/ui, @acme/core, @acme/blabla',
         // a, b, c, d, e — not 3 + 2 + 1.
-        count: 5,
+        importingFileCount: 5,
         renderCount: 14,
         present: true,
       });
       expect(old.percentage).toBeCloseTo((5 / 7) * 100);
-      // The breakdown, by count: members overlap (a.tsx imports two), so
+      // The breakdown, by importingFileCount: members overlap (a.tsx imports two), so
       // they sum to 6 against the side's 5.
       expect(old.members).toEqual([
-        { packageName: '@acme/ui', count: 3, ...renders(10) },
-        { packageName: '@acme/core', count: 2, ...renders(0) },
-        { packageName: '@acme/blabla', count: 1, ...renders(4) },
+        { packageName: '@acme/ui', importingFileCount: 3, ...renders(10) },
+        { packageName: '@acme/core', importingFileCount: 2, ...renders(0) },
+        { packageName: '@acme/blabla', importingFileCount: 1, ...renders(4) },
       ]);
-      expect(next).toMatchObject({ packageName: '@new/ds', count: 2 });
+      expect(next).toMatchObject({
+        packageName: '@new/ds',
+        importingFileCount: 2,
+      });
       // A plain side has no breakdown: it would only repeat the entry.
       expect(next).not.toHaveProperty('members');
       expect(result.packages).toEqual([
@@ -322,7 +334,7 @@ describe('calculateVersusResults', () => {
 
       expect(result.entries[0]).toMatchObject({
         packageName: '@acme/*',
-        count: 5,
+        importingFileCount: 5,
       });
     });
 
@@ -344,7 +356,7 @@ describe('calculateVersusResults', () => {
       ]);
       expect(result.entries[0]).toMatchObject({
         // a, b, c, e
-        count: 4,
+        importingFileCount: 4,
         renderCount: 14,
       });
     });
@@ -364,7 +376,7 @@ describe('calculateVersusResults', () => {
       );
 
       expect(memberNames(result.entries[0])).not.toContain('@acme/legacy');
-      expect(result.entries[0].count).toBe(5);
+      expect(result.entries[0].importingFileCount).toBe(5);
     });
 
     it('counts a pooled package nobody imports yet as present, adding no files', () => {
@@ -388,7 +400,7 @@ describe('calculateVersusResults', () => {
         '@acme/a11y',
         '@acme/forms',
       ]);
-      expect(result.entries[0].count).toBe(5);
+      expect(result.entries[0].importingFileCount).toBe(5);
     });
 
     it('reports a glob that matches nothing as absent', () => {
@@ -400,7 +412,7 @@ describe('calculateVersusResults', () => {
 
       expect(
         result.entries.find((e) => e.packageName === '@nope/*'),
-      ).toMatchObject({ count: 0, members: [], present: false });
+      ).toMatchObject({ importingFileCount: 0, members: [], present: false });
     });
 
     // #274: the joined patterns change whenever the pool does, so a consumer
@@ -443,7 +455,9 @@ describe('calculateVersusResults', () => {
 
       expect(result.entries.find((e) => e.name === 'New UI')).toMatchObject({
         packageName: '@new/ds',
-        members: [{ packageName: '@new/ds', count: 2, ...renders(6) }],
+        members: [
+          { packageName: '@new/ds', importingFileCount: 2, ...renders(6) },
+        ],
       });
     });
   });
