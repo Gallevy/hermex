@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/no-files.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/cases/comply-no-files-json.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases/comply-no-files-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-no-files-json`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -282,7 +282,7 @@ _unchanged_
       "entries": [
         {
           "packageName": "@design-system/foundation",
-          "count": 0,
+          "importingFileCount": 0,
           "usageCount": 0,
           "renderCount": 0,
           "callCount": 0,
@@ -292,7 +292,7 @@ _unchanged_
         },
         {
           "packageName": "@new-system/arc",
-          "count": 0,
+          "importingFileCount": 0,
           "usageCount": 0,
           "renderCount": 0,
           "callCount": 0,
@@ -301,7 +301,7 @@ _unchanged_
           "present": false
         }
       ],
-      "totalCount": 0
+      "totalImportingFileCount": 0
     },
     {
       "name": "Utility Library Migration",
@@ -312,7 +312,7 @@ _unchanged_
       "entries": [
         {
           "packageName": "lodash",
-          "count": 0,
+          "importingFileCount": 0,
           "usageCount": 0,
           "renderCount": 0,
           "callCount": 0,
@@ -322,7 +322,7 @@ _unchanged_
         },
         {
           "packageName": "es-toolkit",
-          "count": 0,
+          "importingFileCount": 0,
           "usageCount": 0,
           "renderCount": 0,
           "callCount": 0,
@@ -331,7 +331,7 @@ _unchanged_
           "present": true
         }
       ],
-      "totalCount": 0
+      "totalImportingFileCount": 0
     }
   ],
   "ruleViolations": [

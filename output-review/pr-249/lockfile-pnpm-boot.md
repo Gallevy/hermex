@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-pnpm-boot` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot) ([overview](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot/README.md)) · **Case** [`lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/cases/lockfile-pnpm-boot.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot) ([overview](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot/README.md)) · **Case** [`lockfile-pnpm-boot`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases/lockfile-pnpm-boot.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-pnpm-boot`</sub>
 
@@ -32,7 +32,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
 
 </details>
 
@@ -40,8 +40,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
-| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
 
 </details>
 
@@ -49,7 +49,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/f78262ff9fef534a53b74d61db74b32eb7d37618/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/lockfile-pnpm-boot/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
 
 </details>
 
@@ -152,7 +152,7 @@ Every use this branch counts:
     {
       "name": "Card",
       "source": "@design-system/foundation",
-      "count": 1,
+      "renderCount": 1,
       "files": [
         "src/usage.tsx"
       ]
@@ -160,7 +160,7 @@ Every use this branch counts:
     {
       "name": "LegacyBanner",
       "source": "@old-system/ui",
-      "count": 1,
+      "renderCount": 1,
       "files": [
         "src/usage.tsx"
       ]
@@ -168,7 +168,7 @@ Every use this branch counts:
     {
       "name": "Button",
       "source": "@design-system/foundation",
-      "count": 1,
+      "renderCount": 1,
       "files": [
         "src/usage.tsx"
       ]

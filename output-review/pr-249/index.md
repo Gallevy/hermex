@@ -8,7 +8,7 @@ title: "Output Review"
 
 40 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `38fc01b` — reused from cache.
+Reference: `85769e9` — reused from cache.
 
 Every case matches the target branch.
 
@@ -20,7 +20,7 @@ Every case matches the target branch.
 | [`scan-human-all-sections`](./scan-human-all-sections.html) | unchanged | Every human section switched on explicitly and rendered at once. |
 | [`scan-human-charts`](./scan-human-charts.html) | unchanged | The bar-chart renderer: bar scaling and label alignment for packages and components. |
 | [`scan-human-minimal`](./scan-human-minimal.html) | unchanged | Section toggles actually suppress output — every section off except the summary (#63). |
-| [`scan-json`](./scan-json.html) | unchanged | The full JSON contract: every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].count keyed on it, with present:false marking a configured package the repo does not have. |
+| [`scan-json`](./scan-json.html) | unchanged | The full JSON contract: every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].entries[].importingFileCount matching it, with present:false marking a configured package the repo does not have. |
 | [`scan-json-toggles`](./scan-json-toggles.html) | unchanged | What output.* toggles do to --format json: today, nothing (#91). The payload below is emitted with every section switched off, yet still carries packages, components, versus and ruleViolations in full. Pair it with scan-human-minimal to see the two formats diverge; when #91 lands, this baseline shrinking is the proof. |
 | [`comply-human-pass`](./comply-human-pass.html) | unchanged | A repo that satisfies every rule: the clean verdict wording and exit 0. |
 | [`comply-human-fail`](./comply-human-fail.html) | unchanged | The rules table on a failing repo: row ordering, severity badges, the error/warning tally, and exit 1. |
