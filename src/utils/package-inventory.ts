@@ -97,11 +97,15 @@ export interface BuildInventoryInput {
   config?: ResolvedHermexConfig;
 }
 
-/**
- * Sources that are not packages at all — a relative import, or one that
- * could not be resolved against any known package name.
- */
-const NON_PACKAGE_SOURCES = new Set(['local', 'unknown']);
+/** The source of anything imported by a relative or absolute path. */
+export const LOCAL_SOURCE = 'local';
+/** The source of anything that matched no known package. */
+export const UNKNOWN_SOURCE = 'unknown';
+
+/** Whether a component's or use's `source` names a package. */
+export function isPackageSource(source: string): boolean {
+  return source !== LOCAL_SOURCE && source !== UNKNOWN_SOURCE;
+}
 
 /** Compiles the globs once: `micromatch.isMatch` re-parses them on every
  * call, and the inventory spans the whole lockfile. */
@@ -138,7 +142,7 @@ export function buildPackageInventory(
     { renderCount: number; componentCount: number }
   >();
   for (const component of componentUsage?.values() ?? []) {
-    if (NON_PACKAGE_SOURCES.has(component.source)) continue;
+    if (!isPackageSource(component.source)) continue;
 
     const existing = usage.get(component.source);
     if (existing) {

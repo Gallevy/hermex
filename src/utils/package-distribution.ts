@@ -6,7 +6,13 @@ import type {
   DependencyBucket,
   PackageInventoryEntry,
 } from './package-inventory';
-import { isInstalled, isOwnedByRepo } from './package-inventory';
+import {
+  isInstalled,
+  isOwnedByRepo,
+  isPackageSource,
+  LOCAL_SOURCE,
+  UNKNOWN_SOURCE,
+} from './package-inventory';
 
 export type { ComponentUsage } from './package-inventory';
 
@@ -81,13 +87,6 @@ function packageNameFromImportPath(importPath: string): string | null {
   return importPath.slice(0, firstSlash);
 }
 
-/**
- * Sources that name no package at all — a relative import, or one that
- * resolved against no known package name.
- */
-const LOCAL_SOURCE = 'local';
-const UNKNOWN_SOURCE = 'unknown';
-
 export function resolvePackageFromImportPath(
   importPath: string,
   availablePackages: ReadonlySet<string>,
@@ -119,8 +118,7 @@ export function collectImportedPackages(
 
   const add = (source: string): void => {
     const resolved = resolvePackageFromImportPath(source, availablePackages);
-    if (resolved === LOCAL_SOURCE || resolved === UNKNOWN_SOURCE) return;
-    imported.add(resolved);
+    if (isPackageSource(resolved)) imported.add(resolved);
   };
 
   const { default: defaults, named, namespace } = report.patterns.imports;
