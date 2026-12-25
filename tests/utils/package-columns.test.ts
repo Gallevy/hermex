@@ -7,7 +7,6 @@ import {
   afterEach,
   type MockInstance,
 } from 'vitest';
-import { DEFAULT_VERSION_COLUMNS } from '../../src/utils/package-columns';
 import { printPackages } from '../../src/utils/print-packages';
 import type { AggregatedReport } from '../../src/utils/aggregator';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
@@ -70,32 +69,18 @@ function render(
   return consoleSpy.mock.calls.map((call) => call.join(' ')).join('\n');
 }
 
-describe('DEFAULT_VERSION_COLUMNS', () => {
-  it('is the plain single Version column', () => {
-    expect(DEFAULT_VERSION_COLUMNS.headers).toEqual(['Version']);
-    expect(
-      DEFAULT_VERSION_COLUMNS.cells(
-        createMockPackage('acme', { version: '1.2.3' }),
-      ),
-    ).toEqual(['1.2.3']);
-  });
-
-  it('renders N/A for a package with no installed version', () => {
-    expect(
-      DEFAULT_VERSION_COLUMNS.cells(
-        createMockPackage('acme', { version: null }),
-      ),
-    ).toEqual(['N/A']);
-  });
-});
-
-/**
- * The table asks the column registry which rule owns the version columns
- * rather than testing for any rule by name (#189), so these assert the
- * choice through the rendered output.
- */
 describe('packages table column selection', () => {
-  it('falls back to one Version column when no rule contributes any', () => {
+  it('shows N/A for a package with no installed version', () => {
+    const output = render(
+      makeAggregated({
+        packageDistribution: [createMockPackage('acme', { version: null })],
+      }),
+    );
+
+    expect(output).toContain('N/A');
+  });
+
+  it('shows one Version column when there is no release data', () => {
     const output = render(
       makeAggregated({
         packageDistribution: [createMockPackage('acme', { version: '1.2.3' })],
@@ -123,7 +108,7 @@ describe('packages table column selection', () => {
     expect(output).toContain('Minimum target');
   });
 
-  // `applies` needs both halves. Configured but nothing came back (every
+  // Both halves are needed. Configured but nothing came back (every
   // package skipped, registry unreachable) keeps the clean two-column table.
   it('keeps the plain column when the rule ran but produced no facts', () => {
     const output = render(
