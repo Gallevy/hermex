@@ -1,5 +1,6 @@
 import type { AggregatedReport, RunCoverage } from './aggregator';
 import type { RuleViolation } from '../rules/evaluator';
+import { formatNoun } from './format-utils';
 import { groupBySeverity } from './severity-format';
 
 /**
@@ -38,12 +39,12 @@ function describeUnverified(coverage: RunCoverage): string[] {
   if (lockfileFailed) reasons.push('The lockfile could not be parsed');
   if (filesFailed > 0) {
     reasons.push(
-      `${filesFailed} file${filesFailed > 1 ? 's' : ''} could not be parsed`,
+      `${formatNoun(filesFailed, { one: 'file', other: 'files' })} could not be parsed`,
     );
   }
   if (enforcedLookupsFailed > 0) {
     reasons.push(
-      `${enforcedLookupsFailed} package${enforcedLookupsFailed > 1 ? 's' : ''} could not be checked against the registry`,
+      `${formatNoun(enforcedLookupsFailed, { one: 'package', other: 'packages' })} could not be checked against the registry`,
     );
   }
   return reasons;

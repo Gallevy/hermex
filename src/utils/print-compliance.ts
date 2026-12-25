@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import type { ComplianceResult } from './compliance';
 import { countMandatoryViolations } from './compliance';
+import { formatNoun } from './format-utils';
 import { severityIcon } from './severity-format';
 
 /**
@@ -30,7 +31,7 @@ export function printComplianceVerdict(result: ComplianceResult): void {
   console.log(chalk.redBright.bold(`\n${severityIcon('error')} Not compliant`));
   console.log(
     chalk.red(
-      `  ${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found`,
+      `  ${formatNoun(mandatoryCount, { one: 'mandatory violation', other: 'mandatory violations' })} found`,
     ),
   );
   printUnverified(result);

@@ -5,9 +5,11 @@ import type { CoreRuleViolation } from '../rules/shared';
 import { isPluginViolation, groupKeyFor } from '../rules/shared';
 import type { PluginViolation } from '../plugins/types';
 import { formatBytes } from './byte-size';
-import { formatTruncatedList } from './format-utils';
+import { formatTruncatedList, type Noun } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 import { createReportTable } from './print-table';
+
+const OTHER_FILE: Noun = { one: 'other file', other: 'other files' };
 
 function basename(file: string): string {
   const parts = file.replace(/\\/g, '/').split('/');
@@ -28,7 +30,7 @@ function describeGroup(group: CoreRuleViolation[]): string {
       const files = (
         group as (CoreRuleViolation & { ruleId: 'no-files' })[]
       ).map((v) => basename(v.matchedFile));
-      return `${patterns} detected (${formatTruncatedList(files, 'file')})${suffix}`;
+      return `${patterns} detected (${formatTruncatedList(files, OTHER_FILE)})${suffix}`;
     }
 
     case 'require-files':
@@ -46,10 +48,10 @@ function describeGroup(group: CoreRuleViolation[]): string {
       const ceiling = `${patterns} over ${formatBytes(v0.maxSizeBytes)}`;
       const largest = sorted[0]?.oversizeFile;
       if (!largest)
-        return `${ceiling} (${formatTruncatedList(files, 'file')})${suffix}`;
+        return `${ceiling} (${formatTruncatedList(files, OTHER_FILE)})${suffix}`;
       if (files.length === 1)
         return `${ceiling} (${files[0]} at ${formatBytes(largest.sizeBytes)})${suffix}`;
-      return `${ceiling} (${formatTruncatedList(files, 'file')}, largest ${formatBytes(largest.sizeBytes)})${suffix}`;
+      return `${ceiling} (${formatTruncatedList(files, OTHER_FILE)}, largest ${formatBytes(largest.sizeBytes)})${suffix}`;
     }
 
     case 'require-packages':
@@ -76,7 +78,7 @@ function describeGroup(group: CoreRuleViolation[]): string {
       ).map((v) => v.matchedFile!);
       const label =
         v0.reason === 'wrong-owner' ? 'have the wrong owner' : 'have no owner';
-      return `${files.length} scanned file(s) ${label}: ${formatTruncatedList(files, 'file')}${suffix}`;
+      return `${files.length} scanned file(s) ${label}: ${formatTruncatedList(files, OTHER_FILE)}${suffix}`;
     }
 
     default:
@@ -107,7 +109,7 @@ function describePlugin(v: PluginViolation): string {
   const where = v.location
     ? `${v.location.file}${v.location.line !== undefined ? `:${v.location.line}` : ''}`
     : v.files && v.files.length > 0
-      ? formatTruncatedList(v.files, 'file')
+      ? formatTruncatedList(v.files, OTHER_FILE)
       : '';
   return where ? `${v.message} ${chalk.gray(`(${where})`)}` : v.message;
 }
