@@ -1,5 +1,4 @@
 import chalk from 'chalk';
-import Table from 'cli-table3';
 import type { AggregatedReport } from './aggregator';
 import type { RuleViolation } from '../rules/evaluator';
 import type { CoreRuleViolation } from '../rules/shared';
@@ -8,6 +7,7 @@ import type { PluginViolation } from '../plugins/types';
 import { formatBytes } from './byte-size';
 import { formatTruncatedList } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
+import { createReportTable } from './print-table';
 
 function basename(file: string): string {
   const parts = file.replace(/\\/g, '/').split('/');
@@ -189,10 +189,7 @@ export function printRules(aggregated: AggregatedReport): void {
 
   console.log(chalk.blueBright.bold('\n🔍 Rules\n'));
 
-  const table = new Table({
-    head: ['Rule', 'Description'],
-    style: { head: ['cyan'], border: ['gray'] },
-  });
+  const table = createReportTable(['Rule', 'Description']);
 
   for (const row of rows) {
     table.push([row.rule, `${severityIcon(row.severity)} ${row.description}`]);
