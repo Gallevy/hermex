@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config ../../configs/no-files.config.ts` in `fixtures/repos/compliant` → exit 2, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/repos/compliant/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/cases/comply-exit-2.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/repos/compliant/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/cases/comply-exit-2.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-exit-2`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/16c3beeb06eca858119ad2c0fceb6d23e2f5dc36/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
