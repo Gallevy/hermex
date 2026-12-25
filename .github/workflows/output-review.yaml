@@ -245,6 +245,11 @@ jobs:
               number="${number%/}"
               echo "- [Pull request #${number}](./output-review/pr-${number}/index.html)"
             done
+            # Published by benchmark.yaml.
+            if [ -d benchmark ]; then
+              echo
+              echo '[Benchmark results](./benchmark/index.html)'
+            fi
           } > index.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
