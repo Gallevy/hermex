@@ -303,7 +303,7 @@ describe('computeCompliance — status (#55)', () => {
     // official status must remain 'compliant'.
     // A pending-only package (overdueTier: null — nothing has breached yet)
     // never becomes a `NoOutdatedPackagesViolation` at all (see
-    // `evaluateOutdatedPackages`, src/rules/no-outdated-packages.ts) — `pendingUpgrade` is
+    // `assessOutdatedPackages`, src/rules/no-outdated-packages.ts) — `pendingUpgrade` is
     // pure Packages-table display data, so it can't appear in
     // `ruleViolations` no matter its severity. Only the info-severity
     // no-files signal is a real violation here, and info never demotes

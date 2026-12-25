@@ -10,7 +10,7 @@ import type { ReleaseAgeThresholds } from '../../src/config/types';
 import { createMockPackage } from '../helpers/mock-reports';
 import {
   assessPackage,
-  evaluateOutdatedPackages,
+  assessOutdatedPackages,
 } from '../../src/rules/no-outdated-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 
@@ -30,7 +30,7 @@ const DEFAULT_THRESHOLDS = { patch: 30, minor: 45, major: 60 };
  *
  * `enrichFromRegistry` takes no policy at all now (#189): it records a
  * release timeline, and every threshold-, scope- and severity-derived
- * answer comes from `assessPackage`/`evaluateOutdatedPackages` on top of
+ * answer comes from `assessPackage`/`assessOutdatedPackages` on top of
  * it. The cases below predate that split and are kept whole rather than
  * halved, because each one pins a specific reported regression (#24, #26,
  * #29, #57) that only means anything with both layers in play.
@@ -101,7 +101,7 @@ async function callEnrich(
     packages,
     connection,
   );
-  const violations = evaluateOutdatedPackages(enriched, rulesFor(config));
+  const { violations } = assessOutdatedPackages(enriched, rulesFor(config));
 
   /** What the rule concludes about one package — the threshold- and
    * scope-derived answers that used to sit on the enriched entry. */
@@ -430,7 +430,9 @@ describe('enrichFromRegistry â€” upgrade detection', () => {
       ['1.11.0', true],
       ['1.9.0', false],
     ]);
-    const [violation] = evaluateOutdatedPackages(enriched, [
+    const {
+      violations: [violation],
+    } = assessOutdatedPackages(enriched, [
       {
         severity: 'error',
         patterns: ['dayjs'],
@@ -492,7 +494,7 @@ describe('enrichFromRegistry â€” upgrade detection', () => {
       { version: '1.0.0', isRoot: true, newer: [] },
     ]);
     // ...and with no rules configured, nothing judges those facts.
-    expect(evaluateOutdatedPackages(enriched, [])).toEqual([]);
+    expect(assessOutdatedPackages(enriched, []).violations).toEqual([]);
   });
 
   it('records neither deprecation nor releaseAge when the fetch itself fails', async () => {

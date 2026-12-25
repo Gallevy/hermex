@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   assessOutdatedPackages,
   assessPackage,
-  evaluateOutdatedPackages,
 } from '../../src/rules/no-outdated-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import type { PackageReleases, SemverBump } from '../../src/npm-registry/types';
@@ -380,7 +379,10 @@ describe('assessPackage — scope', () => {
   });
 });
 
-describe('evaluateOutdatedPackages', () => {
+describe('assessOutdatedPackages — violations', () => {
+  const violationsOf = (...args: Parameters<typeof assessOutdatedPackages>) =>
+    assessOutdatedPackages(...args).violations;
+
   const overdue = () =>
     createMockPackage('acme', {
       version: '1.0.0',
@@ -388,12 +390,12 @@ describe('evaluateOutdatedPackages', () => {
     });
 
   it('emits nothing when the rule is not configured for the repo', () => {
-    expect(evaluateOutdatedPackages([overdue()], [])).toEqual([]);
+    expect(violationsOf([overdue()], [])).toEqual([]);
   });
 
   it('emits nothing for a package the registry never answered for', () => {
     const pkg = createMockPackage('acme', { version: '1.0.0' });
-    expect(evaluateOutdatedPackages([pkg], [rule('error')])).toEqual([]);
+    expect(violationsOf([pkg], [rule('error')])).toEqual([]);
   });
 
   it('emits nothing for a package with no breached tier', () => {
@@ -401,11 +403,11 @@ describe('evaluateOutdatedPackages', () => {
       version: '1.0.0',
       releases: withNewer('2.0.0', 10),
     });
-    expect(evaluateOutdatedPackages([pkg], [rule('error')])).toEqual([]);
+    expect(violationsOf([pkg], [rule('error')])).toEqual([]);
   });
 
   it('carries the verdict, measured version, days overdue and scope', () => {
-    const violations = evaluateOutdatedPackages(
+    const violations = violationsOf(
       [overdue()],
       [rule('error', ['**'], 'tree')],
     );
@@ -436,18 +438,12 @@ describe('evaluateOutdatedPackages', () => {
         ],
       }),
     });
-    const [insideViolation] = evaluateOutdatedPackages(
-      [inside],
-      [rule('error')],
-    );
+    const [insideViolation] = violationsOf([inside], [rule('error')]);
     expect(insideViolation).toMatchObject({
       target: { version: '1.2.0', semverBump: 'minor', releasedDaysAgo: 10 },
     });
 
-    const [pastViolation] = evaluateOutdatedPackages(
-      [overdue()],
-      [rule('error')],
-    );
+    const [pastViolation] = violationsOf([overdue()], [rule('error')]);
     expect(pastViolation).toMatchObject({
       target: { version: '2.0.0', semverBump: 'major', releasedDaysAgo: 100 },
     });
@@ -457,17 +453,14 @@ describe('evaluateOutdatedPackages', () => {
   // entry still leaves full release facts on the package for the table.
   it('stays silent for an off-severity entry while the facts survive', () => {
     const pkg = overdue();
-    expect(evaluateOutdatedPackages([pkg], [rule('off')])).toEqual([]);
+    expect(violationsOf([pkg], [rule('off')])).toEqual([]);
     expect(pkg.releases?.resolved[0].newer).toHaveLength(1);
   });
 
   it.each(['error', 'warn', 'info'] as const)(
     'passes through %s severity from the governing entry',
     (severity) => {
-      const violations = evaluateOutdatedPackages(
-        [overdue()],
-        [rule(severity)],
-      );
+      const violations = violationsOf([overdue()], [rule(severity)]);
       expect(violations[0].severity).toBe(severity);
     },
   );
@@ -485,7 +478,7 @@ describe('evaluateOutdatedPackages', () => {
         releases: withNewer('2.0.0', 100),
       }),
     ];
-    const violations = evaluateOutdatedPackages(packages, [
+    const violations = violationsOf(packages, [
       rule('warn', ['**']),
       rule('error', ['@acme/*']),
     ]);
