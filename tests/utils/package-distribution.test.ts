@@ -52,9 +52,9 @@ function buildDistribution(
 function makeComponent(
   name: string,
   source: string,
-  count = 1,
+  renderCount = 1,
 ): ComponentUsage {
-  return { name, source, count, files: new Set() };
+  return { name, source, renderCount, files: new Set() };
 }
 
 /**

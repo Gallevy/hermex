@@ -229,8 +229,17 @@ the release dates are in `packages[].releases`:
 
 ### `versus[]`
 
-`entries[].count` and `totalCount` now count importing files. The number of uses is in the new
-`entries[].usageCount`.
+`count` counted component usage in 2.x. 3.x compares packages by the files that import them, so the
+fields have new names:
+
+| 2.x | 3.x |
+|---|---|
+| `entries[].count` | `entries[].importingFileCount`, the number of files importing the package. The number of uses is in the new `entries[].usageCount`. |
+| `totalCount` | `totalImportingFileCount`, the sum of the entries' `importingFileCount` |
+
+### `components[]`
+
+`count` is now `renderCount`, the name `packages[]` uses for the same thing.
 
 ### Sections you turned off
 

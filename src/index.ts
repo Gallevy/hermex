@@ -124,7 +124,7 @@ export interface HermexScanResult {
    */
   components?: HermexScanComponent[];
   /**
-   * Each versus group's split. `count`, which the percentages use, is the
+   * Each versus group's split. `importingFileCount`, which the percentages use, is the
    * number of files importing a side; `usageCount` is how often it is used. See
    * `VersusEntry` (#174). Omitted when `output.versus: false`.
    */

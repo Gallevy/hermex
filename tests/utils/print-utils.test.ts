@@ -147,9 +147,14 @@ describe('printSummary', () => {
   it('excludes unknown- and local-sourced components from the External Components count', () => {
     const aggregated = makeAggregated({
       topComponents: [
-        { name: 'Button', source: 'react', count: 4, files: new Set() },
-        { name: 'Local', source: 'local', count: 2, files: new Set() },
-        { name: 'Mystery', source: 'unknown', count: 1, files: new Set() },
+        { name: 'Button', source: 'react', renderCount: 4, files: new Set() },
+        { name: 'Local', source: 'local', renderCount: 2, files: new Set() },
+        {
+          name: 'Mystery',
+          source: 'unknown',
+          renderCount: 1,
+          files: new Set(),
+        },
       ],
     });
     printSummary(aggregated);
@@ -979,8 +984,8 @@ describe('printComponents', () => {
   it('table mode filters out unknown- and local-sourced components and lists the rest', () => {
     const aggregated = makeAggregated({
       topComponents: [
-        { name: 'Button', source: 'react', count: 4, files: new Set() },
-        { name: 'Local', source: 'local', count: 2, files: new Set() },
+        { name: 'Button', source: 'react', renderCount: 4, files: new Set() },
+        { name: 'Local', source: 'local', renderCount: 2, files: new Set() },
       ],
     });
     printComponents(aggregated, 'table');
@@ -994,8 +999,8 @@ describe('printComponents', () => {
   it('chart mode filters out unknown- and local-sourced components and renders a bar chart for the rest', () => {
     const aggregated = makeAggregated({
       topComponents: [
-        { name: 'Button', source: 'react', count: 4, files: new Set() },
-        { name: 'Local', source: 'local', count: 2, files: new Set() },
+        { name: 'Button', source: 'react', renderCount: 4, files: new Set() },
+        { name: 'Local', source: 'local', renderCount: 2, files: new Set() },
       ],
     });
     printComponents(aggregated, 'chart');
@@ -1650,7 +1655,7 @@ describe('printVersus', () => {
           entries: [
             {
               packageName: 'react',
-              count: 3,
+              importingFileCount: 3,
               usageCount: 9,
               renderCount: 9,
               callCount: 0,
@@ -1660,7 +1665,7 @@ describe('printVersus', () => {
             },
             {
               packageName: 'vue',
-              count: 0,
+              importingFileCount: 0,
               usageCount: 0,
               renderCount: 0,
               callCount: 0,
@@ -1669,7 +1674,7 @@ describe('printVersus', () => {
               present: true,
             },
           ],
-          totalCount: 3,
+          totalImportingFileCount: 3,
         },
       ],
     });
@@ -1692,7 +1697,7 @@ describe('printVersus', () => {
             {
               packageName: '@acme/new-ui, @acme/new-ui-*',
               name: 'New UI',
-              count: 1,
+              importingFileCount: 1,
               usageCount: 0,
               renderCount: 0,
               callCount: 0,
@@ -1702,7 +1707,7 @@ describe('printVersus', () => {
             },
             {
               packageName: '@acme/old-ui',
-              count: 1,
+              importingFileCount: 1,
               usageCount: 0,
               renderCount: 0,
               callCount: 0,
@@ -1711,7 +1716,7 @@ describe('printVersus', () => {
               present: true,
             },
           ],
-          totalCount: 2,
+          totalImportingFileCount: 2,
         },
       ],
     });
@@ -1735,7 +1740,7 @@ describe('printVersus', () => {
           entries: [
             {
               packageName: 'react',
-              count: 3,
+              importingFileCount: 3,
               usageCount: 9,
               renderCount: 9,
               callCount: 0,
@@ -1745,7 +1750,7 @@ describe('printVersus', () => {
             },
             {
               packageName: 'vue',
-              count: 0,
+              importingFileCount: 0,
               usageCount: 0,
               renderCount: 0,
               callCount: 0,
@@ -1754,7 +1759,7 @@ describe('printVersus', () => {
               present: true,
             },
           ],
-          totalCount: 3,
+          totalImportingFileCount: 3,
         },
       ],
     });
@@ -1776,7 +1781,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'moment',
-                count: 3,
+                importingFileCount: 3,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1786,7 +1791,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'date-fns',
-                count: 1,
+                importingFileCount: 1,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1795,7 +1800,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 4,
+            totalImportingFileCount: 4,
           },
         ],
       }),
@@ -1821,7 +1826,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: '@acme/ui',
-                count: 8,
+                importingFileCount: 8,
                 usageCount: 33,
                 renderCount: 33,
                 callCount: 0,
@@ -1831,7 +1836,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'lodash',
-                count: 2,
+                importingFileCount: 2,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1840,7 +1845,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 10,
+            totalImportingFileCount: 10,
           },
         ],
       }),
@@ -1856,7 +1861,12 @@ describe('printVersus', () => {
   });
 
   it('shows calls and other uses, each only when there are any', () => {
-    const entry = { percentage: 50, present: true, count: 3, renderCount: 0 };
+    const entry = {
+      percentage: 50,
+      present: true,
+      importingFileCount: 3,
+      renderCount: 0,
+    };
     printVersus(
       makeAggregated({
         versusResults: [
@@ -1879,7 +1889,7 @@ describe('printVersus', () => {
                 otherCount: 0,
               },
             ],
-            totalCount: 6,
+            totalImportingFileCount: 6,
           },
         ],
       }),
@@ -1901,7 +1911,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: '@acme/ui',
-                count: 1,
+                importingFileCount: 1,
                 usageCount: 1,
                 renderCount: 1,
                 callCount: 0,
@@ -1910,7 +1920,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 1,
+            totalImportingFileCount: 1,
           },
         ],
       }),
@@ -1931,7 +1941,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'react',
-                count: 0,
+                importingFileCount: 0,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1941,7 +1951,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'vue',
-                count: 0,
+                importingFileCount: 0,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1950,7 +1960,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 0,
+            totalImportingFileCount: 0,
           },
         ],
       }),
@@ -1977,7 +1987,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'raect',
-                count: 0,
+                importingFileCount: 0,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1987,7 +1997,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'voo',
-                count: 0,
+                importingFileCount: 0,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -1996,7 +2006,7 @@ describe('printVersus', () => {
                 present: false,
               },
             ],
-            totalCount: 0,
+            totalImportingFileCount: 0,
           },
         ],
       }),
@@ -2019,7 +2029,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'moment',
-                count: 4,
+                importingFileCount: 4,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -2029,7 +2039,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: 'dat-fns',
-                count: 0,
+                importingFileCount: 0,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -2038,7 +2048,7 @@ describe('printVersus', () => {
                 present: false,
               },
             ],
-            totalCount: 4,
+            totalImportingFileCount: 4,
           },
         ],
       }),
@@ -2066,7 +2076,7 @@ describe('printVersus', () => {
                 members: [
                   {
                     packageName: '@acme/ui',
-                    count: 3,
+                    importingFileCount: 3,
                     usageCount: 7,
                     renderCount: 7,
                     callCount: 0,
@@ -2074,14 +2084,14 @@ describe('printVersus', () => {
                   },
                   {
                     packageName: '@acme/core',
-                    count: 1,
+                    importingFileCount: 1,
                     usageCount: 0,
                     renderCount: 0,
                     callCount: 0,
                     otherCount: 0,
                   },
                 ],
-                count: 3,
+                importingFileCount: 3,
                 usageCount: 7,
                 renderCount: 7,
                 callCount: 0,
@@ -2091,7 +2101,7 @@ describe('printVersus', () => {
               },
               {
                 packageName: '@new/ds',
-                count: 1,
+                importingFileCount: 1,
                 usageCount: 0,
                 renderCount: 0,
                 callCount: 0,
@@ -2100,7 +2110,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 4,
+            totalImportingFileCount: 4,
           },
         ],
       }),
@@ -2125,7 +2135,7 @@ describe('printVersus', () => {
             entries: [
               {
                 packageName: 'react',
-                count: 1,
+                importingFileCount: 1,
                 usageCount: 2,
                 renderCount: 2,
                 callCount: 0,
@@ -2134,7 +2144,7 @@ describe('printVersus', () => {
                 present: true,
               },
             ],
-            totalCount: 1,
+            totalImportingFileCount: 1,
           },
         ],
       }),
@@ -2442,7 +2452,7 @@ describe('printJson', () => {
         {
           name: 'Button',
           source: 'react',
-          count: 4,
+          renderCount: 4,
           files: new Set(['a.tsx', 'b.tsx']),
         },
       ],
@@ -2462,7 +2472,12 @@ describe('printJson', () => {
   describe('output.* section toggles', () => {
     const trimmable = makeAggregated({
       topComponents: [
-        { name: 'Button', source: 'antd', count: 4, files: new Set(['a.tsx']) },
+        {
+          name: 'Button',
+          source: 'antd',
+          renderCount: 4,
+          files: new Set(['a.tsx']),
+        },
       ],
       packageDistribution: [createMockPackage('antd')],
       versusResults: [
@@ -2470,7 +2485,7 @@ describe('printJson', () => {
           name: 'Migration',
           packages: ['antd', '@acme/arc'],
           entries: [],
-          totalCount: 0,
+          totalImportingFileCount: 0,
         },
       ],
     });

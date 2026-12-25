@@ -8,7 +8,7 @@ import type {
 const component = (name: string, source: string): ComponentUsage => ({
   name,
   source,
-  count: 1,
+  renderCount: 1,
   files: new Set(['a.tsx']),
 });
 

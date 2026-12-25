@@ -9,12 +9,12 @@ function toPercentage(count: number, total: number): number {
 /**
  * One package inside a pooled side and its own share, so the breakdown of
  * `@acme/*` is visible (#206). No percentage: a file importing two members
- * counts for both, so member counts can sum to more than the side's `count`.
+ * counts for both, so member counts can sum to more than the side's `importingFileCount`.
  */
 export interface VersusMember {
   packageName: string;
-  /** Files importing this package — its `importingFileCount`. */
-  count: number;
+  /** Files importing this package, as on its `packages[]` row. */
+  importingFileCount: number;
   /** This package's `usageCount`: `renderCount` + `callCount` + `otherCount`. */
   usageCount: number;
   renderCount: number;
@@ -31,7 +31,7 @@ export interface VersusEntry {
   /** The side's configured name (#274). Absent when the config gives none. */
   name?: string;
   /**
-   * Per-package breakdown of a glob, array or named side, sorted by `count`,
+   * Per-package breakdown of a glob, array or named side, sorted by `importingFileCount`,
    * then package name. Absent for a side that is one plain package name, where
    * it would repeat the entry.
    */
@@ -41,12 +41,12 @@ export interface VersusEntry {
    * done one file at a time (#174). For a pooled side,
    * distinct files importing any member, so pooling a family doesn't inflate it.
    */
-  count: number;
+  importingFileCount: number;
   percentage: number;
   /**
    * How many times this side is used: `renderCount` + `callCount` +
    * `otherCount`. Files measure progress, uses measure the effort left, so
-   * both are reported. The split uses `count` only.
+   * both are reported. The split uses `importingFileCount` only.
    */
   usageCount: number;
   /** JSX renders of this side's components. */
@@ -58,7 +58,7 @@ export interface VersusEntry {
   /**
    * Whether the package is in the repo at all. Separates "nobody imports it
    * yet" from "not here" (a typo, or `packages.ignore`), which both read as
-   * `count: 0`.
+   * `importingFileCount: 0`.
    */
   present: boolean;
 }
@@ -68,7 +68,8 @@ export interface VersusResult {
   /** One string per side, in configured order — the same strings as `entries[].packageName`. */
   packages: string[];
   entries: VersusEntry[];
-  totalCount: number;
+  /** The sum of the sides' `importingFileCount`, which percentages are a share of. */
+  totalImportingFileCount: number;
 }
 
 type VersusSide = VersusConfig['packages'][number];
@@ -111,11 +112,13 @@ function toMembers(matched: PackageInventoryEntry[]): VersusMember[] {
   return matched
     .map((p) => ({
       packageName: p.packageName,
-      count: p.importingFileCount,
+      importingFileCount: p.importingFileCount,
       ...sumUsage([p]),
     }))
     .sort(
-      (a, b) => b.count - a.count || a.packageName.localeCompare(b.packageName),
+      (a, b) =>
+        b.importingFileCount - a.importingFileCount ||
+        a.packageName.localeCompare(b.packageName),
     );
 }
 
@@ -169,26 +172,35 @@ export function calculateVersusResults(
         ...(name !== undefined || isPooled(patterns)
           ? { members: toMembers(matched) }
           : {}),
-        count: countImportingFiles(matched, importingFilesByPackage),
+        importingFileCount: countImportingFiles(
+          matched,
+          importingFilesByPackage,
+        ),
         ...sumUsage(matched),
         percentage: 0,
         present: matched.length > 0,
       };
     });
 
-    const totalCount = entries.reduce((sum, e) => sum + e.count, 0);
+    const totalImportingFileCount = entries.reduce(
+      (sum, e) => sum + e.importingFileCount,
+      0,
+    );
 
     for (const entry of entries) {
-      entry.percentage = toPercentage(entry.count, totalCount);
+      entry.percentage = toPercentage(
+        entry.importingFileCount,
+        totalImportingFileCount,
+      );
     }
 
-    entries.sort((a, b) => b.count - a.count);
+    entries.sort((a, b) => b.importingFileCount - a.importingFileCount);
 
     return {
       name: vc.name,
       packages: sides.map(({ patterns }) => toLabel(patterns)),
       entries,
-      totalCount,
+      totalImportingFileCount,
     };
   });
 }

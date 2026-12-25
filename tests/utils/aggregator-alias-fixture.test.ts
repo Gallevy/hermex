@@ -31,7 +31,7 @@ describe('aggregateReports — aliased import canonicalization, through the full
     const card = result.topComponents[0];
     expect(card.name).toBe('Card');
     expect(card.source).toBe('@acme-ui/pulse');
-    expect(card.count).toBe(4);
+    expect(card.renderCount).toBe(4);
     expect(card.files).toEqual(new Set(FIXTURE_FILES));
 
     const dist = result.packageDistribution.find(

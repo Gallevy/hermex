@@ -150,11 +150,11 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
     const result = aggregateReports(reports, VERSIONS, config);
 
     const [group] = result.versusResults;
-    expect(group.totalCount).toBe(4);
+    expect(group.totalImportingFileCount).toBe(4);
     expect(group.entries).toEqual([
       {
         packageName: 'lodash',
-        count: 3,
+        importingFileCount: 3,
         usageCount: 4,
         renderCount: 0,
         callCount: 3,
@@ -164,7 +164,7 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
       },
       {
         packageName: 'es-toolkit',
-        count: 1,
+        importingFileCount: 1,
         usageCount: 2,
         renderCount: 0,
         callCount: 2,
@@ -205,20 +205,24 @@ describe('aggregateReports — the imported axis, through the full parse pipelin
 
     expect(group.entries[0]).toMatchObject({
       packageName: 'lodash, es-toolkit',
-      count: 2,
+      importingFileCount: 2,
       members: [
-        { packageName: 'es-toolkit', count: 2, renderCount: 0 },
-        { packageName: 'lodash', count: 1, renderCount: 0 },
+        { packageName: 'es-toolkit', importingFileCount: 2, renderCount: 0 },
+        { packageName: 'lodash', importingFileCount: 1, renderCount: 0 },
       ],
     });
     expect(group.entries[1]).toMatchObject({
       packageName: '@design-system/*',
-      count: 1,
+      importingFileCount: 1,
       members: [
-        { packageName: '@design-system/foundation', count: 1, renderCount: 0 },
+        {
+          packageName: '@design-system/foundation',
+          importingFileCount: 1,
+          renderCount: 0,
+        },
       ],
     });
-    expect(group.totalCount).toBe(3);
+    expect(group.totalImportingFileCount).toBe(3);
   });
 
   it('carries the axis into packages[] for a package the lockfile records as a root dependency', async () => {
