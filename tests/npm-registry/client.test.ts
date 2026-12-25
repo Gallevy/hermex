@@ -91,6 +91,30 @@ describe('fetchPackageInfo', () => {
     );
   });
 
+  it('keeps the ETag and sends it back to revalidate', async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ name: 'react', time: {} }, { headers: { etag: '"v1"' } }),
+    );
+    const previous = await fetchPackageInfo('react', REGISTRY);
+    expect(previous?.etag).toBe('"v1"');
+
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 304 }));
+    const again = await fetchPackageInfo(
+      'react',
+      REGISTRY,
+      undefined,
+      previous!,
+    );
+
+    expect(again).toBe(previous);
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: { Accept: 'application/json', 'If-None-Match': '"v1"' },
+      }),
+    );
+  });
+
   it('returns only the fields hermex reads (#215)', async () => {
     fetchMock.mockResolvedValueOnce(
       Response.json({ name: 'react', time: {}, versions: {}, readme: '# hi' }),

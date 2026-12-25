@@ -192,6 +192,25 @@ describe('getPackageInfo', () => {
     expect(cached).toEqual(info);
   });
 
+  it('revalidates an expired entry and makes it fresh again', async () => {
+    const info = { ...makeInfo('react'), etag: '"v1"' };
+    await writeCache(REGISTRY, 'react', info, { cacheDir });
+    const path = cachePathFor(REGISTRY, 'react', { cacheDir });
+    const entry = JSON.parse(await readFile(path, 'utf8'));
+    await writeFile(path, JSON.stringify({ ...entry, cachedAt: 0 }), 'utf8');
+    mockFetchPackageInfo.mockImplementationOnce(
+      async (_name, _url, _token, previous) => previous,
+    );
+
+    const result = await getPackageInfo('react', REGISTRY, undefined, {
+      cacheDir,
+    });
+
+    expect(result).toEqual(info);
+    expect(mockFetchPackageInfo).toHaveBeenCalledTimes(1);
+    expect(await readCache(REGISTRY, 'react', { cacheDir })).toEqual(info);
+  });
+
   it('bypasses the cache entirely when an authToken is present', async () => {
     const info = makeInfo('react');
     await writeCache(REGISTRY, 'react', info, { cacheDir });
