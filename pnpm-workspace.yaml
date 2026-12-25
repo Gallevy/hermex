@@ -1,0 +1,5 @@
+# tsdown ships an agent skill we don't use. Denying it stops pnpm from listing
+# tsdown as "awaiting approval" on every install.
+permissions:
+  tsdown:
+    skills: false
