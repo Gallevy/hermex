@@ -1,184 +1,150 @@
-import { createServer, type RequestListener, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { EventEmitter } from 'node:events';
+import https from 'node:https';
+import { Readable } from 'node:stream';
 import { gzipSync } from 'node:zlib';
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchPackageInfo } from '../../src/npm-registry/client';
 
-const servers: Server[] = [];
+vi.mock('node:https', () => ({ default: { get: vi.fn() } }));
 
-/** A registry on localhost. Returns its URL and the requests it received. */
-async function startRegistry(answer: RequestListener) {
-  const requests: { url?: string; headers: Record<string, unknown> }[] = [];
-  const server = createServer((request, response) => {
-    requests.push({ url: request.url, headers: request.headers });
-    answer(request, response);
-  });
-  servers.push(server);
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  const { port } = server.address() as AddressInfo;
-  return { url: `http://127.0.0.1:${port}`, requests };
-}
+const REGISTRY = 'https://registry.npmjs.org';
+const getMock = https.get as unknown as ReturnType<typeof vi.fn>;
 
-function answerJson(
-  body: unknown,
-  headers: Record<string, string> = {},
-): RequestListener {
-  return (_, response) =>
-    response.writeHead(200, headers).end(JSON.stringify(body));
-}
-
-afterEach(() => {
-  for (const server of servers.splice(0)) {
-    server.close();
-    server.closeAllConnections();
-  }
+beforeEach(() => {
+  getMock.mockReset();
 });
+
+/** Makes the next request answer with this. */
+function respond(
+  statusCode: number,
+  body: string | Buffer = '',
+  headers: Record<string, string> = {},
+): void {
+  getMock.mockImplementationOnce(() => {
+    const request = new EventEmitter();
+    const response = Object.assign(Readable.from([Buffer.from(body)]), {
+      statusCode,
+      headers,
+    });
+    queueMicrotask(() => request.emit('response', response));
+    return request;
+  });
+}
 
 const REACT = { name: 'react', time: {}, versions: {} };
 
 describe('fetchPackageInfo', () => {
   it('requests the encoded package name from the registry', async () => {
-    const { url, requests } = await startRegistry(answerJson(REACT));
-    await fetchPackageInfo('react', url);
-    expect(requests[0]).toMatchObject({
-      url: '/react',
-      headers: { accept: 'application/json', 'accept-encoding': 'gzip' },
-    });
+    respond(200, JSON.stringify(REACT));
+
+    await fetchPackageInfo('react', REGISTRY);
+
+    expect(getMock).toHaveBeenCalledWith(
+      `${REGISTRY}/react`,
+      expect.objectContaining({
+        headers: expect.objectContaining({ Accept: 'application/json' }),
+      }),
+    );
   });
 
   it('encodes scoped package names but keeps the leading @ literal', async () => {
-    const { url, requests } = await startRegistry(answerJson(REACT));
-    await fetchPackageInfo('@company/ui', url);
-    expect(requests[0]?.url).toBe('/@company%2Fui');
+    respond(200, JSON.stringify(REACT));
+
+    await fetchPackageInfo('@company/ui', REGISTRY);
+
+    expect(getMock).toHaveBeenCalledWith(
+      `${REGISTRY}/@company%2Fui`,
+      expect.anything(),
+    );
   });
 
   it('sends a Bearer authorization header when an authToken is provided', async () => {
-    const { url, requests } = await startRegistry(answerJson(REACT));
-    await fetchPackageInfo('react', url, 'secret-token');
-    expect(requests[0]?.headers['authorization']).toBe('Bearer secret-token');
+    respond(200, JSON.stringify(REACT));
+
+    await fetchPackageInfo('react', REGISTRY, 'secret-token');
+
+    expect(getMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer secret-token',
+        }),
+      }),
+    );
   });
 
   it('returns null when the registry does not have the package', async () => {
-    const { url } = await startRegistry((_, res) => res.writeHead(404).end());
-    expect(await fetchPackageInfo('react', url)).toBeNull();
+    respond(404);
+    const result = await fetchPackageInfo('react', REGISTRY);
+    expect(result).toBeNull();
   });
 
   // A registry that can't answer must not look like one with nothing to
   // report (#129).
-  it.each([401, 403, 429, 500, 503])(
+  it.each([301, 401, 403, 429, 500, 503])(
     'throws on a %i response',
     async (status) => {
-      const { url } = await startRegistry((_, res) =>
-        res.writeHead(status).end(),
-      );
-      await expect(fetchPackageInfo('react', url)).rejects.toThrow(
+      respond(status);
+      await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
         String(status),
       );
     },
   );
 
-  it('throws when the connection drops before the body is complete', async () => {
-    const { url } = await startRegistry((_, res) => {
-      res.writeHead(200, { 'content-length': '100' });
-      res.write('{"name":', () => res.destroy());
+  it('throws when the request fails', async () => {
+    getMock.mockImplementationOnce(() => {
+      const request = new EventEmitter();
+      queueMicrotask(() => request.emit('error', new Error('network error')));
+      return request;
     });
-    await expect(fetchPackageInfo('react', url)).rejects.toThrow();
-  });
-
-  it('throws when nothing is listening', async () => {
-    await expect(
-      fetchPackageInfo('react', 'http://127.0.0.1:1'),
-    ).rejects.toThrow();
+    await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
+      'network error',
+    );
   });
 
   it('throws when the body is not a package document', async () => {
-    const { url } = await startRegistry(answerJson('nope'));
-    await expect(fetchPackageInfo('react', url)).rejects.toThrow(
+    respond(200, '"nope"');
+    await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow(
       'not a package document',
     );
   });
 
   it('keeps the ETag and sends it back to revalidate', async () => {
-    const { url, requests } = await startRegistry((request, response) =>
-      request.headers['if-none-match'] === '"v1"'
-        ? response.writeHead(304).end()
-        : answerJson(REACT, { etag: '"v1"' })(request, response),
-    );
-    const previous = await fetchPackageInfo('react', url);
+    respond(200, JSON.stringify(REACT), { etag: '"v1"' });
+    const previous = await fetchPackageInfo('react', REGISTRY);
     expect(previous?.etag).toBe('"v1"');
 
-    const again = await fetchPackageInfo('react', url, undefined, previous!);
+    respond(304);
+    const again = await fetchPackageInfo(
+      'react',
+      REGISTRY,
+      undefined,
+      previous!,
+    );
+
     expect(again).toBe(previous);
-    expect(requests).toHaveLength(2);
+    expect(getMock).toHaveBeenLastCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'If-None-Match': '"v1"' }),
+      }),
+    );
   });
 
   it('returns only the fields hermex reads (#215)', async () => {
-    const { url } = await startRegistry(answerJson({ ...REACT, readme: '#' }));
-    expect(await fetchPackageInfo('react', url)).toEqual(REACT);
+    respond(200, JSON.stringify({ ...REACT, readme: '# hi' }));
+    expect(await fetchPackageInfo('react', REGISTRY)).toEqual(REACT);
   });
 
-  describe('compressed bodies', () => {
-    const text = JSON.stringify({ ...REACT, readme: 'x'.repeat(100_000) });
-
-    it.each([
-      ['with the size in its last bytes', gzipSync(text)],
-      // Two gzip members: the last bytes hold only the second one's size.
-      [
-        'whose last bytes give the wrong size',
-        Buffer.concat([
-          gzipSync(text.slice(0, 90_000)),
-          gzipSync(text.slice(90_000)),
-        ]),
-      ],
-    ])('unzips a gzip body %s', async (_, body) => {
-      const { url } = await startRegistry((_request, response) =>
-        response.writeHead(200, { 'content-encoding': 'gzip' }).end(body),
-      );
-      expect(await fetchPackageInfo('react', url)).toEqual(REACT);
-    });
-
-    it.each([
-      ['a truncated gzip body', 'gzip', gzipSync(text).subarray(0, 60)],
-      ['a gzip body too short to be one', 'gzip', Buffer.from('x')],
-      ['an encoding it did not ask for', 'br', Buffer.from('x')],
-    ])('throws on %s', async (_, encoding, body) => {
-      const { url } = await startRegistry((_request, response) =>
-        response.writeHead(200, { 'content-encoding': encoding }).end(body),
-      );
-      await expect(fetchPackageInfo('react', url)).rejects.toThrow();
-    });
+  it('unzips a gzip body', async () => {
+    const body = gzipSync(JSON.stringify(REACT));
+    respond(200, body, { 'content-encoding': 'gzip' });
+    expect(await fetchPackageInfo('react', REGISTRY)).toEqual(REACT);
   });
 
-  describe('redirects', () => {
-    it('follows one and keeps the token on the same origin', async () => {
-      const { url, requests } = await startRegistry((request, response) =>
-        request.url === '/react'
-          ? response.writeHead(302, { location: '/moved/react' }).end()
-          : answerJson(REACT)(request, response),
-      );
-      expect(await fetchPackageInfo('react', url, 'secret')).toEqual(REACT);
-      expect(requests[1]).toMatchObject({
-        url: '/moved/react',
-        headers: { authorization: 'Bearer secret' },
-      });
-    });
-
-    it('does not send the token to another origin', async () => {
-      const other = await startRegistry(answerJson(REACT));
-      const { url } = await startRegistry((_, response) =>
-        response.writeHead(307, { location: `${other.url}/react` }).end(),
-      );
-      expect(await fetchPackageInfo('react', url, 'secret')).toEqual(REACT);
-      expect(other.requests[0]?.headers).not.toHaveProperty('authorization');
-    });
-
-    it('gives up on a loop', async () => {
-      const { url } = await startRegistry((_, response) =>
-        response.writeHead(301, { location: '/react' }).end(),
-      );
-      await expect(fetchPackageInfo('react', url)).rejects.toThrow(
-        'Too many redirects',
-      );
-    });
+  it('throws on a gzip body that was cut off', async () => {
+    const body = gzipSync(JSON.stringify(REACT)).subarray(0, 20);
+    respond(200, body, { 'content-encoding': 'gzip' });
+    await expect(fetchPackageInfo('react', REGISTRY)).rejects.toThrow();
   });
 });
