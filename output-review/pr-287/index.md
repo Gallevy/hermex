@@ -8,7 +8,7 @@ title: "Output Review"
 
 40 cases · 9 changed · 0 invariant breach(es)
 
-Reference: `86ec710` — reused from cache.
+Reference: `e6938b1` — **built from source**: no cache entry for this commit, so this run was slower. The comparison is unaffected.
 
 ## Changed
 
