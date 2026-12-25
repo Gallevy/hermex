@@ -1,7 +1,17 @@
 #!/usr/bin/env node
-import { enableCompileCache } from 'node:module';
+import { Command } from 'commander';
+import { registerScanCommand } from './commands/scan';
+import { registerComplyCommand } from './commands/comply';
+import { getVersion } from './utils/version';
 
-// Lets Node reuse the compiled code of an earlier run. It only covers modules
-// loaded after this call, which is why the CLI itself is a separate import.
-enableCompileCache();
-await import('./main');
+export const program = new Command();
+
+program
+  .name('hermex')
+  .description('Analyze React component usage patterns in your codebase')
+  .version(getVersion());
+
+registerScanCommand(program);
+registerComplyCommand(program);
+
+program.parse(process.argv);
