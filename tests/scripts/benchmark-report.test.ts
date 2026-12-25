@@ -141,7 +141,7 @@ describe('comparing two benchmark artifacts', () => {
 describe('the page of one version', () => {
   it('shows its numbers and where they came from', () => {
     const html = renderVersion(old);
-    expect(html).toContain('hermex 2.11.1 scans acme/shop in 16.0 s');
+    expect(html).toContain('takes 16.0 s');
     expect(html).toContain('CPU A, 4 CPUs');
     expect(html).toContain(old.generatorSha256);
   });

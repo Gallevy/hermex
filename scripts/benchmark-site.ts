@@ -99,9 +99,9 @@ function renderIndex(artifacts: BenchmarkArtifact[]): string {
 <button id="swap" type="button">Swap</button>
 </div>
 <div id="report"><main><p>Loading the results.</p></main></div>
-<section class="versions">
+<section>
 <h2>Every measured version</h2>
-<div class="scroll"><table>
+<div class="scroll"><table class="list">
 <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Machine</th><th scope="col">Benchmark script</th></tr></thead>
 <tbody>${[...artifacts]
       .reverse()
