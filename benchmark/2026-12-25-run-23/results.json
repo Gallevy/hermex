@@ -1,0 +1,3556 @@
+{
+  "node": "v26.15.1",
+  "installs": [
+    {
+      "label": "2.11.1",
+      "version": "2.11.1",
+      "major": 2,
+      "cli": "/tmp/hermex-benchmark/installs/2.11.1/node_modules/hermex/dist/cli.mjs",
+      "tarballBytes": 105465,
+      "unpackedBytes": 410950,
+      "nodeModulesBytes": 25334996,
+      "packageCount": 52,
+      "topPackages": [
+        {
+          "name": "@swc/core-linux-x64-gnu",
+          "bytes": 9739202
+        },
+        {
+          "name": "zod",
+          "bytes": 6148944
+        },
+        {
+          "name": "lru-cache",
+          "bytes": 2266241
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 1674305
+        },
+        {
+          "name": "glob",
+          "bytes": 1607352
+        },
+        {
+          "name": "minimatch",
+          "bytes": 536122
+        },
+        {
+          "name": "path-scurry",
+          "bytes": 535680
+        },
+        {
+          "name": "hermex",
+          "bytes": 410950
+        }
+      ],
+      "installSeconds": 0.2673254340000001,
+      "startupMs": 148.91139199999998
+    },
+    {
+      "label": "3.0.0-beta.1",
+      "version": "3.0.0-beta.1",
+      "major": 3,
+      "cli": "/tmp/hermex-benchmark/installs/3.0.0-beta.1/node_modules/hermex/dist/cli.mjs",
+      "tarballBytes": 181559,
+      "unpackedBytes": 651683,
+      "nodeModulesBytes": 29440108,
+      "packageCount": 55,
+      "topPackages": [
+        {
+          "name": "@swc/core-linux-x64-gnu",
+          "bytes": 9739202
+        },
+        {
+          "name": "zod",
+          "bytes": 6148944
+        },
+        {
+          "name": "oxc-parser",
+          "bytes": 3218794
+        },
+        {
+          "name": "@oxc-parser/binding-linux-x64-gnu",
+          "bytes": 2859776
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 1674305
+        },
+        {
+          "name": "glob",
+          "bytes": 1008217
+        },
+        {
+          "name": "minimatch",
+          "bytes": 743048
+        },
+        {
+          "name": "hermex",
+          "bytes": 651683
+        }
+      ],
+      "installSeconds": 0.29294462300000007,
+      "startupMs": 132.28696300000001
+    },
+    {
+      "label": "3.0.0-beta.2",
+      "version": "3.0.0-beta.2",
+      "major": 3,
+      "cli": "/tmp/hermex-benchmark/installs/3.0.0-beta.2/node_modules/hermex/dist/cli.mjs",
+      "tarballBytes": 143380,
+      "unpackedBytes": 549410,
+      "nodeModulesBytes": 19370547,
+      "packageCount": 51,
+      "topPackages": [
+        {
+          "name": "zod",
+          "bytes": 6148944
+        },
+        {
+          "name": "oxc-parser",
+          "bytes": 3218794
+        },
+        {
+          "name": "@oxc-parser/binding-linux-x64-gnu",
+          "bytes": 2859776
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 1674305
+        },
+        {
+          "name": "glob",
+          "bytes": 1008217
+        },
+        {
+          "name": "minimatch",
+          "bytes": 743048
+        },
+        {
+          "name": "path-scurry",
+          "bytes": 614593
+        },
+        {
+          "name": "hermex",
+          "bytes": 549410
+        }
+      ],
+      "installSeconds": 0.18789331600000014,
+      "startupMs": 139.4412400000001
+    },
+    {
+      "label": "3.0.0-beta.3",
+      "version": "3.0.0-beta.3",
+      "major": 3,
+      "cli": "/tmp/hermex-benchmark/installs/3.0.0-beta.3/node_modules/hermex/dist/cli.mjs",
+      "tarballBytes": 150658,
+      "unpackedBytes": 567176,
+      "nodeModulesBytes": 19388313,
+      "packageCount": 51,
+      "topPackages": [
+        {
+          "name": "zod",
+          "bytes": 6148944
+        },
+        {
+          "name": "oxc-parser",
+          "bytes": 3218794
+        },
+        {
+          "name": "@oxc-parser/binding-linux-x64-gnu",
+          "bytes": 2859776
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 1674305
+        },
+        {
+          "name": "glob",
+          "bytes": 1008217
+        },
+        {
+          "name": "minimatch",
+          "bytes": 743048
+        },
+        {
+          "name": "path-scurry",
+          "bytes": 614593
+        },
+        {
+          "name": "hermex",
+          "bytes": 567176
+        }
+      ],
+      "installSeconds": 0.23738776699999972,
+      "startupMs": 139.72183200000018
+    }
+  ],
+  "repos": [
+    {
+      "id": "small",
+      "name": "shadcn-ui/taxonomy",
+      "url": "https://github.com/shadcn-ui/taxonomy.git",
+      "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "runs": 5,
+      "files": 129
+    },
+    {
+      "id": "medium",
+      "name": "excalidraw/excalidraw",
+      "url": "https://github.com/excalidraw/excalidraw.git",
+      "sha": "9743fa54f920249a594305c9306e8204b6dbeaf7",
+      "runs": 5,
+      "files": 846
+    },
+    {
+      "id": "large",
+      "name": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase.git",
+      "sha": "0ceff90b31ed9aef92933a91308e8b682d2a36f9",
+      "runs": 3,
+      "files": 9264
+    }
+  ],
+  "results": [
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.31590568500000155,
+          "peakRssMb": 140.81640625,
+          "exitCode": 0,
+          "stdoutBytes": 70569
+        },
+        {
+          "wallSeconds": 0.3222758790000007,
+          "peakRssMb": 140.25390625,
+          "exitCode": 0,
+          "stdoutBytes": 70569
+        },
+        {
+          "wallSeconds": 0.3289714820000008,
+          "peakRssMb": 138.1640625,
+          "exitCode": 0,
+          "stdoutBytes": 70569
+        },
+        {
+          "wallSeconds": 0.321897148,
+          "peakRssMb": 138.2890625,
+          "exitCode": 0,
+          "stdoutBytes": 70569
+        },
+        {
+          "wallSeconds": 0.3282470380000013,
+          "peakRssMb": 138.3828125,
+          "exitCode": 0,
+          "stdoutBytes": 70569
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 70569,
+        "minifiedBytes": 45912,
+        "gzipBytes": 4736,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1324,
+          "packages": 22573,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 125
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.3485083650000015,
+          "peakRssMb": 147.43359375,
+          "exitCode": 0,
+          "stdoutBytes": 31140
+        },
+        {
+          "wallSeconds": 0.3370827290000016,
+          "peakRssMb": 145.328125,
+          "exitCode": 0,
+          "stdoutBytes": 31140
+        },
+        {
+          "wallSeconds": 0.3320671070000026,
+          "peakRssMb": 144.31640625,
+          "exitCode": 0,
+          "stdoutBytes": 31140
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.2993066790000012,
+          "peakRssMb": 135.93359375,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.29774316199999884,
+          "peakRssMb": 136.2734375,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.2916063879999965,
+          "peakRssMb": 136.16015625,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.2890193169999984,
+          "peakRssMb": 135.6953125,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.28864051200000174,
+          "peakRssMb": 136.0234375,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 71278,
+        "minifiedBytes": 46585,
+        "gzipBytes": 4861,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 23178,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.32333374199999887,
+          "peakRssMb": 136.8203125,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        },
+        {
+          "wallSeconds": 0.31295755200000347,
+          "peakRssMb": 135.73046875,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        },
+        {
+          "wallSeconds": 0.3150973300000005,
+          "peakRssMb": 137.6015625,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.2449795149999991,
+          "peakRssMb": 104.5859375,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.24912342999999965,
+          "peakRssMb": 105.29296875,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.2500735690000001,
+          "peakRssMb": 104.15234375,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.24294644100000004,
+          "peakRssMb": 104.46875,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        },
+        {
+          "wallSeconds": 0.24434386400000221,
+          "peakRssMb": 103.64453125,
+          "exitCode": 0,
+          "stdoutBytes": 71278
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 71278,
+        "minifiedBytes": 46585,
+        "gzipBytes": 4861,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 23178,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.2631433130000005,
+          "peakRssMb": 104.23828125,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        },
+        {
+          "wallSeconds": 0.27546946799999933,
+          "peakRssMb": 104.57421875,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        },
+        {
+          "wallSeconds": 0.26647655899999884,
+          "peakRssMb": 106.08984375,
+          "exitCode": 0,
+          "stdoutBytes": 31274
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.2463802779999969,
+          "peakRssMb": 106.140625,
+          "exitCode": 0,
+          "stdoutBytes": 82285
+        },
+        {
+          "wallSeconds": 0.2446296939999993,
+          "peakRssMb": 105.12890625,
+          "exitCode": 0,
+          "stdoutBytes": 82285
+        },
+        {
+          "wallSeconds": 0.25001584600000204,
+          "peakRssMb": 104.94140625,
+          "exitCode": 0,
+          "stdoutBytes": 82285
+        },
+        {
+          "wallSeconds": 0.24342029299999923,
+          "peakRssMb": 104.45703125,
+          "exitCode": 0,
+          "stdoutBytes": 82285
+        },
+        {
+          "wallSeconds": 0.24925709599999754,
+          "peakRssMb": 105.90234375,
+          "exitCode": 0,
+          "stdoutBytes": 82285
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 82285,
+        "minifiedBytes": 54614,
+        "gzipBytes": 5526,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 173,
+          "packages": 28745,
+          "components": 25466,
+          "versus": 2,
+          "ruleViolations": 2,
+          "pendingUpgrades": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.2850109830000001,
+          "peakRssMb": 106.171875,
+          "exitCode": 0,
+          "stdoutBytes": 59045
+        },
+        {
+          "wallSeconds": 0.2704560239999992,
+          "peakRssMb": 105.0625,
+          "exitCode": 0,
+          "stdoutBytes": 59045
+        },
+        {
+          "wallSeconds": 0.2818181859999968,
+          "peakRssMb": 104.08984375,
+          "exitCode": 0,
+          "stdoutBytes": 59045
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 0.8566554610000021,
+          "peakRssMb": 421.4453125,
+          "exitCode": 0,
+          "stdoutBytes": 76990
+        },
+        {
+          "wallSeconds": 0.9129012330000005,
+          "peakRssMb": 415.78125,
+          "exitCode": 0,
+          "stdoutBytes": 76990
+        }
+      ],
+      "cacheBytes": 36390601,
+      "cacheFiles": 7,
+      "json": {
+        "prettyBytes": 76990,
+        "minifiedBytes": 49853,
+        "gzipBytes": 5382,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1324,
+          "packages": 26509,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 130
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.5042687069999993,
+          "peakRssMb": 299.5859375,
+          "exitCode": 0,
+          "stdoutBytes": 76990
+        },
+        {
+          "wallSeconds": 0.5002886639999997,
+          "peakRssMb": 299.28125,
+          "exitCode": 0,
+          "stdoutBytes": 76990
+        },
+        {
+          "wallSeconds": 0.5160969949999998,
+          "peakRssMb": 299.21875,
+          "exitCode": 0,
+          "stdoutBytes": 76990
+        }
+      ],
+      "cacheBytes": 36390601,
+      "cacheFiles": 7,
+      "json": {
+        "prettyBytes": 76990,
+        "minifiedBytes": 49853,
+        "gzipBytes": 5382,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1324,
+          "packages": 26509,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 130
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.5172261089999993,
+          "peakRssMb": 292.55859375,
+          "exitCode": 0,
+          "stdoutBytes": 51730
+        }
+      ],
+      "cacheBytes": 36390601,
+      "cacheFiles": 7
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 4.646706806000002,
+          "peakRssMb": 618.61328125,
+          "exitCode": 0,
+          "stdoutBytes": 909896
+        },
+        {
+          "wallSeconds": 3.812666919000003,
+          "peakRssMb": 673.09375,
+          "exitCode": 0,
+          "stdoutBytes": 909896
+        }
+      ],
+      "cacheBytes": 306457153,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 909896,
+        "minifiedBytes": 415942,
+        "gzipBytes": 41858,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 379588,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 12950,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.5065583019999977,
+          "peakRssMb": 650.48828125,
+          "exitCode": 0,
+          "stdoutBytes": 909896
+        },
+        {
+          "wallSeconds": 1.4711925349999946,
+          "peakRssMb": 658.43359375,
+          "exitCode": 0,
+          "stdoutBytes": 909896
+        },
+        {
+          "wallSeconds": 1.4418908880000016,
+          "peakRssMb": 667.38671875,
+          "exitCode": 0,
+          "stdoutBytes": 909896
+        }
+      ],
+      "cacheBytes": 306457153,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 909896,
+        "minifiedBytes": 415942,
+        "gzipBytes": 41858,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 379588,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 12950,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.5034769219999944,
+          "peakRssMb": 597.87890625,
+          "exitCode": 0,
+          "stdoutBytes": 59317
+        }
+      ],
+      "cacheBytes": 306457153,
+      "cacheFiles": 100
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 2.0482151309999974,
+          "peakRssMb": 577.046875,
+          "exitCode": 0,
+          "stdoutBytes": 186537
+        },
+        {
+          "wallSeconds": 2.057012711999996,
+          "peakRssMb": 631.984375,
+          "exitCode": 0,
+          "stdoutBytes": 186537
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 186537,
+        "minifiedBytes": 101737,
+        "gzipBytes": 11337,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 58705,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 19628,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.42953427600000577,
+          "peakRssMb": 157.21875,
+          "exitCode": 0,
+          "stdoutBytes": 186537
+        },
+        {
+          "wallSeconds": 0.4224781409999996,
+          "peakRssMb": 156.15625,
+          "exitCode": 0,
+          "stdoutBytes": 186537
+        },
+        {
+          "wallSeconds": 0.42266292799999794,
+          "peakRssMb": 155.921875,
+          "exitCode": 0,
+          "stdoutBytes": 186537
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 186537,
+        "minifiedBytes": 101737,
+        "gzipBytes": 11337,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 58705,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 19628,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.4664519050000017,
+          "peakRssMb": 160.61328125,
+          "exitCode": 0,
+          "stdoutBytes": 59317
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 2.076433515999997,
+          "peakRssMb": 596.8515625,
+          "exitCode": 0,
+          "stdoutBytes": 195192
+        },
+        {
+          "wallSeconds": 2.050237054999998,
+          "peakRssMb": 616,
+          "exitCode": 0,
+          "stdoutBytes": 195192
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 195192,
+        "minifiedBytes": 107958,
+        "gzipBytes": 12062,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 173,
+          "packages": 64272,
+          "components": 25466,
+          "versus": 2,
+          "ruleViolations": 17820,
+          "pendingUpgrades": 2,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.4306546629999939,
+          "peakRssMb": 157.5859375,
+          "exitCode": 0,
+          "stdoutBytes": 195192
+        },
+        {
+          "wallSeconds": 0.42808455400000095,
+          "peakRssMb": 156.68359375,
+          "exitCode": 0,
+          "stdoutBytes": 195192
+        },
+        {
+          "wallSeconds": 0.43285683499999866,
+          "peakRssMb": 155.33203125,
+          "exitCode": 0,
+          "stdoutBytes": 195192
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 195192,
+        "minifiedBytes": 107958,
+        "gzipBytes": 12062,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 173,
+          "packages": 64272,
+          "components": 25466,
+          "versus": 2,
+          "ruleViolations": 17820,
+          "pendingUpgrades": 2,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.47093734899999984,
+          "peakRssMb": 162.87890625,
+          "exitCode": 0,
+          "stdoutBytes": 87088
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 10.346603755000004,
+          "peakRssMb": 590.47265625,
+          "exitCode": 0,
+          "stdoutBytes": 665279
+        },
+        {
+          "wallSeconds": 8.887771567999996,
+          "peakRssMb": 592.03125,
+          "exitCode": 0,
+          "stdoutBytes": 665279
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906,
+      "json": {
+        "prettyBytes": 665279,
+        "minifiedBytes": 416057,
+        "gzipBytes": 28725,
+        "packages": 906,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1324,
+          "packages": 392712,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.5424316370000013,
+          "peakRssMb": 711.15625,
+          "exitCode": 0,
+          "stdoutBytes": 665279
+        },
+        {
+          "wallSeconds": 2.4649001540000026,
+          "peakRssMb": 718.4921875,
+          "exitCode": 0,
+          "stdoutBytes": 665279
+        },
+        {
+          "wallSeconds": 2.5079769079999967,
+          "peakRssMb": 615.88671875,
+          "exitCode": 0,
+          "stdoutBytes": 665279
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906,
+      "json": {
+        "prettyBytes": 665279,
+        "minifiedBytes": 416057,
+        "gzipBytes": 28725,
+        "packages": 906,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1324,
+          "packages": 392712,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.6085878090000043,
+          "peakRssMb": 792.60546875,
+          "exitCode": 0,
+          "stdoutBytes": 655823
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 10.128067890999999,
+          "peakRssMb": 680.8984375,
+          "exitCode": 0,
+          "stdoutBytes": 3710107
+        },
+        {
+          "wallSeconds": 8.793133322000008,
+          "peakRssMb": 611.12109375,
+          "exitCode": 0,
+          "stdoutBytes": 3710107
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906,
+      "json": {
+        "prettyBytes": 3710107,
+        "minifiedBytes": 1704048,
+        "gzipBytes": 143643,
+        "packages": 906,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 1663548,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 17089,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.620277765000006,
+          "peakRssMb": 874.1015625,
+          "exitCode": 0,
+          "stdoutBytes": 3710107
+        },
+        {
+          "wallSeconds": 2.6222001080000044,
+          "peakRssMb": 603.96875,
+          "exitCode": 0,
+          "stdoutBytes": 3710107
+        },
+        {
+          "wallSeconds": 2.6482923290000033,
+          "peakRssMb": 619.5703125,
+          "exitCode": 0,
+          "stdoutBytes": 3710107
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906,
+      "json": {
+        "prettyBytes": 3710107,
+        "minifiedBytes": 1704048,
+        "gzipBytes": 143643,
+        "packages": 906,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 1663548,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 17089,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.806839705999999,
+          "peakRssMb": 601.26953125,
+          "exitCode": 0,
+          "stdoutBytes": 705522
+        }
+      ],
+      "cacheBytes": 614198292,
+      "cacheFiles": 906
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 2.190286687,
+          "peakRssMb": 622.9375,
+          "exitCode": 0,
+          "stdoutBytes": 186612
+        },
+        {
+          "wallSeconds": 2.1308108009999995,
+          "peakRssMb": 564.13671875,
+          "exitCode": 0,
+          "stdoutBytes": 186612
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 186612,
+        "minifiedBytes": 101812,
+        "gzipBytes": 11338,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 58705,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 19696,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.43265111700000125,
+          "peakRssMb": 155.3671875,
+          "exitCode": 0,
+          "stdoutBytes": 186612
+        },
+        {
+          "wallSeconds": 0.43555012400000126,
+          "peakRssMb": 156.17578125,
+          "exitCode": 0,
+          "stdoutBytes": 186612
+        },
+        {
+          "wallSeconds": 0.42800167800000055,
+          "peakRssMb": 155.36328125,
+          "exitCode": 0,
+          "stdoutBytes": 186612
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 186612,
+        "minifiedBytes": 101812,
+        "gzipBytes": 11338,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1411,
+          "packages": 58705,
+          "components": 21787,
+          "versus": 2,
+          "ruleViolations": 19696,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.47281137999999917,
+          "peakRssMb": 160.30078125,
+          "exitCode": 0,
+          "stdoutBytes": 59315
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 2.1434842710000086,
+          "peakRssMb": 646.8515625,
+          "exitCode": 0,
+          "stdoutBytes": 195267
+        },
+        {
+          "wallSeconds": 2.125396437000003,
+          "peakRssMb": 671.34765625,
+          "exitCode": 0,
+          "stdoutBytes": 195267
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 195267,
+        "minifiedBytes": 108033,
+        "gzipBytes": 12062,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 173,
+          "packages": 64272,
+          "components": 25466,
+          "versus": 2,
+          "ruleViolations": 17888,
+          "pendingUpgrades": 2,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.4452561410000053,
+          "peakRssMb": 156.46875,
+          "exitCode": 0,
+          "stdoutBytes": 195267
+        },
+        {
+          "wallSeconds": 0.44608209699999135,
+          "peakRssMb": 157.4296875,
+          "exitCode": 0,
+          "stdoutBytes": 195267
+        },
+        {
+          "wallSeconds": 0.4451694639999914,
+          "peakRssMb": 158.640625,
+          "exitCode": 0,
+          "stdoutBytes": 195267
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100,
+      "json": {
+        "prettyBytes": 195267,
+        "minifiedBytes": 108033,
+        "gzipBytes": 12062,
+        "packages": 100,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 173,
+          "packages": 64272,
+          "components": 25466,
+          "versus": 2,
+          "ruleViolations": 17888,
+          "pendingUpgrades": 2,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "small",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.4815569509999914,
+          "peakRssMb": 162.47265625,
+          "exitCode": 0,
+          "stdoutBytes": 87086
+        }
+      ],
+      "cacheBytes": 3523797,
+      "cacheFiles": 100
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 1.3035358310000011,
+          "peakRssMb": 239.9375,
+          "exitCode": 0,
+          "stdoutBytes": 78574
+        },
+        {
+          "wallSeconds": 1.305141430000018,
+          "peakRssMb": 241.62109375,
+          "exitCode": 0,
+          "stdoutBytes": 78574
+        },
+        {
+          "wallSeconds": 1.3361316480000096,
+          "peakRssMb": 245.28515625,
+          "exitCode": 0,
+          "stdoutBytes": 78574
+        },
+        {
+          "wallSeconds": 1.3076027879999892,
+          "peakRssMb": 246.015625,
+          "exitCode": 0,
+          "stdoutBytes": 78574
+        },
+        {
+          "wallSeconds": 1.3020045669999962,
+          "peakRssMb": 236.796875,
+          "exitCode": 0,
+          "stdoutBytes": 78574
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 78574,
+        "minifiedBytes": 54754,
+        "gzipBytes": 6106,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1337,
+          "packages": 11290,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 125
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 1.3452933890000276,
+          "peakRssMb": 247.41796875,
+          "exitCode": 0,
+          "stdoutBytes": 16040
+        },
+        {
+          "wallSeconds": 1.3318457239999844,
+          "peakRssMb": 255.72265625,
+          "exitCode": 0,
+          "stdoutBytes": 16040
+        },
+        {
+          "wallSeconds": 1.3356318170000159,
+          "peakRssMb": 252.07421875,
+          "exitCode": 0,
+          "stdoutBytes": 16040
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 1.2896324010000098,
+          "peakRssMb": 246.13671875,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 1.2961005219999933,
+          "peakRssMb": 245.51171875,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 1.301162103999988,
+          "peakRssMb": 246.42578125,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 1.3004547750000202,
+          "peakRssMb": 246.25390625,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 1.300674199000001,
+          "peakRssMb": 245.03125,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 78985,
+        "minifiedBytes": 55129,
+        "gzipBytes": 6158,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 11597,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 1.3206026180000043,
+          "peakRssMb": 248.1875,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        },
+        {
+          "wallSeconds": 1.3132449339999877,
+          "peakRssMb": 248.64453125,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        },
+        {
+          "wallSeconds": 1.3084536090000183,
+          "peakRssMb": 248.4375,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.5533321450000221,
+          "peakRssMb": 148.78515625,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 0.5437958579999976,
+          "peakRssMb": 149.73046875,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 0.5550816129999876,
+          "peakRssMb": 150.1171875,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 0.5446836250000051,
+          "peakRssMb": 152.0234375,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        },
+        {
+          "wallSeconds": 0.5520291910000087,
+          "peakRssMb": 148.34765625,
+          "exitCode": 0,
+          "stdoutBytes": 78985
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 78985,
+        "minifiedBytes": 55129,
+        "gzipBytes": 6158,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 11597,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.5550860760000069,
+          "peakRssMb": 152.27734375,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        },
+        {
+          "wallSeconds": 0.5638872339999943,
+          "peakRssMb": 153.734375,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        },
+        {
+          "wallSeconds": 0.5724693149999949,
+          "peakRssMb": 154.171875,
+          "exitCode": 0,
+          "stdoutBytes": 16174
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.6207860849999998,
+          "peakRssMb": 177.1328125,
+          "exitCode": 0,
+          "stdoutBytes": 138466
+        },
+        {
+          "wallSeconds": 0.6235700310000102,
+          "peakRssMb": 166.828125,
+          "exitCode": 0,
+          "stdoutBytes": 138466
+        },
+        {
+          "wallSeconds": 0.61751721000002,
+          "peakRssMb": 175.953125,
+          "exitCode": 0,
+          "stdoutBytes": 138466
+        },
+        {
+          "wallSeconds": 0.621051134999987,
+          "peakRssMb": 175.34375,
+          "exitCode": 0,
+          "stdoutBytes": 138466
+        },
+        {
+          "wallSeconds": 0.6308328090000141,
+          "peakRssMb": 174.859375,
+          "exitCode": 0,
+          "stdoutBytes": 138466
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 138466,
+        "minifiedBytes": 96938,
+        "gzipBytes": 9798,
+        "packages": 112,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 174,
+          "packages": 32577,
+          "components": 63957,
+          "versus": 2,
+          "ruleViolations": 2,
+          "pendingUpgrades": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 0.6553471609999834,
+          "peakRssMb": 188.54296875,
+          "exitCode": 0,
+          "stdoutBytes": 69653
+        },
+        {
+          "wallSeconds": 0.6470766449999937,
+          "peakRssMb": 189.94140625,
+          "exitCode": 0,
+          "stdoutBytes": 69653
+        },
+        {
+          "wallSeconds": 0.6503571470000025,
+          "peakRssMb": 190.6328125,
+          "exitCode": 0,
+          "stdoutBytes": 69653
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 1.9286257889999834,
+          "peakRssMb": 476.53125,
+          "exitCode": 0,
+          "stdoutBytes": 79974
+        },
+        {
+          "wallSeconds": 2.0626191489999766,
+          "peakRssMb": 485.38671875,
+          "exitCode": 0,
+          "stdoutBytes": 79974
+        }
+      ],
+      "cacheBytes": 38997902,
+      "cacheFiles": 2,
+      "json": {
+        "prettyBytes": 79974,
+        "minifiedBytes": 55664,
+        "gzipBytes": 6486,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1337,
+          "packages": 12195,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 130
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.4743179079999973,
+          "peakRssMb": 344.5234375,
+          "exitCode": 0,
+          "stdoutBytes": 79974
+        },
+        {
+          "wallSeconds": 1.4775258580000081,
+          "peakRssMb": 343.62890625,
+          "exitCode": 0,
+          "stdoutBytes": 79974
+        },
+        {
+          "wallSeconds": 1.4826699879999796,
+          "peakRssMb": 345.38671875,
+          "exitCode": 0,
+          "stdoutBytes": 79974
+        }
+      ],
+      "cacheBytes": 38997902,
+      "cacheFiles": 2,
+      "json": {
+        "prettyBytes": 79974,
+        "minifiedBytes": 55664,
+        "gzipBytes": 6486,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1337,
+          "packages": 12195,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 130
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.5000943960000004,
+          "peakRssMb": 355.15234375,
+          "exitCode": 0,
+          "stdoutBytes": 27013
+        }
+      ],
+      "cacheBytes": 38997902,
+      "cacheFiles": 2
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 3.5965082999999867,
+          "peakRssMb": 710.94921875,
+          "exitCode": 0,
+          "stdoutBytes": 443699
+        },
+        {
+          "wallSeconds": 3.538517673000024,
+          "peakRssMb": 726.29296875,
+          "exitCode": 0,
+          "stdoutBytes": 443699
+        }
+      ],
+      "cacheBytes": 156244903,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 443699,
+        "minifiedBytes": 216782,
+        "gzipBytes": 23742,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 165076,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 8177,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.9486066810000047,
+          "peakRssMb": 483.23828125,
+          "exitCode": 0,
+          "stdoutBytes": 443699
+        },
+        {
+          "wallSeconds": 1.96469862499999,
+          "peakRssMb": 493.22265625,
+          "exitCode": 0,
+          "stdoutBytes": 443699
+        },
+        {
+          "wallSeconds": 1.9541263949999994,
+          "peakRssMb": 483.2734375,
+          "exitCode": 0,
+          "stdoutBytes": 443699
+        }
+      ],
+      "cacheBytes": 156244903,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 443699,
+        "minifiedBytes": 216782,
+        "gzipBytes": 23742,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 165076,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 8177,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 1.9864212300000073,
+          "peakRssMb": 487.38671875,
+          "exitCode": 0,
+          "stdoutBytes": 33157
+        }
+      ],
+      "cacheBytes": 156244903,
+      "cacheFiles": 50
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 1.6559770600000048,
+          "peakRssMb": 563.9140625,
+          "exitCode": 0,
+          "stdoutBytes": 140674
+        },
+        {
+          "wallSeconds": 1.646511525000009,
+          "peakRssMb": 591.77734375,
+          "exitCode": 0,
+          "stdoutBytes": 140674
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 140674,
+        "minifiedBytes": 85559,
+        "gzipBytes": 10830,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 29805,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12225,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.6491259460000147,
+          "peakRssMb": 196.5390625,
+          "exitCode": 0,
+          "stdoutBytes": 140674
+        },
+        {
+          "wallSeconds": 0.658914804,
+          "peakRssMb": 199.109375,
+          "exitCode": 0,
+          "stdoutBytes": 140674
+        },
+        {
+          "wallSeconds": 0.6449401810000127,
+          "peakRssMb": 199.21875,
+          "exitCode": 0,
+          "stdoutBytes": 140674
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 140674,
+        "minifiedBytes": 85559,
+        "gzipBytes": 10830,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 29805,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12225,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.6742212730000028,
+          "peakRssMb": 204.56640625,
+          "exitCode": 0,
+          "stdoutBytes": 33157
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 1.986558762999979,
+          "peakRssMb": 612.453125,
+          "exitCode": 0,
+          "stdoutBytes": 250214
+        },
+        {
+          "wallSeconds": 1.9856695860000035,
+          "peakRssMb": 600.87890625,
+          "exitCode": 0,
+          "stdoutBytes": 250214
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104,
+      "json": {
+        "prettyBytes": 250214,
+        "minifiedBytes": 151548,
+        "gzipBytes": 17875,
+        "packages": 112,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 174,
+          "packages": 66017,
+          "components": 63957,
+          "versus": 2,
+          "ruleViolations": 21016,
+          "pendingUpgrades": 159,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.7289730339999951,
+          "peakRssMb": 204.21875,
+          "exitCode": 0,
+          "stdoutBytes": 250214
+        },
+        {
+          "wallSeconds": 0.7309593500000192,
+          "peakRssMb": 209.21875,
+          "exitCode": 0,
+          "stdoutBytes": 250214
+        },
+        {
+          "wallSeconds": 0.7289933160000073,
+          "peakRssMb": 205.19921875,
+          "exitCode": 0,
+          "stdoutBytes": 250214
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104,
+      "json": {
+        "prettyBytes": 250214,
+        "minifiedBytes": 151548,
+        "gzipBytes": 17875,
+        "packages": 112,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 174,
+          "packages": 66017,
+          "components": 63957,
+          "versus": 2,
+          "ruleViolations": 21016,
+          "pendingUpgrades": 159,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.7714286370000045,
+          "peakRssMb": 209.60546875,
+          "exitCode": 0,
+          "stdoutBytes": 101032
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 16.867465914,
+          "peakRssMb": 709.46875,
+          "exitCode": 0,
+          "stdoutBytes": 821666
+        },
+        {
+          "wallSeconds": 14.010282042000005,
+          "peakRssMb": 713.90234375,
+          "exitCode": 0,
+          "stdoutBytes": 821666
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138,
+      "json": {
+        "prettyBytes": 821666,
+        "minifiedBytes": 519638,
+        "gzipBytes": 36161,
+        "packages": 1138,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1337,
+          "packages": 476168,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 4.956318931999995,
+          "peakRssMb": 708.46875,
+          "exitCode": 0,
+          "stdoutBytes": 821666
+        },
+        {
+          "wallSeconds": 5.007523134000017,
+          "peakRssMb": 708.1015625,
+          "exitCode": 0,
+          "stdoutBytes": 821666
+        },
+        {
+          "wallSeconds": 4.9870995570000085,
+          "peakRssMb": 709.10546875,
+          "exitCode": 0,
+          "stdoutBytes": 821666
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138,
+      "json": {
+        "prettyBytes": 821666,
+        "minifiedBytes": 519638,
+        "gzipBytes": 36161,
+        "packages": 1138,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1337,
+          "packages": 476168,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 5.0577574850000095,
+          "peakRssMb": 708.80078125,
+          "exitCode": 0,
+          "stdoutBytes": 832113
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 14.019307045000023,
+          "peakRssMb": 700.33203125,
+          "exitCode": 0,
+          "stdoutBytes": 4055398
+        },
+        {
+          "wallSeconds": 13.685620915999985,
+          "peakRssMb": 699.984375,
+          "exitCode": 0,
+          "stdoutBytes": 4055398
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138,
+      "json": {
+        "prettyBytes": 4055398,
+        "minifiedBytes": 1880631,
+        "gzipBytes": 147007,
+        "packages": 1138,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 1824688,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12407,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 5.003934768000035,
+          "peakRssMb": 977.40625,
+          "exitCode": 0,
+          "stdoutBytes": 4055398
+        },
+        {
+          "wallSeconds": 5.030798857000016,
+          "peakRssMb": 759.51171875,
+          "exitCode": 0,
+          "stdoutBytes": 4055398
+        },
+        {
+          "wallSeconds": 5.050988964000019,
+          "peakRssMb": 650.95703125,
+          "exitCode": 0,
+          "stdoutBytes": 4055398
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138,
+      "json": {
+        "prettyBytes": 4055398,
+        "minifiedBytes": 1880631,
+        "gzipBytes": 147008,
+        "packages": 1138,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 1824688,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12407,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 5.13466286099999,
+          "peakRssMb": 587.6171875,
+          "exitCode": 0,
+          "stdoutBytes": 927462
+        }
+      ],
+      "cacheBytes": 1058594659,
+      "cacheFiles": 1138
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 1.649798873999971,
+          "peakRssMb": 562.49609375,
+          "exitCode": 0,
+          "stdoutBytes": 140722
+        },
+        {
+          "wallSeconds": 1.6552730999999912,
+          "peakRssMb": 554.921875,
+          "exitCode": 0,
+          "stdoutBytes": 140722
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 140722,
+        "minifiedBytes": 85607,
+        "gzipBytes": 10829,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 29805,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12266,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.6472943339999765,
+          "peakRssMb": 200.51171875,
+          "exitCode": 0,
+          "stdoutBytes": 140722
+        },
+        {
+          "wallSeconds": 0.6521691229999996,
+          "peakRssMb": 199.265625,
+          "exitCode": 0,
+          "stdoutBytes": 140722
+        },
+        {
+          "wallSeconds": 0.6452129490000079,
+          "peakRssMb": 198.0703125,
+          "exitCode": 0,
+          "stdoutBytes": 140722
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50,
+      "json": {
+        "prettyBytes": 140722,
+        "minifiedBytes": 85607,
+        "gzipBytes": 10829,
+        "packages": 50,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1424,
+          "packages": 29805,
+          "components": 41899,
+          "versus": 2,
+          "ruleViolations": 12266,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.6645777849999722,
+          "peakRssMb": 205.0625,
+          "exitCode": 0,
+          "stdoutBytes": 33155
+        }
+      ],
+      "cacheBytes": 1523391,
+      "cacheFiles": 50
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 2.050587202999974,
+          "peakRssMb": 583.31640625,
+          "exitCode": 0,
+          "stdoutBytes": 250302
+        },
+        {
+          "wallSeconds": 2.0043585880000028,
+          "peakRssMb": 614.01953125,
+          "exitCode": 0,
+          "stdoutBytes": 250302
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104,
+      "json": {
+        "prettyBytes": 250302,
+        "minifiedBytes": 151636,
+        "gzipBytes": 17876,
+        "packages": 112,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 174,
+          "packages": 66017,
+          "components": 63957,
+          "versus": 2,
+          "ruleViolations": 21096,
+          "pendingUpgrades": 160,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.7380187550000264,
+          "peakRssMb": 204.98828125,
+          "exitCode": 0,
+          "stdoutBytes": 250302
+        },
+        {
+          "wallSeconds": 0.7463034120000084,
+          "peakRssMb": 204.11328125,
+          "exitCode": 0,
+          "stdoutBytes": 250302
+        },
+        {
+          "wallSeconds": 0.7436678010000033,
+          "peakRssMb": 204.1171875,
+          "exitCode": 0,
+          "stdoutBytes": 250302
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104,
+      "json": {
+        "prettyBytes": 250302,
+        "minifiedBytes": 151636,
+        "gzipBytes": 17876,
+        "packages": 112,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 174,
+          "packages": 66017,
+          "components": 63957,
+          "versus": 2,
+          "ruleViolations": 21096,
+          "pendingUpgrades": 160,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "medium",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 0.7719917060000007,
+          "peakRssMb": 213.7265625,
+          "exitCode": 0,
+          "stdoutBytes": 101030
+        }
+      ],
+      "cacheBytes": 1909168,
+      "cacheFiles": 104
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 15.79084843199997,
+          "peakRssMb": 1213.36328125,
+          "exitCode": 0,
+          "stdoutBytes": 2686269
+        },
+        {
+          "wallSeconds": 15.797157321000006,
+          "peakRssMb": 983.15625,
+          "exitCode": 0,
+          "stdoutBytes": 2686269
+        },
+        {
+          "wallSeconds": 15.72039237800002,
+          "peakRssMb": 988.48046875,
+          "exitCode": 0,
+          "stdoutBytes": 2686269
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 2686269,
+        "minifiedBytes": 2230517,
+        "gzipBytes": 240716,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1353,
+          "packages": 15372,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 125
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 15.82980502500001,
+          "peakRssMb": 989.046875,
+          "exitCode": 0,
+          "stdoutBytes": 209273
+        },
+        {
+          "wallSeconds": 15.743626713000005,
+          "peakRssMb": 988.80078125,
+          "exitCode": 0,
+          "stdoutBytes": 209273
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 7.928994276999962,
+          "peakRssMb": 1184.53515625,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        },
+        {
+          "wallSeconds": 7.962841255999985,
+          "peakRssMb": 968.32421875,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        },
+        {
+          "wallSeconds": 8.027383130999981,
+          "peakRssMb": 1185.0859375,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 2686825,
+        "minifiedBytes": 2231037,
+        "gzipBytes": 240934,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 15822,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 8.005445684999984,
+          "peakRssMb": 966.1015625,
+          "exitCode": 0,
+          "stdoutBytes": 209407
+        },
+        {
+          "wallSeconds": 7.982112512000022,
+          "peakRssMb": 1184.21484375,
+          "exitCode": 0,
+          "stdoutBytes": 209407
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 1.9519334329999984,
+          "peakRssMb": 519.25,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        },
+        {
+          "wallSeconds": 2.004323406999989,
+          "peakRssMb": 488.78515625,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        },
+        {
+          "wallSeconds": 1.9738424189999932,
+          "peakRssMb": 515.01953125,
+          "exitCode": 0,
+          "stdoutBytes": 2686825
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 2686825,
+        "minifiedBytes": 2231037,
+        "gzipBytes": 240934,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 15822,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 2.00996876399999,
+          "peakRssMb": 511.8203125,
+          "exitCode": 0,
+          "stdoutBytes": 209407
+        },
+        {
+          "wallSeconds": 2.0135157960000214,
+          "peakRssMb": 514.51171875,
+          "exitCode": 0,
+          "stdoutBytes": 209407
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "default",
+      "format": "json",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 2.31682285700005,
+          "peakRssMb": 507.125,
+          "exitCode": 0,
+          "stdoutBytes": 2961611
+        },
+        {
+          "wallSeconds": 2.3017334329999866,
+          "peakRssMb": 505,
+          "exitCode": 0,
+          "stdoutBytes": 2961611
+        },
+        {
+          "wallSeconds": 2.3087750939999823,
+          "peakRssMb": 509.26953125,
+          "exitCode": 0,
+          "stdoutBytes": 2961611
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0,
+      "json": {
+        "prettyBytes": 2961611,
+        "minifiedBytes": 2430997,
+        "gzipBytes": 265844,
+        "packages": 403,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 178,
+          "packages": 119170,
+          "components": 2311419,
+          "versus": 2,
+          "ruleViolations": 2,
+          "pendingUpgrades": 2,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "default",
+      "format": "human",
+      "cache": "none",
+      "samples": [
+        {
+          "wallSeconds": 2.4088049820000306,
+          "peakRssMb": 502.77734375,
+          "exitCode": 0,
+          "stdoutBytes": 613846
+        },
+        {
+          "wallSeconds": 2.338808920999989,
+          "peakRssMb": 501.13671875,
+          "exitCode": 0,
+          "stdoutBytes": 613846
+        }
+      ],
+      "cacheBytes": 0,
+      "cacheFiles": 0
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 17.849190824999997,
+          "peakRssMb": 997.32421875,
+          "exitCode": 0,
+          "stdoutBytes": 2703667
+        },
+        {
+          "wallSeconds": 17.723113925000014,
+          "peakRssMb": 1215.49609375,
+          "exitCode": 0,
+          "stdoutBytes": 2703667
+        }
+      ],
+      "cacheBytes": 119585791,
+      "cacheFiles": 51,
+      "json": {
+        "prettyBytes": 2703667,
+        "minifiedBytes": 2240863,
+        "gzipBytes": 241760,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1353,
+          "packages": 25718,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 125
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 16.194839997000003,
+          "peakRssMb": 1088.30859375,
+          "exitCode": 0,
+          "stdoutBytes": 2703667
+        },
+        {
+          "wallSeconds": 16.19235578500002,
+          "peakRssMb": 1313.93359375,
+          "exitCode": 0,
+          "stdoutBytes": 2703667
+        },
+        {
+          "wallSeconds": 16.05754126300005,
+          "peakRssMb": 1313.1953125,
+          "exitCode": 0,
+          "stdoutBytes": 2703667
+        }
+      ],
+      "cacheBytes": 119585791,
+      "cacheFiles": 51,
+      "json": {
+        "prettyBytes": 2703667,
+        "minifiedBytes": 2240863,
+        "gzipBytes": 241760,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1353,
+          "packages": 25718,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 125
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 16.12078521100001,
+          "peakRssMb": 1082.63671875,
+          "exitCode": 0,
+          "stdoutBytes": 215492
+        }
+      ],
+      "cacheBytes": 119585791,
+      "cacheFiles": 51
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 10.385156074999948,
+          "peakRssMb": 1207.546875,
+          "exitCode": 0,
+          "stdoutBytes": 3030637
+        },
+        {
+          "wallSeconds": 10.63398757300002,
+          "peakRssMb": 1202.8203125,
+          "exitCode": 0,
+          "stdoutBytes": 3030637
+        }
+      ],
+      "cacheBytes": 183622729,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 3030637,
+        "minifiedBytes": 2382040,
+        "gzipBytes": 257754,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 164194,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2634,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 8.57310399600002,
+          "peakRssMb": 1453.73828125,
+          "exitCode": 0,
+          "stdoutBytes": 3030637
+        },
+        {
+          "wallSeconds": 8.565584812999935,
+          "peakRssMb": 1430.01171875,
+          "exitCode": 0,
+          "stdoutBytes": 3030637
+        },
+        {
+          "wallSeconds": 8.568212557999999,
+          "peakRssMb": 1409.51953125,
+          "exitCode": 0,
+          "stdoutBytes": 3030637
+        }
+      ],
+      "cacheBytes": 183622729,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 3030637,
+        "minifiedBytes": 2382040,
+        "gzipBytes": 257754,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 164194,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2634,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 8.702524063999997,
+          "peakRssMb": 1415.88671875,
+          "exitCode": 0,
+          "stdoutBytes": 234022
+        }
+      ],
+      "cacheBytes": 183622729,
+      "cacheFiles": 67
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 3.160243983000051,
+          "peakRssMb": 768.5859375,
+          "exitCode": 0,
+          "stdoutBytes": 2747616
+        },
+        {
+          "wallSeconds": 3.1777921919999645,
+          "peakRssMb": 768.8828125,
+          "exitCode": 0,
+          "stdoutBytes": 2747616
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 2747616,
+        "minifiedBytes": 2257876,
+        "gzipBytes": 245526,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 38948,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 3716,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.124793003999977,
+          "peakRssMb": 542.78515625,
+          "exitCode": 0,
+          "stdoutBytes": 2747616
+        },
+        {
+          "wallSeconds": 2.0912850440000184,
+          "peakRssMb": 518.4609375,
+          "exitCode": 0,
+          "stdoutBytes": 2747616
+        },
+        {
+          "wallSeconds": 2.0796437910000094,
+          "peakRssMb": 517.53515625,
+          "exitCode": 0,
+          "stdoutBytes": 2747616
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 2747616,
+        "minifiedBytes": 2257876,
+        "gzipBytes": 245526,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 38948,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 3716,
+          "compliance": 99
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.124273958000005,
+          "peakRssMb": 540.15625,
+          "exitCode": 0,
+          "stdoutBytes": 234022
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 5.773957275000051,
+          "peakRssMb": 872.3359375,
+          "exitCode": 0,
+          "stdoutBytes": 3349563
+        },
+        {
+          "wallSeconds": 5.875121770999977,
+          "peakRssMb": 872.171875,
+          "exitCode": 0,
+          "stdoutBytes": 3349563
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383,
+      "json": {
+        "prettyBytes": 3349563,
+        "minifiedBytes": 2619854,
+        "gzipBytes": 291131,
+        "packages": 403,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 178,
+          "packages": 237195,
+          "components": 2311419,
+          "versus": 2,
+          "ruleViolations": 64674,
+          "pendingUpgrades": 6162,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.5444716130000304,
+          "peakRssMb": 537.7421875,
+          "exitCode": 0,
+          "stdoutBytes": 3349563
+        },
+        {
+          "wallSeconds": 2.5042993789999746,
+          "peakRssMb": 536.26171875,
+          "exitCode": 0,
+          "stdoutBytes": 3349563
+        },
+        {
+          "wallSeconds": 2.4768204060000136,
+          "peakRssMb": 536.48828125,
+          "exitCode": 0,
+          "stdoutBytes": 3349563
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383,
+      "json": {
+        "prettyBytes": 3349563,
+        "minifiedBytes": 2619854,
+        "gzipBytes": 291131,
+        "packages": 403,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 178,
+          "packages": 237195,
+          "components": 2311419,
+          "versus": 2,
+          "ruleViolations": 64674,
+          "pendingUpgrades": 6162,
+          "compliance": 100
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.6308906549999955,
+          "peakRssMb": 527.2890625,
+          "exitCode": 0,
+          "stdoutBytes": 727415
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 42.69175863100006,
+          "peakRssMb": 996.86328125,
+          "exitCode": 0,
+          "stdoutBytes": 4412003
+        },
+        {
+          "wallSeconds": 42.78167164199997,
+          "peakRssMb": 995.01953125,
+          "exitCode": 0,
+          "stdoutBytes": 4412003
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699,
+      "json": {
+        "prettyBytes": 4412003,
+        "minifiedBytes": 3307982,
+        "gzipBytes": 309224,
+        "packages": 2700,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1353,
+          "packages": 1092831,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 22.088302377999995,
+          "peakRssMb": 1895.16015625,
+          "exitCode": 0,
+          "stdoutBytes": 4412003
+        },
+        {
+          "wallSeconds": 21.750003079999935,
+          "peakRssMb": 1274.83203125,
+          "exitCode": 0,
+          "stdoutBytes": 4412003
+        },
+        {
+          "wallSeconds": 21.97182573499996,
+          "peakRssMb": 1916.09375,
+          "exitCode": 0,
+          "stdoutBytes": 4412003
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699,
+      "json": {
+        "prettyBytes": 4412003,
+        "minifiedBytes": 3307982,
+        "gzipBytes": 309224,
+        "packages": 2700,
+        "topLevelBytes": {
+          "version": 8,
+          "summary": 1353,
+          "packages": 1092831,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 2,
+          "compliance": 131
+        }
+      }
+    },
+    {
+      "version": "2.11.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 22.40963241900003,
+          "peakRssMb": 1230.58203125,
+          "exitCode": 0,
+          "stdoutBytes": 1749772
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 34.55209933599993,
+          "peakRssMb": 1188.46484375,
+          "exitCode": 0,
+          "stdoutBytes": 8435027
+        },
+        {
+          "wallSeconds": 35.293184423999975,
+          "peakRssMb": 1201.83203125,
+          "exitCode": 0,
+          "stdoutBytes": 8435027
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699,
+      "json": {
+        "prettyBytes": 8435027,
+        "minifiedBytes": 4950911,
+        "gzipBytes": 469195,
+        "packages": 2700,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 2728756,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 6936,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 14.31707897100004,
+          "peakRssMb": 1888.7890625,
+          "exitCode": 0,
+          "stdoutBytes": 8435027
+        },
+        {
+          "wallSeconds": 14.387305961000035,
+          "peakRssMb": 1881.18359375,
+          "exitCode": 0,
+          "stdoutBytes": 8435027
+        },
+        {
+          "wallSeconds": 14.500411364000058,
+          "peakRssMb": 1880.1640625,
+          "exitCode": 0,
+          "stdoutBytes": 8435027
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699,
+      "json": {
+        "prettyBytes": 8435027,
+        "minifiedBytes": 4950911,
+        "gzipBytes": 469197,
+        "packages": 2700,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 2728756,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 6936,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.1",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 14.980311057000073,
+          "peakRssMb": 1183.0546875,
+          "exitCode": 0,
+          "stdoutBytes": 1960133
+        }
+      ],
+      "cacheBytes": 1757710689,
+      "cacheFiles": 2699
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 3.2876092460000654,
+          "peakRssMb": 746.6953125,
+          "exitCode": 0,
+          "stdoutBytes": 2747634
+        },
+        {
+          "wallSeconds": 3.278649320999975,
+          "peakRssMb": 782.09765625,
+          "exitCode": 0,
+          "stdoutBytes": 2747634
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 2747634,
+        "minifiedBytes": 2257894,
+        "gzipBytes": 245528,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 38948,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 3727,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.1839871490000515,
+          "peakRssMb": 543.390625,
+          "exitCode": 0,
+          "stdoutBytes": 2747634
+        },
+        {
+          "wallSeconds": 2.163173518000054,
+          "peakRssMb": 545.37890625,
+          "exitCode": 0,
+          "stdoutBytes": 2747634
+        },
+        {
+          "wallSeconds": 2.1511434039999733,
+          "peakRssMb": 542.63671875,
+          "exitCode": 0,
+          "stdoutBytes": 2747634
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67,
+      "json": {
+        "prettyBytes": 2747634,
+        "minifiedBytes": 2257894,
+        "gzipBytes": 245528,
+        "packages": 68,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 1442,
+          "packages": 38948,
+          "components": 2213564,
+          "versus": 2,
+          "ruleViolations": 3727,
+          "compliance": 106
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.2",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.1709287049999695,
+          "peakRssMb": 537.0078125,
+          "exitCode": 0,
+          "stdoutBytes": 234020
+        }
+      ],
+      "cacheBytes": 1810409,
+      "cacheFiles": 67
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "cold",
+      "samples": [
+        {
+          "wallSeconds": 5.894150766000036,
+          "peakRssMb": 851.0390625,
+          "exitCode": 0,
+          "stdoutBytes": 3349854
+        },
+        {
+          "wallSeconds": 5.897250595999998,
+          "peakRssMb": 889.05859375,
+          "exitCode": 0,
+          "stdoutBytes": 3349854
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383,
+      "json": {
+        "prettyBytes": 3349854,
+        "minifiedBytes": 2620145,
+        "gzipBytes": 291135,
+        "packages": 403,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 178,
+          "packages": 237195,
+          "components": 2311419,
+          "versus": 2,
+          "ruleViolations": 64919,
+          "pendingUpgrades": 6201,
+          "compliance": 107
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "json",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.5430064159999604,
+          "peakRssMb": 536.9921875,
+          "exitCode": 0,
+          "stdoutBytes": 3349854
+        },
+        {
+          "wallSeconds": 2.580353517000098,
+          "peakRssMb": 537.6484375,
+          "exitCode": 0,
+          "stdoutBytes": 3349854
+        },
+        {
+          "wallSeconds": 2.589081290000002,
+          "peakRssMb": 538.5390625,
+          "exitCode": 0,
+          "stdoutBytes": 3349854
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383,
+      "json": {
+        "prettyBytes": 3349854,
+        "minifiedBytes": 2620145,
+        "gzipBytes": 291135,
+        "packages": 403,
+        "topLevelBytes": {
+          "version": 14,
+          "summary": 178,
+          "packages": 237195,
+          "components": 2311419,
+          "versus": 2,
+          "ruleViolations": 64919,
+          "pendingUpgrades": 6201,
+          "compliance": 107
+        }
+      }
+    },
+    {
+      "version": "3.0.0-beta.3",
+      "repo": "large",
+      "scenario": "release-age-all",
+      "format": "human",
+      "cache": "warm",
+      "samples": [
+        {
+          "wallSeconds": 2.683578873999999,
+          "peakRssMb": 528.51953125,
+          "exitCode": 0,
+          "stdoutBytes": 727413
+        }
+      ],
+      "cacheBytes": 7514986,
+      "cacheFiles": 383
+    }
+  ]
+}
