@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/lockfile-npm` → exit 0, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/cases/lockfile-npm.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-npm`](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm) ([overview](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm/README.md)) · **Case** [`lockfile-npm`](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/cases/lockfile-npm.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-npm`</sub>
 
@@ -32,7 +32,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
 
 </details>
 
@@ -40,8 +40,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
-| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
 
 </details>
 
@@ -49,7 +49,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/f8c27bdd2b0fe2b7b6d64b1589940710deacec33/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/cf05d2eaa35c1a3725ab9379160cfddb5041d21e/fixtures/repos/lockfile-npm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
 
 </details>
 
