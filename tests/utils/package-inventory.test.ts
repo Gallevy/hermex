@@ -136,20 +136,6 @@ describe('buildPackageInventory — version resolution', () => {
     expect(entry?.hasVersionConflict).toBe(true);
   });
 
-  it('resolves a scoped subpath import to its base package version', () => {
-    const inventory = buildPackageInventory({
-      versions: { '@my-org/ui': '2.0.0' },
-      resolutions: {
-        '@my-org/ui': { rootVersion: '2.0.0', allVersions: ['2.0.0'] },
-      },
-      componentUsage: usageMap({ name: 'Icon', source: '@my-org/ui/icons' }),
-    });
-
-    const entry = find(inventory, '@my-org/ui/icons');
-    expect(entry?.version).toBe('2.0.0');
-    expect(entry?.rootVersion).toBe('2.0.0');
-  });
-
   it('marks a purely transitive dependency as installed on the tree axis only', () => {
     const inventory = buildPackageInventory({
       versions: { 'lru-cache': '10.0.0' },

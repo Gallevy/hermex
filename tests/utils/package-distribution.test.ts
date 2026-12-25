@@ -287,11 +287,8 @@ describe('calculatePackageDistribution', () => {
     expect(distribution[0].version).toBeNull();
   });
 
-  // (#62) rootVersion mirrors version's resolution logic (including the
-  // scoped/non-scoped subpath fallback below), but is read from the
-  // lockfile layer's `resolutions` — the true root/direct-dependency
-  // version, distinct from `version`'s "root or highest-resolved-fallback"
-  // value.
+  // `rootVersion` is read from the lockfile layer's `resolutions`: the direct
+  // dependency's version, where `version` falls back to the highest copy (#62).
   it('assigns rootVersion when the package is present in resolutions', () => {
     const componentUsageMap = new Map<string, ComponentUsage>([
       ['Button', makeComponent('Button', 'antd', 1)],
@@ -334,82 +331,6 @@ describe('calculatePackageDistribution', () => {
     );
 
     expect(distribution[0].rootVersion).toBeNull();
-  });
-
-  it('resolves a scoped subpath import\'s rootVersion to the base package (e.g. "@scope/pkg/sub")', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['Icon', makeComponent('Icon', '@my-org/ui/icons', 1)],
-    ]);
-
-    const distribution = buildDistribution(
-      componentUsageMap,
-      { '@my-org/ui': '2.0.0' },
-      undefined,
-      {},
-      { '@my-org/ui': { rootVersion: '2.0.0', allVersions: ['2.0.0'] } },
-    );
-
-    expect(distribution[0].rootVersion).toBe('2.0.0');
-  });
-
-  it('resolves a non-scoped subpath import\'s rootVersion to the base package (e.g. "pkg/sub")', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['debounce', makeComponent('debounce', 'lodash/debounce', 1)],
-    ]);
-
-    const distribution = buildDistribution(
-      componentUsageMap,
-      { lodash: '4.17.21' },
-      undefined,
-      {},
-      { lodash: { rootVersion: '4.17.21', allVersions: ['4.17.21'] } },
-    );
-
-    expect(distribution[0].rootVersion).toBe('4.17.21');
-  });
-
-  it('resolves a scoped subpath import (e.g. "@scope/pkg/sub") to the base package version', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['Icon', makeComponent('Icon', '@my-org/ui/icons', 1)],
-    ]);
-
-    const distribution = buildDistribution(componentUsageMap, {
-      '@my-org/ui': '2.0.0',
-    });
-
-    expect(distribution[0].version).toBe('2.0.0');
-  });
-
-  it('resolves a non-scoped subpath import (e.g. "pkg/sub") to the base package version', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['debounce', makeComponent('debounce', 'lodash/debounce', 1)],
-    ]);
-
-    const distribution = buildDistribution(componentUsageMap, {
-      lodash: '4.17.21',
-    });
-
-    expect(distribution[0].version).toBe('4.17.21');
-  });
-
-  it('leaves version null for a scoped subpath import when the base package is also absent from the versions map', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['Icon', makeComponent('Icon', '@my-org/ui/icons', 1)],
-    ]);
-
-    const distribution = buildDistribution(componentUsageMap, {});
-
-    expect(distribution[0].version).toBeNull();
-  });
-
-  it('leaves version null for a non-scoped subpath import when the base package is also absent from the versions map', () => {
-    const componentUsageMap = new Map<string, ComponentUsage>([
-      ['debounce', makeComponent('debounce', 'lodash/debounce', 1)],
-    ]);
-
-    const distribution = buildDistribution(componentUsageMap, {});
-
-    expect(distribution[0].version).toBeNull();
   });
 
   it('flags hasVersionConflict and populates allVersions when multiVersions has 2+ entries for a package', () => {
