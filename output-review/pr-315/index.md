@@ -8,7 +8,7 @@ title: "Output Review"
 
 40 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `622667e` — **built from source**: no cache entry for this commit, so this run was slower. The comparison is unaffected.
+Reference: `dded0ef` — reused from cache.
 
 Every case matches the target branch.
 
