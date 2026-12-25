@@ -1,5 +1,23 @@
 # hermex
 
+## 3.0.0-beta.4
+
+### Patch Changes
+
+- [#304](https://github.com/Gallevy/hermex/pull/304) [`ebcdc23`](https://github.com/Gallevy/hermex/commit/ebcdc232ff732e592118d11325fc840a0fba1728) Thanks [@Gallevy](https://github.com/Gallevy)! - The terminal tables no longer draw a line between rows, so more rows fit on a screen and the output is much shorter: `hermex scan` on a repo with 1,323 components prints 170 KB instead of 614 KB. The rows and columns are the same. JSON output and `--summary-file` don't change.
+
+- [#297](https://github.com/Gallevy/hermex/pull/297) [`c7b516b`](https://github.com/Gallevy/hermex/commit/c7b516bd0cc56d375f24224f77380cbd27718107) Thanks [@Gallevy](https://github.com/Gallevy)! - The npm package no longer ships `cli.mjs.map`, which was more than half of it. Node only reads source maps when started with `--enable-source-maps`, so no normal run used the file.
+
+- [#298](https://github.com/Gallevy/hermex/pull/298) [`4e672c3`](https://github.com/Gallevy/hermex/commit/4e672c32cc3681f1981b84a0181c36a4cb513d26) Thanks [@Gallevy](https://github.com/Gallevy)! - Runs with `no-outdated-packages` and a warm registry cache are about 12% faster on a 100-package repo: each published version is now parsed once instead of up to four times.
+
+- [#296](https://github.com/Gallevy/hermex/pull/296) [`5bdcffa`](https://github.com/Gallevy/hermex/commit/5bdcffa6c461d246f101d65c22787175c28df99a) Thanks [@Gallevy](https://github.com/Gallevy)! - Registry lookups that aren't cached are faster and use less memory: hermex now reads only the fields it needs out of each package document instead of parsing all of it, README and manifests included. A first run over a 100-package repo goes from 3.1 s to 2.5 s, and its peak memory from about 610 MB to about 460 MB.
+
+- [#300](https://github.com/Gallevy/hermex/pull/300) [`7e2546b`](https://github.com/Gallevy/hermex/commit/7e2546b60f864bc769c3e649857796f1459f22a7) Thanks [@Gallevy](https://github.com/Gallevy)! - When a cached registry entry is older than `registry.cacheTtlMs` (1 hour by default), hermex now asks the registry whether the package changed instead of downloading it again. On a repo with 100 lookups where nothing changed, such a run goes from 2.7 s to 0.95 s, and its peak memory from about 500 MB to 175 MB.
+
+- [#323](https://github.com/Gallevy/hermex/pull/323) [`753eebc`](https://github.com/Gallevy/hermex/commit/753eebc63f9b420055a78c0f0171929993e2df2e) Thanks [@Gallevy](https://github.com/Gallevy)! - Upgrade `oxc-parser` to 0.164.0 and `glob` to 15.0.10. The new parser rejects more invalid TypeScript, such as a trailing comma in a type argument list, so a file with such code can now be reported as a parse error.
+
+- [#301](https://github.com/Gallevy/hermex/pull/301) [`49ffc2f`](https://github.com/Gallevy/hermex/commit/49ffc2f2409d52d9b2ea961154f9db83873add26) Thanks [@Gallevy](https://github.com/Gallevy)! - Analysis walks each file with oxc's own generated visitor instead of a hand-written one. That walk takes about a quarter less time on a 9,000-file repo, and the output is identical.
+
 ## 3.0.0-beta.3
 
 ### Major Changes
