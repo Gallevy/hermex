@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-37 cases · 0 changed · 0 invariant breach(es)
+38 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `a6e8e5f` — reused from cache.
+Reference: `3919c0a` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (37)
+## Unchanged (38)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ Every case matches the target branch.
 | [`comply-corrupt-lockfile-json`](./comply-corrupt-lockfile-json.html) | unchanged | A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129). |
 | [`release-age-root-scope`](./release-age-root-scope.html) | unchanged | scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219). |
 | [`release-age-tree-scope`](./release-age-tree-scope.html) | unchanged | scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219). |
+| [`comply-workspaces`](./comply-workspaces.html) | unchanged | A dependency declared only by a workspace package is direct: the default scope: root fails on the worse of the two react versions, and no-packages catches a moment that nothing imports. The linked @hermex/ui is listed but not looked up (#271). |
 | [`comply-overrides`](./comply-overrides.html) | unchanged | Repo-scoped overrides re-scope severities: one rule downgraded to warn, one switched off and gone from the table. |
 | [`lockfile-npm`](./lockfile-npm.html) | unchanged | package-lock.json produces the same inventory as its siblings. |
 | [`lockfile-yarn`](./lockfile-yarn.html) | unchanged | yarn.lock produces the same inventory as its siblings. |
