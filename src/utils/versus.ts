@@ -24,13 +24,16 @@ export interface VersusMember {
 
 export interface VersusEntry {
   /**
-   * The side's label: the package name for a one-name side, otherwise the
-   * configured patterns, joined.
+   * The package name for a one-name side, otherwise the configured patterns,
+   * joined. Not affected by `name`.
    */
   packageName: string;
+  /** The side's configured name (#274). Absent when the config gives none. */
+  name?: string;
   /**
-   * Per-package breakdown of a glob or array side, sorted by `count`, then
-   * name. Absent for a one-name side, where it would repeat the entry.
+   * Per-package breakdown of a glob, array or named side, sorted by `count`,
+   * then package name. Absent for a side that is one plain package name, where
+   * it would repeat the entry.
    */
   members?: VersusMember[];
   /**
@@ -62,17 +65,21 @@ export interface VersusEntry {
 
 export interface VersusResult {
   name: string;
-  /** One label per side, in configured order — the same strings as `entries[].packageName`. */
+  /** One string per side, in configured order — the same strings as `entries[].packageName`. */
   packages: string[];
   entries: VersusEntry[];
   totalCount: number;
 }
 
+type VersusSide = VersusConfig['packages'][number];
+
 /**
  * A side, normalized: an exact name or glob becomes a one-item list.
  */
-function toPatterns(side: string | string[]): string[] {
-  return typeof side === 'string' ? [side] : side;
+function toSide(side: VersusSide): { name?: string; patterns: string[] } {
+  if (typeof side === 'string') return { patterns: [side] };
+  if (Array.isArray(side)) return { patterns: side };
+  return { name: side.name, patterns: side.packages };
 }
 
 function toLabel(patterns: string[]): string {
@@ -130,7 +137,8 @@ function countImportingFiles(
 /**
  * Each configured group's split across its sides. A side is a package name,
  * a micromatch glob, or an array of either pooled together, negations
- * included (`['@acme/*', '!@acme/icons']`) (#206).
+ * included (`['@acme/*', '!@acme/icons']`) (#206), or such an array with a
+ * name (`{ name, packages }`) (#274).
  *
  * Reads the inventory, not `packageDistribution`: that view drops an
  * undeclared package that is imported but never used, which versus would then
@@ -149,13 +157,18 @@ export function calculateVersusResults(
   const knownNames = known.map((p) => p.packageName);
 
   return versusConfigs.map((vc) => {
-    const entries: VersusEntry[] = vc.packages.map((side) => {
-      const patterns = toPatterns(side);
+    const sides = vc.packages.map(toSide);
+    const entries: VersusEntry[] = sides.map(({ name, patterns }) => {
       const matchedSet = new Set(micromatch(knownNames, patterns));
       const matched = known.filter((p) => matchedSet.has(p.packageName));
       return {
         packageName: toLabel(patterns),
-        ...(isPooled(patterns) ? { members: toMembers(matched) } : {}),
+        ...(name === undefined ? {} : { name }),
+        // A name hides which package is behind it, so even a one-package side
+        // gets the breakdown.
+        ...(name !== undefined || isPooled(patterns)
+          ? { members: toMembers(matched) }
+          : {}),
         count: countImportingFiles(matched, importingFilesByPackage),
         ...sumUsage(matched),
         percentage: 0,
@@ -173,7 +186,7 @@ export function calculateVersusResults(
 
     return {
       name: vc.name,
-      packages: vc.packages.map((side) => toLabel(toPatterns(side))),
+      packages: sides.map(({ patterns }) => toLabel(patterns)),
       entries,
       totalCount,
     };

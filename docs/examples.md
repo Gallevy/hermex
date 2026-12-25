@@ -124,6 +124,36 @@ the family against its replacement and which of the old packages is holding the 
 The rows have no percentages on purpose: a file importing two of the family counts on both rows but
 once for the side, so the rows can add up to more than the side's total.
 
+**Naming a side.** A pooled side is labelled with its patterns joined together, so the label changes
+whenever you add a package to the pool. Write the side as `{ name, packages }` to give it a label
+that stays the same:
+
+```ts
+import type { HermexConfigInput } from 'hermex';
+
+export default {
+  versus: [
+    {
+      name: 'Old UI to new UI',
+      packages: [
+        '@acme/old-ui',
+        { name: 'New UI', packages: ['@acme/new-ui', '@acme/new-ui-*'] },
+      ],
+    },
+  ],
+} satisfies HermexConfigInput;
+```
+
+```
+  New UI        ████████████████████░░░░░░░░░░ 66.7% (2 files, 2 renders)
+    ↳ @acme/new-ui        (1 file, 1 render)
+    ↳ @acme/new-ui-forms  (1 file, 1 render)
+  @acme/old-ui  ██████████░░░░░░░░░░░░░░░░░░░░ 33.3% (1 file, 1 render)
+```
+
+`packages` takes the same names, globs and negations as the array form, and the counts are the same.
+A named side always lists its packages, even when there is only one.
+
 Output shows a neutral bar split per group — no directional assumption, just the share each
 package holds.
 
@@ -170,9 +200,10 @@ call for opposite reactions:
 ```
 
 In `--format json`, the same split is under `versus[].entries[]` as `count`, `usageCount`
-(with its `renderCount`, `callCount` and `otherCount`), `percentage` and `present` (`packageName` is the side's label). A pooled side also carries
+(with its `renderCount`, `callCount` and `otherCount`), `percentage` and `present`. `packageName` is the package name, or the patterns joined together for a
+pooled side. A named side also has `name`, and its `packageName` is the same as without one. A pooled or named side also carries
 `members[]` — `packageName`, `count` and the same usage counts for each package it matched; a side that is
-one exact name has no `members`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
+just one package name has no `members`. The per-package count is also on every row of `packages[]` as `importingFileCount`,
 beside `usageCount` — the first counts files, the second counts uses. A file that imports only types from a package doesn't count.
 
 ## Overrides — Repo-Scoped Rules

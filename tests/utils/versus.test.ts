@@ -402,5 +402,49 @@ describe('calculateVersusResults', () => {
         result.entries.find((e) => e.packageName === '@nope/*'),
       ).toMatchObject({ count: 0, members: [], present: false });
     });
+
+    // #274: the joined patterns change whenever the pool does, so a consumer
+    // needs a label that doesn't.
+    it('adds the configured name and counts the side exactly like the array form', () => {
+      const patterns = ['@acme/*', '!@acme/core'];
+      const [unnamed, named] = calculateVersusResults(
+        family,
+        [
+          { name: 'Array', packages: [patterns, '@new/ds'] },
+          {
+            name: 'Named',
+            packages: [{ name: 'Old UI', packages: patterns }, '@new/ds'],
+          },
+        ],
+        files,
+      );
+
+      expect(named.entries[0]).toEqual({
+        ...unnamed.entries[0],
+        name: 'Old UI',
+      });
+      expect(named.entries[0].packageName).toBe('@acme/*, !@acme/core');
+      expect(named.packages).toEqual(unnamed.packages);
+      expect(unnamed.entries[0]).not.toHaveProperty('name');
+      expect(named.entries[1]).not.toHaveProperty('name');
+    });
+
+    it('breaks down a named side of one package, since the name hides it', () => {
+      const [result] = calculateVersusResults(
+        family,
+        [
+          {
+            name: 'Design system',
+            packages: ['@acme/ui', { name: 'New UI', packages: ['@new/ds'] }],
+          },
+        ],
+        files,
+      );
+
+      expect(result.entries.find((e) => e.name === 'New UI')).toMatchObject({
+        packageName: '@new/ds',
+        members: [{ packageName: '@new/ds', count: 2, ...renders(6) }],
+      });
+    });
   });
 });
