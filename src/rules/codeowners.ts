@@ -20,7 +20,7 @@ export interface CodeownersEntry {
 }
 
 /** First existing location, GitHub search order. Null if none exist. */
-export function findCodeownersFile(repoPath: string): string | null {
+function findCodeownersFile(repoPath: string): string | null {
   for (const location of CODEOWNERS_LOCATIONS) {
     const full = path.join(repoPath, location);
     if (fs.existsSync(full)) return full;

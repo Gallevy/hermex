@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ImportUseKind, UsageReport } from '../analyzer/types';
 import { importedLocalNames } from './aggregator-core';
 import { resolvePackageFromImportPath } from './package-distribution';
+import { UNKNOWN_SOURCE } from './package-inventory';
 
 /** One use that hermex counted, and the code it counted. */
 export interface TracedUse {
@@ -46,7 +47,7 @@ export function traceUses(
         .map((jsx) => ({
           ...jsx,
           kind: 'render' as const,
-          package: 'unknown',
+          package: UNKNOWN_SOURCE,
         })),
     ];
 

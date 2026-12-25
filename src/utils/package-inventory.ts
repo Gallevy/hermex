@@ -97,11 +97,15 @@ export interface BuildInventoryInput {
   config?: ResolvedHermexConfig;
 }
 
-/**
- * Sources that are not packages at all — a relative import, or one that
- * could not be resolved against any known package name.
- */
-const NON_PACKAGE_SOURCES = new Set(['local', 'unknown']);
+/** The source of anything imported by a relative or absolute path. */
+export const LOCAL_SOURCE = 'local';
+/** The source of anything that matched no known package. */
+export const UNKNOWN_SOURCE = 'unknown';
+
+/** Whether a component's or use's `source` names a package. */
+export function isPackageSource(source: string): boolean {
+  return source !== LOCAL_SOURCE && source !== UNKNOWN_SOURCE;
+}
 
 /** Compiles the globs once: `micromatch.isMatch` re-parses them on every
  * call, and the inventory spans the whole lockfile. */
@@ -109,48 +113,6 @@ function createGlobMatcher(patterns: string[]): (name: string) => boolean {
   if (patterns.length === 0) return () => false;
   const matchers = patterns.map((pattern) => micromatch.matcher(pattern));
   return (name) => matchers.some((match) => match(name));
-}
-
-function getPackageVersion(
-  packageName: string,
-  versions: Record<string, string>,
-): string | null {
-  if (versions[packageName]) return versions[packageName];
-
-  if (packageName.includes('/')) {
-    const parts = packageName.split('/');
-    if (packageName.startsWith('@') && parts.length > 2) {
-      const basePackage = `${parts[0]}/${parts[1]}`;
-      if (versions[basePackage]) return versions[basePackage];
-    }
-    if (!packageName.startsWith('@') && parts.length > 1) {
-      if (versions[parts[0]]) return versions[parts[0]];
-    }
-  }
-
-  return null;
-}
-
-// Like getPackageVersion, but the direct-dependency version only. `null`
-// tells `scope: 'root'` the package was never a direct dependency.
-function getRootVersion(
-  packageName: string,
-  resolutions: LockfileResolutionMap,
-): string | null {
-  if (resolutions[packageName]) return resolutions[packageName].rootVersion;
-
-  if (packageName.includes('/')) {
-    const parts = packageName.split('/');
-    if (packageName.startsWith('@') && parts.length > 2) {
-      const basePackage = `${parts[0]}/${parts[1]}`;
-      if (resolutions[basePackage]) return resolutions[basePackage].rootVersion;
-    }
-    if (!packageName.startsWith('@') && parts.length > 1) {
-      if (resolutions[parts[0]]) return resolutions[parts[0]].rootVersion;
-    }
-  }
-
-  return null;
 }
 
 /**
@@ -180,7 +142,7 @@ export function buildPackageInventory(
     { renderCount: number; componentCount: number }
   >();
   for (const component of componentUsage?.values() ?? []) {
-    if (NON_PACKAGE_SOURCES.has(component.source)) continue;
+    if (!isPackageSource(component.source)) continue;
 
     const existing = usage.get(component.source);
     if (existing) {
@@ -215,8 +177,9 @@ export function buildPackageInventory(
     entries.push({
       packageName,
       declaredIn: declared[packageName] ?? [],
-      version: getPackageVersion(packageName, versions),
-      rootVersion: getRootVersion(packageName, resolutions),
+      version: versions[packageName] ?? null,
+      // `null` tells `scope: 'root'` it was never a direct dependency.
+      rootVersion: resolutions[packageName]?.rootVersion ?? null,
       directVersions: resolutions[packageName]?.directVersions,
       allVersions,
       hasVersionConflict: allVersions.length > 1,

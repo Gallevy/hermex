@@ -3,7 +3,6 @@ import {
   assessOutdatedPackages,
   assessPackage,
   evaluateOutdatedPackages,
-  registryConnection,
 } from '../../src/rules/no-outdated-packages';
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
 import type { PackageReleases, SemverBump } from '../../src/npm-registry/types';
@@ -44,34 +43,6 @@ function withNewer(
     ],
   });
 }
-
-describe('registryConnection', () => {
-  it('passes through the connection fields', () => {
-    expect(
-      registryConnection({
-        url: 'https://npm.example',
-        authToken: 'tok',
-        cacheTtlMs: 1000,
-        cacheDisabled: true,
-        concurrency: 16,
-      }),
-    ).toEqual({
-      url: 'https://npm.example',
-      authToken: 'tok',
-      cacheTtlMs: 1000,
-      cacheDisabled: true,
-      concurrency: 16,
-    });
-  });
-
-  it('leaves the optional fields undefined when the block omits them', () => {
-    expect(registryConnection({ cacheDisabled: false })).toEqual({
-      authToken: undefined,
-      cacheTtlMs: undefined,
-      cacheDisabled: false,
-    });
-  });
-});
 
 describe('assessPackage — tiers', () => {
   it('reports nothing overdue when every newer release is inside its window', () => {

@@ -2,12 +2,10 @@ import semver from 'semver';
 import { resolveReleaseAgeRule } from '../config/overrides';
 import type {
   ResolvedReleaseAgeRuleConfig,
-  RegistryConfig,
   ReleaseAgeThresholds,
 } from '../config/types';
 import type { PackageDistribution } from '../utils/aggregator';
 import { classifyBump } from '../npm-registry/semver-bump';
-import type { RegistryConnection } from '../npm-registry/enricher';
 import type {
   OverdueTier,
   PackageReleases,
@@ -18,17 +16,6 @@ import type {
 import type { RuleViolation } from './shared';
 
 export { resolveReleaseAgeRule };
-
-/** The connection fields of the `registry` block, for the registry layer. */
-export function registryConnection(config: RegistryConfig): RegistryConnection {
-  return {
-    url: config.url,
-    authToken: config.authToken,
-    cacheTtlMs: config.cacheTtlMs,
-    cacheDisabled: config.cacheDisabled,
-    concurrency: config.concurrency,
-  };
-}
 
 /** A bump tier whose longest-waiting release has aged past its threshold. */
 export interface BreachedTier {
@@ -80,18 +67,41 @@ function worstTier(verdict: CopyVerdict): OverdueTier | null {
   return verdict.breaches.length > 0 ? 'minor' : null;
 }
 
-function groupByBump(copy: ResolvedCopy) {
-  const byBump = new Map<SemverBump, { version: string; daysAgo: number }[]>();
-  for (const release of copy.newer) {
-    const list = byBump.get(release.semverBump) ?? [];
-    list.push({ version: release.version, daysAgo: release.releasedDaysAgo });
-    byBump.set(release.semverBump, list);
-  }
-  return byBump;
+/** One enforced bump tier of a copy that has newer releases in it. */
+interface EnforcedTier {
+  bump: SemverBump;
+  threshold: number;
+  /** Age of the tier's longest-waiting release. */
+  oldestDaysAgo: number;
+  newest: ReleaseInfo;
 }
 
-function newestOf(versions: { version: string; daysAgo: number }[]) {
-  return versions.reduce((a, b) => (a.daysAgo < b.daysAgo ? a : b));
+/** The copy's newer releases per bump tier, without the tiers set to `false`. */
+function enforcedTiersOf(
+  copy: ResolvedCopy,
+  thresholds: ReleaseAgeThresholds,
+): EnforcedTier[] {
+  const tiers = new Map<SemverBump, EnforcedTier>();
+  for (const release of copy.newer) {
+    const { semverBump: bump, releasedDaysAgo } = release;
+    const threshold = thresholds[bump];
+    if (threshold === false) continue;
+
+    const tier = tiers.get(bump);
+    if (!tier) {
+      tiers.set(bump, {
+        bump,
+        threshold,
+        oldestDaysAgo: releasedDaysAgo,
+        newest: release,
+      });
+      continue;
+    }
+    tier.oldestDaysAgo = Math.max(tier.oldestDaysAgo, releasedDaysAgo);
+    // A same-day tie goes to the later entry.
+    if (releasedDaysAgo <= tier.newest.releasedDaysAgo) tier.newest = release;
+  }
+  return [...tiers.values()];
 }
 
 /**
@@ -99,61 +109,38 @@ function newestOf(versions: { version: string; daysAgo: number }[]) {
  * already in violation on one tier does not also need an "N days remaining"
  * note about another.
  */
-function pendingFor(
-  byBump: Map<SemverBump, { version: string; daysAgo: number }[]>,
-  thresholds: ReleaseAgeThresholds,
-): PendingUpgrade | undefined {
+function pendingFor(tiers: EnforcedTier[]): PendingUpgrade | undefined {
   let pending: PendingUpgrade | undefined;
-  for (const [bump, versions] of byBump.entries()) {
-    const threshold = thresholds[bump];
-    if (threshold === false || threshold === undefined) continue;
-
-    const oldest = Math.max(...versions.map((v) => v.daysAgo));
-    const daysRemaining = threshold - oldest;
+  for (const { bump, threshold, oldestDaysAgo, newest } of tiers) {
+    const daysRemaining = threshold - oldestDaysAgo;
     if (daysRemaining <= 0) continue;
+    if (pending && daysRemaining >= pending.daysRemaining) continue;
 
-    if (!pending || daysRemaining < pending.daysRemaining) {
-      const newest = newestOf(versions);
-      pending = {
-        version: newest.version,
-        semverBump: bump,
-        releasedDaysAgo: newest.daysAgo,
-        thresholdDays: threshold,
-        daysRemaining,
-      };
-    }
+    pending = {
+      version: newest.version,
+      semverBump: bump,
+      releasedDaysAgo: newest.releasedDaysAgo,
+      thresholdDays: threshold,
+      daysRemaining,
+    };
   }
   return pending;
 }
 
-type Candidate = { version: string; daysAgo: number };
-type TargetStrategy = ResolvedReleaseAgeRuleConfig['target'];
-type ByBump = Map<SemverBump, Candidate[]>;
-
 /** Every tier whose oldest release has aged past its threshold. */
-function breachesOf(
-  byBump: ByBump,
-  thresholds: ReleaseAgeThresholds,
-): BreachedTier[] {
-  const breaches: BreachedTier[] = [];
-  for (const [bump, versions] of byBump.entries()) {
-    const threshold = thresholds[bump];
-    if (threshold === false || threshold === undefined) continue;
-
-    const oldest = Math.max(...versions.map((v) => v.daysAgo));
-    if (oldest > threshold) {
-      const newest = newestOf(versions);
-      breaches.push({
-        tier: tierOf(bump),
-        semverBump: bump,
-        version: newest.version,
-        daysOverdue: oldest - threshold,
-        newestReleasedDaysAgo: newest.daysAgo,
-      });
-    }
-  }
-  return breaches;
+function breachesOf(tiers: EnforcedTier[]): BreachedTier[] {
+  return tiers
+    .filter((tier) => tier.oldestDaysAgo > tier.threshold)
+    .map(({ bump, threshold, oldestDaysAgo, newest }) => ({
+      tier: tierOf(bump),
+      semverBump: bump,
+      version: newest.version,
+      daysOverdue: oldestDaysAgo - threshold,
+      newestReleasedDaysAgo: newest.releasedDaysAgo,
+    }));
 }
+
+type TargetStrategy = ResolvedReleaseAgeRuleConfig['target'];
 
 /**
  * Whether adopting `candidate` would leave the copy compliant: the releases
@@ -209,7 +196,7 @@ function minimumUpgradeOf(
   const pastWindow: ReleaseInfo[] = [];
   for (const release of ordered) {
     const threshold = thresholds[release.semverBump];
-    if (threshold === false || threshold === undefined) continue;
+    if (threshold === false) continue;
     (release.releasedDaysAgo <= threshold ? inWindow : pastWindow).push(
       release,
     );
@@ -268,8 +255,8 @@ function assessCopy(
   thresholds: ReleaseAgeThresholds,
   strategy: TargetStrategy,
 ): CopyVerdict {
-  const byBump = groupByBump(copy);
-  const breaches = breachesOf(byBump, thresholds);
+  const tiers = enforcedTiersOf(copy, thresholds);
+  const breaches = breachesOf(tiers);
 
   // Rank by the age of each tier's newest release, so the tier that has gone
   // longest without anyone taking even its freshest option leads.
@@ -279,8 +266,7 @@ function assessCopy(
     version: copy.version,
     breaches,
     minimumUpgrade: minimumUpgradeOf(copy, thresholds, strategy),
-    pendingUpgrade:
-      breaches.length === 0 ? pendingFor(byBump, thresholds) : undefined,
+    pendingUpgrade: breaches.length === 0 ? pendingFor(tiers) : undefined,
   };
 }
 

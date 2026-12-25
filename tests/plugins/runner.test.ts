@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { runPlugins, PluginError } from '../../src/plugins';
-import type { HermexPlugin, PluginContext } from '../../src/plugins';
+import type { HermexPlugin, PluginContext } from '../../src/plugins/types';
 import type { AnalysisFacts } from '../../src/utils/aggregator';
 import type { ResolvedHermexConfig } from '../../src/config/overrides';
 import type { RuleViolation } from '../../src/rules/shared';
