@@ -28,3 +28,4 @@ What the hermex CLI actually printed, one page per case, published per pull requ
 - [Pull request #290](./output-review/pr-290/index.html)
 - [Pull request #291](./output-review/pr-291/index.html)
 - [Pull request #292](./output-review/pr-292/index.html)
+- [Pull request #293](./output-review/pr-293/index.html)
