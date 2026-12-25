@@ -1,4 +1,5 @@
 import { globSync } from 'glob';
+import { load } from 'js-yaml';
 import fs from 'fs';
 import path from 'path';
 import type {
@@ -201,22 +202,88 @@ const DEPENDENCY_FIELDS: DependencyBucket[] = [
   'optionalDependencies',
 ];
 
-/** Every package this repo's `package.json` declares, with its buckets. */
+/**
+ * The globs that name the repo's workspace folders: `packages` in
+ * `pnpm-workspace.yaml`, else `workspaces` in `package.json`, which Yarn also
+ * accepts as `{ packages: [...] }`.
+ */
+function workspaceGlobs(
+  repoPath: string,
+  root: Record<string, unknown> | null,
+): string[] {
+  let globs: unknown;
+  try {
+    const content = fs.readFileSync(
+      path.join(repoPath, 'pnpm-workspace.yaml'),
+      'utf-8',
+    );
+    globs = (load(content) as { packages?: unknown } | null)?.packages;
+  } catch {
+    // Missing or malformed: not a pnpm workspace.
+  }
+  globs ??= root?.['workspaces'];
+  if (typeof globs === 'object' && globs !== null && 'packages' in globs) {
+    globs = globs.packages;
+  }
+  return Array.isArray(globs)
+    ? globs.filter((glob) => typeof glob === 'string')
+    : [];
+}
+
+export interface RepoManifest {
+  /** Repo-relative folder with forward slashes; `.` for the root. */
+  dir: string;
+  manifest: Record<string, unknown>;
+}
+
+/** The root `package.json` and every workspace package's, root first. */
+export function readRepoManifests(repoPath: string): RepoManifest[] {
+  const root = readPackageJson(repoPath);
+  const toManifestGlob = (glob: string) =>
+    path.posix.join(glob, 'package.json');
+
+  const globs = workspaceGlobs(repoPath, root);
+  const included = globs.filter((glob) => !glob.startsWith('!'));
+  const excluded = globs.filter((glob) => glob.startsWith('!'));
+  const dirs = findMatches(included.map(toManifestGlob), repoPath, [
+    '**/node_modules/**',
+    ...excluded.map((glob) => toManifestGlob(glob.slice(1))),
+  ])
+    .map((file) => path.posix.dirname(file))
+    .filter((dir) => dir !== '.');
+
+  const manifests: RepoManifest[] = root ? [{ dir: '.', manifest: root }] : [];
+  for (const dir of dirs) {
+    const manifest = readPackageJson(path.join(repoPath, dir));
+    if (manifest) manifests.push({ dir, manifest });
+  }
+  return manifests;
+}
+
+/**
+ * Every package the repo's manifests declare, root and workspaces alike, with
+ * the buckets any of them uses.
+ */
 export function collectDeclaredPackages(repoPath: string): DeclaredPackages {
-  const pkg = readPackageJson(repoPath);
-  if (!pkg) return {};
+  const manifests = readRepoManifests(repoPath);
 
   // Null prototype: a dependency named `__proto__` must be a key, not a
   // prototype assignment.
   const declared: DeclaredPackages = Object.create(null) as DeclaredPackages;
   for (const field of DEPENDENCY_FIELDS) {
-    const bucket = pkg[field];
-    // A malformed bucket in the manifest must not take the scan down.
-    if (typeof bucket !== 'object' || bucket === null || Array.isArray(bucket))
-      continue;
-    for (const name of Object.keys(bucket)) {
-      declared[name] ??= [];
-      declared[name].push(field);
+    for (const { manifest } of manifests) {
+      const bucket = manifest[field];
+      // A malformed bucket in the manifest must not take the scan down.
+      if (
+        typeof bucket !== 'object' ||
+        bucket === null ||
+        Array.isArray(bucket)
+      )
+        continue;
+      for (const name of Object.keys(bucket)) {
+        declared[name] ??= [];
+        if (!declared[name].includes(field)) declared[name].push(field);
+      }
     }
   }
   return declared;

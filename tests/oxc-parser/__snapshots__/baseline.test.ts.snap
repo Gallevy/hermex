@@ -3094,6 +3094,85 @@ exports[`baseline — fixture corpus > fixtures/repos/versus-pooled/src/new-sett
 }
 `;
 
+exports[`baseline — fixture corpus > fixtures/repos/workspaces/apps/web/src/app.tsx matches the baseline 1`] = `
+{
+  "components": [
+    "Button",
+    "useState",
+  ],
+  "filePath": "fixtures/repos/workspaces/apps/web/src/app.tsx",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "useState",
+          "source": "react",
+        },
+        {
+          "line": 35,
+          "name": "Button",
+          "source": "@hermex/ui",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [
+        {
+          "component": "Button",
+          "count": 1,
+        },
+      ],
+    },
+  },
+  "summary": {
+    "totalComponents": 2,
+    "totalImports": 2,
+  },
+}
+`;
+
+exports[`baseline — fixture corpus > fixtures/repos/workspaces/hermex.config.ts matches the baseline 1`] = `
+{
+  "components": [
+    "HermexConfigInput",
+  ],
+  "filePath": "fixtures/repos/workspaces/hermex.config.ts",
+  "patterns": {
+    "advanced": {
+      "dynamic": [],
+      "lazy": [],
+    },
+    "imports": {
+      "aliased": [],
+      "default": [],
+      "named": [
+        {
+          "line": 1,
+          "name": "HermexConfigInput",
+          "source": "../../../src/config/types.ts",
+        },
+      ],
+      "namespace": [],
+    },
+    "usage": {
+      "jsx": [],
+    },
+  },
+  "summary": {
+    "totalComponents": 1,
+    "totalImports": 1,
+  },
+}
+`;
+
 exports[`baseline — fixture corpus > fixtures/versus/01-collision-classic-button.tsx matches the baseline 1`] = `
 {
   "components": [

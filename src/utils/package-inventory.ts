@@ -23,7 +23,7 @@ export interface ComponentUsage {
  * One package, with every axis hermex knows about it. A package can be
  * present on any combination of the three:
  *
- * - **declared** — listed in this repo's `package.json` (`declaredIn`).
+ * - **declared** — listed in the root or a workspace `package.json` (`declaredIn`).
  * - **installed** — present in the lockfile, as a direct dependency
  *   (`rootVersion`) and/or as one or more resolved copies (`allVersions`).
  *   This is the `root` vs `tree` distinction the release-age rule's `scope` field already
@@ -42,8 +42,10 @@ export interface PackageInventoryEntry {
   declaredIn: DependencyBucket[];
   /** Effective installed version — `rootVersion` when known, else the highest resolved copy. `null` when not installed. */
   version: string | null;
-  /** Version of the direct/root dependency declaration; `null` when the package is purely transitive. */
+  /** The direct dependency's version, the root's own first; `null` when the package is purely transitive. */
   rootVersion: string | null;
+  /** Every version the root and workspaces depend on directly, when they differ. */
+  directVersions?: string[];
   /** Every resolved copy in the lockfile — the `tree` axis. */
   allVersions: string[];
   hasVersionConflict: boolean;
@@ -215,6 +217,7 @@ export function buildPackageInventory(
       declaredIn: declared[packageName] ?? [],
       version: getPackageVersion(packageName, versions),
       rootVersion: getRootVersion(packageName, resolutions),
+      directVersions: resolutions[packageName]?.directVersions,
       allVersions,
       hasVersionConflict: allVersions.length > 1,
       ignored: isIgnored(packageName),
@@ -232,7 +235,7 @@ export function buildPackageInventory(
   return entries.sort((a, b) => b.usageCount - a.usageCount);
 }
 
-/** Declared in this repo's `package.json`, in any dependency bucket. */
+/** Declared in the root or a workspace `package.json`, in any dependency bucket. */
 export function isDeclared(entry: PackageInventoryEntry): boolean {
   return entry.declaredIn.length > 0;
 }

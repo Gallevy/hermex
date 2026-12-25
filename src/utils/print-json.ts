@@ -33,7 +33,7 @@ export function printJson(
     ...(output.packages
       ? {
           packages: aggregated.packageDistribution.map(
-            ({ releases, ...pkg }) => ({
+            ({ releases, directVersions: _directVersions, ...pkg }) => ({
               ...pkg,
               ...(releases
                 ? { releases: toReleasesReport(releases, output.releases) }

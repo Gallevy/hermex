@@ -7,9 +7,16 @@ import {
 } from '@pnpm/dependency-path';
 import {
   createResolutionAccumulator,
+  linkVersion,
   type LockfileAdapter,
   type LockfileResolutionMap,
 } from '../lock-file-adapter';
+
+const IMPORTER_DEPENDENCY_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'optionalDependencies',
+];
 
 function parsePackageKey(
   rawKey: string,
@@ -71,27 +78,29 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
       });
     }
 
-    // pnpm v9+: the root importer's version is the root resolution.
-    let hasImporterRoot = false;
-    const rootImporter = lockData.importers?.['.'];
-    if (rootImporter) {
-      for (const depsField of ['dependencies', 'devDependencies']) {
-        const deps = rootImporter[depsField];
-        if (!deps) continue;
-        for (const [name, data] of Object.entries(deps)) {
-          if (typeof data === 'object' && data !== null && 'version' in data) {
-            const version = removeSuffix((data as any).version);
-            acc.setRoot(name, version);
-            acc.addVersion(name, version);
-            hasImporterRoot = true;
-          }
+    // One importer per workspace package, and `.` for the root.
+    let hasImporterVersions = false;
+    for (const [dir, importer] of Object.entries<any>(
+      lockData.importers ?? {},
+    )) {
+      for (const depsField of IMPORTER_DEPENDENCY_FIELDS) {
+        for (const [name, data] of Object.entries<any>(
+          importer?.[depsField] ?? {},
+        )) {
+          if (typeof data?.version !== 'string') continue;
+          const version = data.version.startsWith('link:')
+            ? linkVersion(dir, data.version.slice('link:'.length))
+            : removeSuffix(data.version);
+          if (dir === '.') acc.setRoot(name, version);
+          else acc.addDirect(name, version);
+          hasImporterVersions = true;
         }
       }
     }
 
-    // pnpm v5–v8 have no importers and no root/nested distinction, so
-    // their single resolution is treated as root.
-    if (!hasImporterRoot) {
+    // pnpm v5–v8 have no importers outside a workspace and no root/nested
+    // distinction, so their single resolution is treated as root.
+    if (!hasImporterVersions) {
       // pnpm v6-8 uses "packages" field
       if (lockData.packages) {
         Object.keys(lockData.packages).forEach((key) => {
@@ -101,7 +110,6 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
             const [, pkgName, version] = match;
             const resolved = removeSuffix(version);
             acc.setRoot(pkgName, resolved);
-            acc.addVersion(pkgName, resolved);
           }
         });
       }
@@ -122,7 +130,6 @@ export class PnpmLockfileAdapter implements LockfileAdapter {
             }
             if (version) {
               acc.setRoot(name, version);
-              acc.addVersion(name, version);
             }
           },
         );

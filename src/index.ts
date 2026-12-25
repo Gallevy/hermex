@@ -76,7 +76,7 @@ export interface HermexScanComponent extends Omit<
  */
 export interface HermexScanPackage extends Omit<
   import('./utils/package-distribution').PackageDistribution,
-  'releases'
+  'releases' | 'directVersions'
 > {
   releases?: import('./npm-registry/types').PackageReleasesReport;
 }
@@ -104,7 +104,7 @@ export interface HermexScanResult {
     totalUsages: number;
   };
   /**
-   * Every package this repo owns: declared in `package.json`, a direct
+   * Every package this repo owns: declared in the root or a workspace `package.json`, a direct
    * dependency in the lockfile, or imported by scanned source (#78). Purely
    * transitive packages are excluded. `usageCount` counts every use and
    * splits into `renderCount`, `callCount` and `otherCount` (#193);

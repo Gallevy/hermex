@@ -1,0 +1,10 @@
+{
+  "name": "@hermex/admin",
+  "private": true,
+  "dependencies": {
+    "react": "^17.0.0"
+  },
+  "devDependencies": {
+    "moment": "^2.29.0"
+  }
+}

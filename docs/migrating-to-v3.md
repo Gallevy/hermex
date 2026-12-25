@@ -138,6 +138,9 @@ every package the repo depends on directly, including `lodash` or `typescript`. 
 
 - new overdue packages. With `['**']` at `error` they fail `comply`. To phase them in, name the packages
   that must block and leave the rest at `warn`.
+- dependencies of workspace packages. In a monorepo, 2.x enforced only what the root `package.json`
+  declared. 3.x also enforces what each workspace declares, and checks every version when workspaces
+  differ. `no-packages` covers them too.
 - more registry requests. If your registry rate-limits, lower `registry.concurrency` (default 16).
 - deprecated packages listed by a new rule, `no-deprecated-packages`. It reports them as `info`, which
   never fails `comply`, unless you add an entry for it.
