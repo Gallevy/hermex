@@ -1,37 +1,5 @@
+import { readPackument } from './packument-reader';
 import type { RegistryPackageInfo } from './types';
-
-/**
- * Keep only the packument fields the enricher reads. A full packument
- * averages 3 MB (README and all), and it is cached and re-parsed on every
- * run (#215). Only deprecated versions keep an entry under `versions`.
- */
-export function trimPackument(raw: unknown): RegistryPackageInfo | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const doc = raw as Record<string, unknown>;
-
-  const versions: RegistryPackageInfo['versions'] = {};
-  if (doc['versions'] && typeof doc['versions'] === 'object') {
-    for (const [version, manifest] of Object.entries(
-      doc['versions'] as Record<string, unknown>,
-    )) {
-      const deprecated = (manifest as { deprecated?: unknown } | null)
-        ?.deprecated;
-      if (typeof deprecated === 'string') versions[version] = { deprecated };
-    }
-  }
-
-  return {
-    name: doc['name'] as string,
-    time: doc['time'] as Record<string, string>,
-    versions,
-    ...(typeof doc['deprecated'] === 'string'
-      ? { deprecated: doc['deprecated'] }
-      : {}),
-    ...(doc['dist-tags'] && typeof doc['dist-tags'] === 'object'
-      ? { 'dist-tags': doc['dist-tags'] as Record<string, string> }
-      : {}),
-  };
-}
 
 /**
  * Fetches one packument. `null` means the registry answered that it doesn't
@@ -66,7 +34,7 @@ export async function fetchPackageInfo(
       throw new Error(`Registry responded with ${response.status}`);
     }
 
-    const info = trimPackument(await response.json());
+    const info = readPackument(new Uint8Array(await response.arrayBuffer()));
     if (!info) throw new Error('Registry response is not a package document');
     return info;
   } finally {
