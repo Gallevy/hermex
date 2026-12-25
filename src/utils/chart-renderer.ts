@@ -6,53 +6,35 @@ export interface ChartData {
   value: number;
 }
 
-export interface ChartOptions {
-  maxWidth?: number;
-  showValues?: boolean;
-  barChar?: string;
-  emptyChar?: string;
+const CHART_WIDTH = 50;
+
+/** A bar of `width` cells, `share` (0 to 1) of them filled. */
+export function drawBar(
+  share: number,
+  width: number,
+  color: (text: string) => string = chalk.green,
+): string {
+  const filled = Math.round(share * width);
+  return color('█'.repeat(filled)) + chalk.gray('░'.repeat(width - filled));
 }
 
-export function renderBarChart(data: ChartData[], options: ChartOptions = {}) {
-  const {
-    maxWidth = 50,
-    showValues = true,
-    barChar = '█',
-    emptyChar = '░',
-  } = options;
-
+export function renderBarChart(data: ChartData[]) {
   if (data.length === 0) {
     console.log(chalk.gray('  No data to display'));
     return;
   }
 
-  // Find max value for scaling
   const maxValue = Math.max(...data.map((d) => d.value));
   if (maxValue === 0) {
     console.log(chalk.gray('  All values are zero'));
     return;
   }
 
-  // Find longest label for alignment
   const maxLabelLength = Math.max(...data.map((d) => d.label.length));
-
-  // Render each bar
-  for (const item of data) {
-    const percentage = item.value / maxValue;
-    const barLength = Math.round(percentage * maxWidth);
-    const emptyLength = maxWidth - barLength;
-
-    // Pad label
-    const paddedLabel = item.label.padEnd(maxLabelLength, ' ');
-
-    // Build bar
-    const bar =
-      chalk.green(barChar.repeat(barLength)) +
-      chalk.gray(emptyChar.repeat(emptyLength));
-
-    // Build value string
-    const valueStr = showValues ? ` ${formatCount(item.value)}` : '';
-
-    console.log(`${paddedLabel} ${bar}${valueStr}\n`);
+  for (const { label, value } of data) {
+    const bar = drawBar(value / maxValue, CHART_WIDTH);
+    console.log(
+      `${label.padEnd(maxLabelLength)} ${bar} ${formatCount(value)}\n`,
+    );
   }
 }

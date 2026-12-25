@@ -9,10 +9,7 @@ import type {
 import type { PackageDistribution } from '../utils/aggregator';
 import { enrichFromRegistry } from '../npm-registry/enricher';
 import { detectDeprecatedPackages } from '../utils/package-rules';
-import {
-  assessOutdatedPackages,
-  registryConnection,
-} from './no-outdated-packages';
+import { assessOutdatedPackages } from './no-outdated-packages';
 import type { PendingUpgradeEntry } from './no-outdated-packages';
 import type { RuleViolation } from './shared';
 
@@ -67,7 +64,7 @@ export async function evaluateRegistryRules(
 
   const { enriched, notFound, failed } = await enrichFromRegistry(
     packages,
-    registryConnection(config.registry),
+    config.registry,
   );
 
   const outdated = assessOutdatedPackages(enriched, releaseAgeRules);

@@ -1,4 +1,5 @@
 import type { AnalysisFacts } from './aggregator';
+import { isPackageSource } from './package-inventory';
 
 export interface SummaryCounts {
   filesAnalyzed: number;
@@ -20,8 +21,8 @@ export function countSummary(
   return {
     filesAnalyzed: facts.filesAnalyzed,
     packages: facts.packageDistribution.length,
-    externalComponents: facts.topComponents.filter(
-      ({ source }) => source !== 'unknown' && source !== 'local',
+    externalComponents: facts.topComponents.filter(({ source }) =>
+      isPackageSource(source),
     ).length,
     totalUsages: facts.packageDistribution.reduce(
       (sum, pkg) => sum + pkg.usageCount,
