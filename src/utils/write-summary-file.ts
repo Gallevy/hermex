@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import type { AggregatedReport } from './aggregator';
 import type { ComplianceResult } from './compliance';
 import { countMandatoryViolations } from './compliance';
+import { formatNoun } from './format-utils';
 import { buildRuleRows } from './print-rules';
 import {
   assessmentFor,
@@ -113,8 +114,7 @@ function buildVerdictSection(
       : gaps;
   }
 
-  const mandatoryCount = countMandatoryViolations(compliance);
-  const count = `${mandatoryCount} mandatory violation${mandatoryCount > 1 ? 's' : ''} found\n`;
+  const count = `${formatNoun(countMandatoryViolations(compliance), { one: 'mandatory violation', other: 'mandatory violations' })} found\n`;
 
   const body = gaps ? `${count}\n${gaps}` : count;
 

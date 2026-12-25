@@ -3,6 +3,7 @@ import {
   formatCount,
   formatDaysOverdue,
   formatDaysRemaining,
+  formatNoun,
   formatTruncatedList,
 } from '../../src/utils/format-utils';
 
@@ -32,19 +33,33 @@ describe('formatDaysRemaining', () => {
   });
 });
 
+describe('formatNoun', () => {
+  const copy = { one: 'nested copy', other: 'nested copies' };
+
+  it('uses the singular form only for a count of 1', () => {
+    expect(formatNoun(1, copy)).toBe('1 nested copy');
+  });
+
+  it.each([0, 2, 21])('uses the plural form for a count of %i', (count) => {
+    expect(formatNoun(count, copy)).toBe(`${count} nested copies`);
+  });
+});
+
 describe('formatTruncatedList', () => {
+  const OTHER_FILE = { one: 'other file', other: 'other files' };
+
   it('shows every item with no "and N others" suffix when nothing is truncated', () => {
-    expect(formatTruncatedList(['a', 'b'], 'file')).toBe('a, b');
+    expect(formatTruncatedList(['a', 'b'], OTHER_FILE)).toBe('a, b');
   });
 
   it('pluralizes the truncated-count noun when more than one item is hidden', () => {
-    expect(formatTruncatedList(['a', 'b', 'c', 'd'], 'file')).toBe(
+    expect(formatTruncatedList(['a', 'b', 'c', 'd'], OTHER_FILE)).toBe(
       'a, b and 2 other files',
     );
   });
 
   it('uses the singular noun when exactly one item is hidden', () => {
-    expect(formatTruncatedList(['a', 'b', 'c'], 'file')).toBe(
+    expect(formatTruncatedList(['a', 'b', 'c'], OTHER_FILE)).toBe(
       'a, b and 1 other file',
     );
   });
