@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --summary-file $OUT/summary.md` in `fixtures/repos/unreadable` → exit 2, as asserted
 
-**Config** [`fixtures/repos/unreadable/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/repos/unreadable/hermex.config.ts) · **Fixture** [`fixtures/repos/unreadable`](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/repos/unreadable) ([overview](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/repos/unreadable/README.md)) · **Case** [`comply-could-not-verify`](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/cases/comply-could-not-verify.md))
+**Config** [`fixtures/repos/unreadable/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/repos/unreadable/hermex.config.ts) · **Fixture** [`fixtures/repos/unreadable`](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/repos/unreadable) ([overview](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/repos/unreadable/README.md)) · **Case** [`comply-could-not-verify`](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/cases/comply-could-not-verify.md))
 
 **Environment** `HERMEX_FIXTURE_REGISTRY=http://127.0.0.1:9`
 
@@ -24,7 +24,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/unreadable/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/repos/unreadable/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/unreadable/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/repos/unreadable/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -63,7 +63,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/01804eaabf8c2a44f531ea51b66de1b2e56b4ae2/fixtures/repos/unreadable/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/cde9fb81c462077e98794c2e73e092d58e6728bb/fixtures/repos/unreadable/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
 
 </details>
 
