@@ -17,7 +17,6 @@ re-checked against the code and its issue.
 | [016](016-parsefile-error-handling-tests.md) | Make `parseFile`'s `null` return honest, and record skipped files | — | Still reproduces. Undecided between two directions, see below. |
 | [022](022-small-cleanups-docs-sync.md) | Small cleanups: dead `reports` field, enricher lookup, yarn version label | — | Step 3 is already done (`config-v2/` is gone). Step 5 conflicts with `src/npm-registry/enricher.ts`, which calls the cache env vars internal, so decide before running it. |
 | [036](036-authenticated-registry-cache.md) | Cache authenticated registry responses | — | From #112, now closed. Encodes assumptions. The cache is still off whenever a token is set (`src/npm-registry/cache.ts`). |
-| [047](047-shared-cli-table-factory.md) | One factory for the five `cli-table3` report tables | — | From PR #53, refreshed against the current code. |
 
 ## Plan 016: two directions
 

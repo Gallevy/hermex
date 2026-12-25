@@ -1,5 +1,4 @@
 import chalk from 'chalk';
-import Table from 'cli-table3';
 import type { AggregatedReport, PackageDistribution } from './aggregator';
 import type { RuleViolation } from '../rules/evaluator';
 import type { PackageAssessment } from '../rules/no-outdated-packages';
@@ -23,6 +22,7 @@ import type { ResolvedReleaseAgeRuleConfig } from '../config/types';
 import { DEFAULT_VERSION_COLUMNS } from './package-columns';
 import type { NoOutdatedPackagesViolation } from '../rules/shared';
 import { isPluginViolation } from '../rules/shared';
+import { createReportTable } from './print-table';
 
 function printHeader() {
   console.log(chalk.blueBright.bold('\n📦 Packages\n'));
@@ -239,13 +239,7 @@ function printPackagesTable(
   const head = ['Package', ...versionColumns.headers];
   if (hasFlags) head.push('Flags');
 
-  const table = new Table({
-    head,
-    style: {
-      head: ['cyan'],
-      border: ['gray'],
-    },
-  });
+  const table = createReportTable(head);
 
   packages.forEach((pkg, index) => {
     const row = [pkg.packageName, ...versionColumns.cells(pkg, ctx)];

@@ -1,8 +1,8 @@
 import chalk from 'chalk';
-import Table from 'cli-table3';
 import type { AggregatedReport } from './aggregator';
 import { formatCount } from './format-utils';
 import { countSummary } from './summary-counts';
+import { createReportTable } from './print-table';
 
 function printHeader() {
   console.log(chalk.green.bold('\n📊 Summary\n'));
@@ -11,13 +11,7 @@ function printHeader() {
 export function printSummary(aggregated: AggregatedReport) {
   printHeader();
 
-  const table = new Table({
-    head: ['Metric', 'Count'],
-    style: {
-      head: ['cyan'],
-      border: ['gray'],
-    },
-  });
+  const table = createReportTable(['Metric', 'Count']);
 
   const counts = countSummary(aggregated);
 

@@ -1,7 +1,7 @@
 import chalk from 'chalk';
-import Table from 'cli-table3';
 import type { AggregatedReport, ComponentUsage } from './aggregator';
 import { renderBarChart } from './chart-renderer';
+import { createReportTable } from './print-table';
 
 function printHeader() {
   console.log(chalk.magenta.bold('\n⚛️ Components\n'));
@@ -33,13 +33,7 @@ function printComponentsTable(components: ComponentUsage[]) {
     return;
   }
 
-  const table = new Table({
-    head: ['Component', 'Package', 'Count'],
-    style: {
-      head: ['cyan'],
-      border: ['gray'],
-    },
-  });
+  const table = createReportTable(['Component', 'Package', 'Count']);
 
   externalComponents.forEach((comp) => {
     table.push([comp.name, comp.source, comp.renderCount.toString()]);
