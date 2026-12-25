@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm CLI
-        uses: pnpm/setup@v2
+        uses: pnpm/setup@v3
         with:
           runtime: node@26
           cache: true
