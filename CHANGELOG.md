@@ -1,5 +1,107 @@
 # hermex
 
+## 3.0.0-beta.3
+
+### Major Changes
+
+- [#261](https://github.com/Gallevy/hermex/pull/261) [`773288d`](https://github.com/Gallevy/hermex/commit/773288d5419645a11f83f1726b06bdb9ffa6e9fc) Thanks [@Gallevy](https://github.com/Gallevy)! - `comply` no longer passes when it couldn't read part of the repo ([#129](https://github.com/Gallevy/hermex/issues/129)). A run that finds no mandatory violation now ends as "Could not verify" and exits `2` instead of `0` when:
+  
+  - a file matched by `includes` doesn't parse. Fix it, or add it to `excludes`.
+  - the lockfile doesn't parse.
+  - a registry lookup fails for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages`. A package the registry doesn't have (`404`) doesn't count.
+  
+  A run that does find a mandatory violation still exits `1`.
+  
+  In the JSON, `compliance.status` can now be `incomplete`, with `compliant: false`. `summary` gains `filesFailed`, `lockfileFailed` and `registryLookupsFailed`.
+  
+  Yarn 2+ lockfiles were never parsed, so `comply` now exits `2` on those repos when it finds no mandatory violation. The lockfile line no longer lists `v2+` as supported.
+
+- [#250](https://github.com/Gallevy/hermex/pull/250) [`c575a7c`](https://github.com/Gallevy/hermex/commit/c575a7c1c59920999ac496fdca716ef662828fbd) Thanks [@Gallevy](https://github.com/Gallevy)! - `usageCount` counts every use of a package, not only JSX ([#193](https://github.com/Gallevy/hermex/issues/193)).
+  
+  A use is any place an imported name appears in the code. `usageCount` is now the sum of three new fields, on `packages[]` and on `versus[].entries[]` and their `members[]`:
+  
+  - `renderCount`: `<Button />` and `<Ds.Button />`.
+  - `callCount`: `get()`, `useQuery()`, `new Client()`, tagged templates and decorators.
+  - `otherCount`: everything else, such as `extends Base`, `styled(Button)`, `Enum.Red`, `import('pkg')` or `require('pkg')`.
+  
+  Unused imports, types and side-effect imports count 0.
+  
+  What changes in existing output:
+  
+  - `usageCount` and `percentage` change, and packages used only as functions no longer read 0.
+  - `<Ds.Button />` from a namespace import is reported as `Button` from its package, not as `Ds.Button` from `unknown`. `<Menu.Item />` and JSX in class methods are counted too.
+  - A package that is called but neither declared nor a direct dependency now has a `packages[]` row, so `no-packages` can flag it.
+  - Versus prints calls and other uses beside renders: `(3 files, 3 calls, 1 other use)`.
+
+- [#287](https://github.com/Gallevy/hermex/pull/287) [`85769e9`](https://github.com/Gallevy/hermex/commit/85769e93781e5f46b728d04f72f59a17c201b42d) Thanks [@Gallevy](https://github.com/Gallevy)! - `count` in the JSON is replaced by names that say what is counted ([#236](https://github.com/Gallevy/hermex/issues/236)). Plugins see the same names.
+  
+  - `components[].count` is now `renderCount`.
+  - `versus[].entries[].count` is now `importingFileCount`, and `versus[].totalCount` is now `totalImportingFileCount`. In 2.x they counted component usage, so a script that reads them needs to choose: `importingFileCount` for files, or `usageCount` for uses.
+
+- [#269](https://github.com/Gallevy/hermex/pull/269) [`ace401b`](https://github.com/Gallevy/hermex/commit/ace401bd8ee1ff7d8f38fd8083c262f1255f2675) Thanks [@Gallevy](https://github.com/Gallevy)! - The `releaseAge` config block is now `registry`, and `releaseAge.registry` is now `registry.url` ([#236](https://github.com/Gallevy/hermex/issues/236)). The block only holds connection settings, and `no-deprecated-packages` uses them too. `authToken`, `cacheTtlMs` and `cacheDisabled` keep their names. A config that still has `releaseAge` is rejected as an unrecognized key.
+  
+  ```ts
+  // 2.x
+  releaseAge: { registry: 'https://npm.example.com', authToken: process.env.NPM_TOKEN }
+  
+  // 3.x
+  registry: { url: 'https://npm.example.com', authToken: process.env.NPM_TOKEN }
+  ```
+  
+  The exported `ReleaseAgeConfig` type is now `RegistryConfig`.
+
+- [#253](https://github.com/Gallevy/hermex/pull/253) [`904043c`](https://github.com/Gallevy/hermex/commit/904043c83b1e9a329fa24eed0652613f16e42a77) Thanks [@Gallevy](https://github.com/Gallevy)! - The "Code Patterns" and "Details" sections are gone, with the numbers behind them. They counted code styles across the whole repo without saying which package they belong to; `usageCount` and its split answer that per package.
+  
+  Removed:
+  
+  - `summary.patternCounts` and `summary.totalUsagePatterns` from `--format json`, and from the `HermexScanResult` type.
+  - The `PatternCount` type export.
+  - The `output.patterns` and `output.details` settings. A config that still sets them keeps working for now: they are ignored with a warning. In a TypeScript config they are a type error, so delete them.
+
+- [#266](https://github.com/Gallevy/hermex/pull/266) [`a78d440`](https://github.com/Gallevy/hermex/commit/a78d440900a1ba82d4bc864aab40cca04e78c6f1) Thanks [@Gallevy](https://github.com/Gallevy)! - The JSON `summary` shows the same numbers as the terminal Summary ([#236](https://github.com/Gallevy/hermex/issues/236)).
+  
+  - Added `packages`, `externalComponents` and `totalUsages`.
+  - Removed `totalImports`, which has no replacement.
+  - Removed `totalComponents`. Use `externalComponents`, which leaves out components that hermex couldn't trace to a package. For the old number, count the entries in `components`.
+
+### Minor Changes
+
+- [#240](https://github.com/Gallevy/hermex/pull/240) [`78a295a`](https://github.com/Gallevy/hermex/commit/78a295adae19254c83bd0aadb248c40a6d428968) Thanks [@Gallevy](https://github.com/Gallevy)! - `usageCount` counts every render of a component, as documented, instead of once per component per file ([#234](https://github.com/Gallevy/hermex/issues/234)).
+  
+  Three `<Button />` in one file now count as 3, not 1. `usageCount`, `components[].renderCount` and versus `renderCount` go up, and `percentage` shifts to match.
+
+- [#279](https://github.com/Gallevy/hermex/pull/279) [`d9d9159`](https://github.com/Gallevy/hermex/commit/d9d9159687a4b7bd2cb8e314ff7ce12336657657) Thanks [@Gallevy](https://github.com/Gallevy)! - `scan` and `comply` now print their report when no files match `includes` ([#272](https://github.com/Gallevy/hermex/issues/272)). Before, they stopped early and `--format json` printed nothing.
+  
+  `comply` still checks the rules that don't need source files, such as `no-packages`. It exits `1` if one of them finds a mandatory violation, and otherwise ends as "Could not verify" and exits `2`. `scan` still exits `0`.
+
+- [#283](https://github.com/Gallevy/hermex/pull/283) [`ace39eb`](https://github.com/Gallevy/hermex/commit/ace39ebde76076474b39e1e4479f493a2d8b30a7) Thanks [@Gallevy](https://github.com/Gallevy)! - The JSON output has a new top-level `pendingUpgrades[]`: the "due in N days" countdown the Packages table already prints, for packages that aren't overdue yet ([#232](https://github.com/Gallevy/hermex/issues/232)).
+  
+  Each entry has `packageName`, `severity`, `measuredVersion`, `version`, `semverBump`, `thresholdDays` and `daysRemaining`, taken from the `no-outdated-packages` entry that governs the package, overrides included. Scripts no longer need to load the config to know which threshold applies. `packages[]` doesn't change, and pending upgrades never count toward `compliance`.
+
+- [#282](https://github.com/Gallevy/hermex/pull/282) [`5261d76`](https://github.com/Gallevy/hermex/commit/5261d76ba0cefcf8a8bc8cc0593e5e3ccad8992c) Thanks [@Gallevy](https://github.com/Gallevy)! - The JSON `summary` gains `registryPackagesNotFound`: how many packages the registry answered `404` for ([#276](https://github.com/Gallevy/hermex/issues/276)). npm also answers `404` for a private package when the token is missing or wrong, so a higher number than expected means `no-outdated-packages` and `no-deprecated-packages` checked less than you think. It doesn't change the `comply` verdict.
+
+- [#281](https://github.com/Gallevy/hermex/pull/281) [`2852675`](https://github.com/Gallevy/hermex/commit/2852675b623ef947a8c8ff841ce8e069a45ff934) Thanks [@Gallevy](https://github.com/Gallevy)! - A `versus` side can have a name ([#274](https://github.com/Gallevy/hermex/issues/274)). Write it as `{ name: 'New UI', packages: ['@acme/new-ui', '@acme/new-ui-*'] }`, next to the string and array forms, which work as before. The terminal shows the name instead of the joined patterns, and the JSON adds it as `versus[].entries[].name`, so adding a package to the side no longer changes the label you look it up by. `packageName` stays the same.
+
+- [#280](https://github.com/Gallevy/hermex/pull/280) [`3919c0a`](https://github.com/Gallevy/hermex/commit/3919c0aa7583b62f3fe06efb0245a67b9a9913bf) Thanks [@Gallevy](https://github.com/Gallevy)! - In a pnpm, npm or Yarn v1 workspace, a dependency declared by any workspace package now counts as a direct dependency ([#271](https://github.com/Gallevy/hermex/issues/271)). Before, only the root `package.json` was read, so `comply` passed on an outdated package that `apps/web` declared. Repos with workspaces that pass today can start failing.
+  
+  - `no-outdated-packages` under the default `scope: 'root'` checks these packages. When workspaces use different versions, each one is checked and the worst is reported.
+  - `no-packages` catches a forbidden package that a workspace declares but never imports.
+  - `declaredIn` in the JSON includes the workspaces' `package.json` files, and `rootVersion` falls back to the highest version a workspace declares.
+  - In a pnpm repo, `optionalDependencies` at the root count as direct too.
+  - npm workspace folders such as `apps/web` are no longer listed as packages, and packages linked from the repo itself are no longer looked up in the registry.
+
+### Patch Changes
+
+- [#268](https://github.com/Gallevy/hermex/pull/268) [`9bbaf1e`](https://github.com/Gallevy/hermex/commit/9bbaf1e6555a521e8ab45d64b4739070db3437fd) Thanks [@Gallevy](https://github.com/Gallevy)! - `.mts` and `.cts` files are parsed as TypeScript. Adding them to `includes` used to parse them as JavaScript, so any type annotation was reported as a parse error.
+  
+  The default `includes` doesn't change, so these files are still only analyzed when your config asks for them.
+
+- [#267](https://github.com/Gallevy/hermex/pull/267) [`aa1fd30`](https://github.com/Gallevy/hermex/commit/aa1fd30d19788c903fa3ed84ccdbb26fd400187d) Thanks [@Gallevy](https://github.com/Gallevy)! - The Rules table and the `--summary-file` report print the full rule id for package-field rules. Both `require-package-fields` and `no-package-fields` used to show under one shared label, so a row didn't say which rule failed. The JSON output doesn't change.
+
+- [#258](https://github.com/Gallevy/hermex/pull/258) [`1fc15ed`](https://github.com/Gallevy/hermex/commit/1fc15edcea40b475b095974ce0268f0420d87b5e) Thanks [@Gallevy](https://github.com/Gallevy)! - `no-outdated-packages` always recommends a version that makes the package compliant ([#228](https://github.com/Gallevy/hermex/issues/228)). When every newer release was past its threshold, the Minimum target could name one that would still fail the next `comply` run.
+  
+  With `1.0.0` installed, a 200-day-old `1.5.0` and a 90-day-old `2.0.0`, the target is now `2.0.0` instead of `1.5.0`. Targets that already cleared the breach don't change, and `target: 'latest-patch'` now applies here too.
+
 ## 3.0.0-beta.2
 
 ### Major Changes
