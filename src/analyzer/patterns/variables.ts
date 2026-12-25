@@ -14,14 +14,11 @@ export function analyzeVariableDeclaration(
 
   for (const decl of node.declarations) {
     if (decl.id?.type === 'Identifier') {
-      const varName = decl.id.name;
-
-      // Check if it's assigning a component
-      if (decl.init) {
-        const assignment = extractAssignmentInfo(decl.init);
-        if (assignment && isKnownComponent(assignment, state)) {
-          state.componentNames.add(varName);
-        }
+      if (
+        decl.init?.type === 'Identifier' &&
+        isKnownComponent(decl.init.name, state)
+      ) {
+        state.componentNames.add(decl.id.name);
       }
     }
 
@@ -65,21 +62,5 @@ export function analyzeMemberExpression(node: any, state: ParserState): void {
   ) {
     const propertyName = memberPropertyName(node);
     if (propertyName) state.componentNames.add(propertyName);
-  }
-}
-
-/**
- * Extracts assignment information from various node types
- */
-function extractAssignmentInfo(node: any): string | null {
-  switch (node.type) {
-    case 'Identifier':
-      return node.name;
-    case 'MemberExpression':
-      return `${extractAssignmentInfo(node.object)}.${memberPropertyName(node)}`;
-    case 'ConditionalExpression':
-      return `${extractAssignmentInfo(node.consequent)} | ${extractAssignmentInfo(node.alternate)}`;
-    default:
-      return null;
   }
 }

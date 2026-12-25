@@ -115,48 +115,6 @@ function createGlobMatcher(patterns: string[]): (name: string) => boolean {
   return (name) => matchers.some((match) => match(name));
 }
 
-function getPackageVersion(
-  packageName: string,
-  versions: Record<string, string>,
-): string | null {
-  if (versions[packageName]) return versions[packageName];
-
-  if (packageName.includes('/')) {
-    const parts = packageName.split('/');
-    if (packageName.startsWith('@') && parts.length > 2) {
-      const basePackage = `${parts[0]}/${parts[1]}`;
-      if (versions[basePackage]) return versions[basePackage];
-    }
-    if (!packageName.startsWith('@') && parts.length > 1) {
-      if (versions[parts[0]]) return versions[parts[0]];
-    }
-  }
-
-  return null;
-}
-
-// Like getPackageVersion, but the direct-dependency version only. `null`
-// tells `scope: 'root'` the package was never a direct dependency.
-function getRootVersion(
-  packageName: string,
-  resolutions: LockfileResolutionMap,
-): string | null {
-  if (resolutions[packageName]) return resolutions[packageName].rootVersion;
-
-  if (packageName.includes('/')) {
-    const parts = packageName.split('/');
-    if (packageName.startsWith('@') && parts.length > 2) {
-      const basePackage = `${parts[0]}/${parts[1]}`;
-      if (resolutions[basePackage]) return resolutions[basePackage].rootVersion;
-    }
-    if (!packageName.startsWith('@') && parts.length > 1) {
-      if (resolutions[parts[0]]) return resolutions[parts[0]].rootVersion;
-    }
-  }
-
-  return null;
-}
-
 /**
  * The single list of packages every rule and view reads, so they differ
  * only in which axis they select, never in what they can see (#75).
@@ -219,8 +177,9 @@ export function buildPackageInventory(
     entries.push({
       packageName,
       declaredIn: declared[packageName] ?? [],
-      version: getPackageVersion(packageName, versions),
-      rootVersion: getRootVersion(packageName, resolutions),
+      version: versions[packageName] ?? null,
+      // `null` tells `scope: 'root'` it was never a direct dependency.
+      rootVersion: resolutions[packageName]?.rootVersion ?? null,
       directVersions: resolutions[packageName]?.directVersions,
       allVersions,
       hasVersionConflict: allVersions.length > 1,
