@@ -15,8 +15,9 @@ contract.
 
 ## Gotchas
 
-- A change to default output that shows 0 changed cases in the output review
-  means a fixture is missing. Extend an existing one, for example
+- Before adding tests, read "Unit test or output review?" in
+  `fixtures/README.md`. A change to default output that shows 0 changed cases
+  means a fixture is missing: extend an existing one, for example
   `fixtures/registry/timelines.ts`.
 - A change users can see needs a changeset (`pnpm changeset`). CI doesn't fail
   without one.
