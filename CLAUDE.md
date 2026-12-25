@@ -23,3 +23,5 @@ contract.
 - pnpm holds back versions published in the last 24 hours, so
   `pnpm up --latest` can pick an older version than npm's `latest` tag.
 - Before creating or editing a GitHub issue, use the `file-issue` skill.
+- Before asking the user to choose between options that change the output, the
+  config or the public API, use the `decision-page` skill.
