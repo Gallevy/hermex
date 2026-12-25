@@ -1,0 +1,64 @@
+# .github/workflows/output-review-cleanup.yaml
+#
+# Deletes the output-review pages of old closed PRs from gh-pages once a week.
+# output-review.yaml adds a directory there for every PR, and Jekyll renders
+# all of them on every publish, so without this each publish is slower than
+# the last (#289).
+#
+# Separate from output-review.yaml on purpose: that one is a required check,
+# and a cleanup problem must not be able to fail a PR.
+name: Output review cleanup
+
+on:
+  schedule:
+    # Saturday 03:00 UTC, when a PR is least likely to be publishing.
+    - cron: '0 3 * * 6'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+
+      # Keeps every open PR, plus the 20 newest so the links on a freshly
+      # merged one still work. If the open PRs can't be listed, the job fails
+      # before it deletes anything.
+      - name: Delete the pages of old closed PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          open="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number')"
+          newest="$(printf '%s\n' output-review/pr-*/ | tr -dc '0-9\n' | sort -rn | head -n 20)"
+          for dir in output-review/pr-*/; do
+            number="${dir#output-review/pr-}"
+            number="${number%/}"
+            if ! grep -qxF "$number" <<< "$open"$'\n'"$newest"; then
+              git rm -rq "$dir"
+              sed -i "/^- \[Pull request #$number\]/d" index.md
+            fi
+          done
+
+          git add index.md
+          if git diff --quiet --cached; then
+            echo "Nothing to delete."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m "output review: delete the pages of old closed PRs"
+          git push origin gh-pages
