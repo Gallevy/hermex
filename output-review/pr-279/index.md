@@ -6,9 +6,9 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-38 cases · 3 changed · 1 with no baseline · 0 invariant breach(es)
+39 cases · 3 changed · 1 with no baseline · 0 invariant breach(es)
 
-Reference: `a6e8e5f` — reused from cache.
+Reference: `3919c0a` — reused from cache.
 
 <div class="or-callout or-note">
 <strong>No baseline for 1 case(s)</strong>
@@ -24,7 +24,7 @@ Reference: `a6e8e5f` — reused from cache.
 | [`scan-no-files`](./scan-no-files.html) | **changed** <span class="or-add">+69</span> <span class="or-del">−0</span> | `scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272). |
 | [`comply-no-files-json`](./comply-no-files-json.html) | **no baseline** | Nothing matched `includes`, in a repo that breaks its rules: the JSON is complete, with `filesAnalyzed: 0`, and the violations that need no source file still exit 1 (#272). |
 
-## Unchanged (35)
+## Unchanged (36)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ Reference: `a6e8e5f` — reused from cache.
 | [`comply-corrupt-lockfile-json`](./comply-corrupt-lockfile-json.html) | unchanged | A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129). |
 | [`release-age-root-scope`](./release-age-root-scope.html) | unchanged | scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219). |
 | [`release-age-tree-scope`](./release-age-tree-scope.html) | unchanged | scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219). |
+| [`comply-workspaces`](./comply-workspaces.html) | unchanged | A dependency declared only by a workspace package is direct: the default scope: root fails on the worse of the two react versions, and no-packages catches a moment that nothing imports. The linked @hermex/ui is listed but not looked up (#271). |
 | [`comply-overrides`](./comply-overrides.html) | unchanged | Repo-scoped overrides re-scope severities: one rule downgraded to warn, one switched off and gone from the table. |
 | [`lockfile-npm`](./lockfile-npm.html) | unchanged | package-lock.json produces the same inventory as its siblings. |
 | [`lockfile-yarn`](./lockfile-yarn.html) | unchanged | yarn.lock produces the same inventory as its siblings. |
