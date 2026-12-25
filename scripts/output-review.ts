@@ -347,8 +347,8 @@ function spawnCapture(
  *
  * The cost is that a fixture edit now shows up in the diff alongside a
  * renderer change. That is the honest reading — both are things this PR
- * changes about hermex's output — and the case page names the config each
- * side ran under.
+ * changes about hermex's output — and the case page diffs the two configs
+ * when they are not the same (see `configBlock`).
  */
 async function runCase(
   fixture: FixtureCase,
@@ -988,6 +988,11 @@ function compare(
   };
 }
 
+/**
+ * Output only. A case whose config changed but whose output did not is still
+ * clean: this decides whether the PR needs `output:approved`, and there is no
+ * output change to approve. The case page shows the config diff either way.
+ */
 function isClean(result: CaseResult): boolean {
   return (
     !result.exitMismatch &&
@@ -1497,7 +1502,8 @@ function repoRelative(...parts: string[]): string {
   return join('fixtures', ...parts).replace(/\\/g, '/');
 }
 
-function sourcesOf(fixture: FixtureCase): CaseSources {
+/** `root` is the checkout to look in: this tree, or the reference's. */
+function sourcesOf(fixture: FixtureCase, root = ROOT): CaseSources {
   // Mirrors src/config/loader.ts exactly: an explicit --config, otherwise
   // `hermex.config.ts` in the cwd and nothing else — the loader does not
   // walk up, so the lock-file repos genuinely run on schema defaults and
@@ -1505,7 +1511,7 @@ function sourcesOf(fixture: FixtureCase): CaseSources {
   const explicit = fixture.args.indexOf('--config');
   const config =
     explicit === -1
-      ? existsSync(join(FIXTURES, fixture.cwd, 'hermex.config.ts'))
+      ? existsSync(join(root, 'fixtures', fixture.cwd, 'hermex.config.ts'))
         ? repoRelative(fixture.cwd, 'hermex.config.ts')
         : null
       : repoRelative(fixture.cwd, fixture.args[explicit + 1]);
@@ -1514,7 +1520,7 @@ function sourcesOf(fixture: FixtureCase): CaseSources {
   return {
     config,
     fixture: repoRelative(fixture.cwd),
-    overview: existsSync(join(ROOT, readme)) ? readme : null,
+    overview: existsSync(join(root, readme)) ? readme : null,
   };
 }
 
@@ -1819,7 +1825,10 @@ export function buildComment(
       // a different and wrong one.
       const change = hasNoBaseline(result)
         ? '**no baseline**'
-        : caseTotals(result);
+        : caseTotals(result) +
+          (configChange(result.fixture).kind === 'changed'
+            ? ' · config changed'
+            : '');
       lines.push(
         `| \`${result.fixture.name}\` | ${change} | ${caseLink(result.fixture.name, site, summary)} |`,
       );
@@ -2199,8 +2208,9 @@ function frontMatter(title: string): string[] {
 }
 
 /**
- * Effective config per source path, filled by `resolveConfigs` before any
- * rendering. Keyed by the repo-relative path `sourcesOf` reports.
+ * Effective config per file, filled by `resolveConfigs` before any rendering.
+ * Keyed by absolute path, because both checkouts have a config at the same
+ * repo-relative one.
  */
 const RESOLVED_CONFIGS = new Map<string, string>();
 
@@ -2222,26 +2232,29 @@ const REGISTRY_PLACEHOLDER = '<fixture registry>';
  * printing nine literal copies of the same 67-line base instead would be
  * worse. Resolving it keeps the fixtures composed and the report readable.
  */
-export async function resolveConfigs(fixtures: FixtureCase[]): Promise<void> {
+export async function resolveConfigs(
+  fixtures: FixtureCase[],
+  root = ROOT,
+): Promise<void> {
   const previous = process.env['HERMEX_FIXTURE_REGISTRY'];
   process.env['HERMEX_FIXTURE_REGISTRY'] = REGISTRY_PLACEHOLDER;
   try {
     for (const fixture of fixtures) {
-      const source = sourcesOf(fixture).config;
-      if (!source || RESOLVED_CONFIGS.has(source)) continue;
-      const absolute = join(ROOT, source);
-      if (!existsSync(absolute)) continue;
+      const source = sourcesOf(fixture, root).config;
+      if (!source) continue;
+      const absolute = join(root, source);
+      if (RESOLVED_CONFIGS.has(absolute) || !existsSync(absolute)) continue;
       try {
         const loaded = (await import(pathToFileURL(absolute).href)) as {
           default?: unknown;
         };
         RESOLVED_CONFIGS.set(
-          source,
+          absolute,
           JSON.stringify(loaded.default ?? null, null, 2),
         );
       } catch {
         // A config that cannot be imported is not worth failing the review
-        // over — the raw source is still linked, and the CLI run itself
+        // over — the page says it could not be read, and the CLI run itself
         // already reported whatever the loader made of it.
       }
     }
@@ -2251,35 +2264,150 @@ export async function resolveConfigs(fixtures: FixtureCase[]): Promise<void> {
   }
 }
 
-/** The config a case actually loaded, inlined so the policy is on the page. */
+/** The config one side of a case loaded. */
+type LoadedConfig =
+  | { kind: 'defaults' }
+  | { kind: 'missing'; source: string }
+  | { kind: 'unreadable'; source: string }
+  | { kind: 'resolved'; source: string; json: string };
+
+function loadedConfig(fixture: FixtureCase, root: string): LoadedConfig {
+  const source = sourcesOf(fixture, root).config;
+  if (!source) return { kind: 'defaults' };
+  const absolute = join(root, source);
+  if (!existsSync(absolute)) return { kind: 'missing', source };
+  const json = RESOLVED_CONFIGS.get(absolute);
+  return json === undefined
+    ? { kind: 'unreadable', source }
+    : { kind: 'resolved', source, json };
+}
+
+/**
+ * How the target branch's config compares with this run's. Compared resolved,
+ * so an edit to a comment or to formatting is not a change.
+ */
+type ConfigChange =
+  | { kind: 'none' | 'new-case' | 'unknown' }
+  | {
+      kind: 'changed';
+      target: Exclude<LoadedConfig, { kind: 'unreadable' }>;
+      diff: string;
+    };
+
+function configChange(fixture: FixtureCase): ConfigChange {
+  if (!REFERENCE) return { kind: 'none' };
+  // The same check `runBaseline` makes: with no fixture directory there, the
+  // whole case is new and there is no config to compare with.
+  if (!existsSync(join(REFERENCE.root, 'fixtures', fixture.cwd))) {
+    return { kind: 'new-case' };
+  }
+  const target = loadedConfig(fixture, REFERENCE.root);
+  const current = loadedConfig(fixture, ROOT);
+  if (target.kind === 'resolved' && current.kind === 'resolved') {
+    if (target.json === current.json) return { kind: 'none' };
+    const diff = unifiedDiff('config.json', target.json, current.json);
+    return { kind: 'changed', target, diff };
+  }
+  if (target.kind === 'unreadable' || current.kind === 'unreadable') {
+    return { kind: 'unknown' };
+  }
+  // At most one side has a config, so there is nothing to diff line by line.
+  return target.kind === current.kind
+    ? { kind: 'none' }
+    : { kind: 'changed', target, diff: '' };
+}
+
+/** What the page says when the target side has no config to diff against. */
+function targetConfigNote(
+  target: Exclude<LoadedConfig, { kind: 'unreadable' }>,
+): string[] {
+  switch (target.kind) {
+    case 'defaults':
+      return [
+        '**Config changed.** On the target branch this case loads no config and runs on schema defaults.',
+        '',
+      ];
+    case 'missing':
+      return [
+        `**Config changed.** \`${target.source}\` does not exist on the target branch.`,
+        '',
+      ];
+    case 'resolved':
+      return [
+        `**Config changed.** On the target branch this case loads \`${target.source}\`:`,
+        '',
+        '```json',
+        target.json,
+        '```',
+        '',
+      ];
+  }
+}
+
+/**
+ * The config a case actually loaded, inlined so the policy is on the page,
+ * and a diff of it when the target branch's differs.
+ */
 function configBlock(fixture: FixtureCase, base: string | null): string[] {
-  const sources = sourcesOf(fixture);
-  if (!sources.config) {
-    return [
-      '## Config',
+  const change = configChange(fixture);
+  const lines = ['## Config', ''];
+  if (change.kind === 'new-case') {
+    lines.push(
+      '_This case is new in this branch, so there is no target config to compare with._',
       '',
-      'None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directory and does not walk up, so this case runs on the built-in schema defaults.',
+    );
+  } else if (change.kind === 'unknown') {
+    lines.push(
+      "_One side's config could not be read, so the two can't be compared._",
       '',
-    ];
+    );
+  } else if (change.kind === 'changed' && !change.diff) {
+    lines.push(...targetConfigNote(change.target));
   }
 
-  const resolved = RESOLVED_CONFIGS.get(sources.config);
-  return [
-    '## Config',
+  const current = loadedConfig(fixture, ROOT);
+  if (current.kind === 'defaults') {
+    lines.push(
+      'None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directory and does not walk up, so this case runs on the built-in schema defaults.',
+      '',
+    );
+    return lines;
+  }
+
+  // Inlined rather than only linked. "What policy produced this output?"
+  // is the question a diff cannot answer, and a reviewer who has to open
+  // another tab to answer it mostly does not answer it.
+  //
+  // Fully resolved, not as authored: the fixture configs compose, so the
+  // source of most of them is a spread plus an override and answers the
+  // question with `...base`.
+  lines.push(
+    `${fileLink(current.source, base)} — resolved, as the loader sees it`,
     '',
-    // Inlined rather than only linked. "What policy produced this output?"
-    // is the question a diff cannot answer, and a reviewer who has to open
-    // another tab to answer it mostly does not answer it.
-    //
-    // Fully resolved, not as authored: the fixture configs compose, so the
-    // source of most of them is a spread plus an override and answers the
-    // question with `...base`.
-    `${fileLink(sources.config, base)} — resolved, as the loader sees it`,
-    '',
-    ...(resolved
-      ? ['```json', resolved, '```', '']
-      : ['_Not resolvable at report time._', '']),
-  ];
+  );
+  if (current.kind !== 'resolved') {
+    lines.push('_Not resolvable at report time._', '');
+    return lines;
+  }
+  const inlined = ['```json', current.json, '```', ''];
+  if (change.kind === 'changed' && change.diff) {
+    lines.push(
+      '**Config changed** from the target branch:',
+      '',
+      '```diff',
+      change.diff,
+      '```',
+      '',
+      '<details markdown="1"><summary>Full config</summary>',
+      '',
+      ...inlined,
+      '</details>',
+      '',
+    );
+    return lines;
+  }
+  lines.push(...inlined);
+  return lines;
 }
 
 function usesReport(
@@ -2535,11 +2663,13 @@ async function main(): Promise<void> {
   // `no-orphaned-case-docs` already agrees with.
   writeCaseDocs(module.cases);
 
-  // Before any rendering: every report surface prints a config block.
-  await resolveConfigs(selected);
-
   const reference = buildReference(against);
   recordReference({ ...reference, ref: against });
+
+  // Before any rendering: every report surface prints a config block, and
+  // diffs it against the reference's.
+  await resolveConfigs(selected);
+  await resolveConfigs(selected, reference.root);
 
   // An annotation as well as the report line: the report is read by whoever
   // opens the PR comment, and this is read by whoever is looking at a job
