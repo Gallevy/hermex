@@ -295,6 +295,16 @@ export const cases: FixtureCase[] = [
   },
 
   {
+    name: 'comply-workspaces',
+    proves:
+      'A dependency declared only by a workspace package is direct: the default scope: root fails on the worse of the two react versions, and no-packages catches a moment that nothing imports. The linked @hermex/ui is listed but not looked up (#271).',
+    cwd: 'repos/workspaces',
+    args: ['comply'],
+    registry: true,
+    expectExit: 1,
+  },
+
+  {
     name: 'comply-overrides',
     proves:
       'Repo-scoped overrides re-scope severities: one rule downgraded to warn, one switched off and gone from the table.',

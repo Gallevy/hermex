@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { collectDeclaredPackages } from '../../src/rules/shared';
@@ -95,6 +95,59 @@ describe('collectDeclaredPackages', () => {
 
     expect(collectDeclaredPackages(dir)).toEqual({
       vitest: ['devDependencies'],
+    });
+  });
+
+  describe('in a workspace', () => {
+    function withWorkspaces(
+      root: object,
+      workspaces: Record<string, object>,
+      pnpmWorkspace?: string,
+    ): string {
+      const dir = withManifest(JSON.stringify(root));
+      for (const [folder, manifest] of Object.entries(workspaces)) {
+        mkdirSync(join(dir, folder), { recursive: true });
+        writeFileSync(
+          join(dir, folder, 'package.json'),
+          JSON.stringify(manifest),
+        );
+      }
+      if (pnpmWorkspace !== undefined) {
+        writeFileSync(join(dir, 'pnpm-workspace.yaml'), pnpmWorkspace);
+      }
+      return dir;
+    }
+
+    const apps = {
+      'apps/web': { dependencies: { dayjs: '1.10.0' } },
+      'apps/admin': { devDependencies: { dayjs: '1.11.0' } },
+      'apps/web/node_modules/nested': { dependencies: { nested: '1.0.0' } },
+      examples: { dependencies: { moment: '2.0.0' } },
+    };
+
+    it.each([
+      ['an array', ['apps/*']],
+      ["Yarn's object form", { packages: ['apps/*'] }],
+      ['a deep glob with an exclusion', ['./**', '!examples']],
+    ])('merges the buckets of every workspace, given %s', (_, workspaces) => {
+      expect(
+        collectDeclaredPackages(withWorkspaces({ workspaces }, apps)),
+      ).toEqual({ dayjs: ['dependencies', 'devDependencies'] });
+    });
+
+    it('reads the globs from pnpm-workspace.yaml', () => {
+      const dir = withWorkspaces({}, apps, "packages:\n  - 'apps/web'\n");
+      expect(collectDeclaredPackages(dir)).toEqual({ dayjs: ['dependencies'] });
+    });
+
+    it('reads only the root when pnpm-workspace.yaml holds just settings or is malformed', () => {
+      const root = { dependencies: { react: '^18.0.0' } };
+      for (const yaml of ['minimumReleaseAge: 1440', 'packages: [', '']) {
+        const dir = withWorkspaces(root, apps, yaml);
+        expect(collectDeclaredPackages(dir)).toEqual({
+          react: ['dependencies'],
+        });
+      }
     });
   });
 });

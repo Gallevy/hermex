@@ -78,6 +78,7 @@ export function computePackageReleases(
   rootVersion: string | null | undefined,
   timeMap: Record<string, string>,
   distTags: Record<string, string> | undefined,
+  directVersions: string[] = [],
 ): PackageReleases {
   const candidates =
     allVersions.length > 0
@@ -95,9 +96,12 @@ export function computePackageReleases(
       ? false
       : rootVersion === undefined
         ? version === installedVersion
-        : version === rootVersion;
+        : version === rootVersion || directVersions.includes(version);
 
-  const resolved: ResolvedCopy[] = candidates.map((version) => ({
+  // A linked or git copy has no place on the registry's timeline.
+  const published = candidates.filter((version) => semver.valid(version));
+
+  const resolved: ResolvedCopy[] = published.map((version) => ({
     version,
     isRoot: isRootCopy(version),
     newer: releasesNewerThan(version, timeMap, latestVersion),
@@ -154,7 +158,11 @@ export async function enrichFromRegistry(
   const registryUrl = resolveRegistryUrl(connection);
   const authToken =
     connection.authToken ?? process.env['HERMEX_REGISTRY_AUTH_TOKEN'];
-  const targets = packages.filter((p) => p.version);
+  // Skips packages with no registry copy, such as linked workspace packages.
+  const targets = packages.filter(
+    (p) =>
+      p.version && [p.version, ...p.allVersions].some((v) => semver.valid(v)),
+  );
   const enriched = [...packages];
   const failed: string[] = [];
   let notFound = 0;
@@ -195,7 +203,9 @@ export async function enrichFromRegistry(
       }
 
       const deprecated =
-        info.versions?.[pkg.version!]?.deprecated ?? info.deprecated;
+        [pkg.version!, ...(pkg.directVersions ?? [])]
+          .map((version) => info.versions?.[version]?.deprecated)
+          .find(Boolean) ?? info.deprecated;
 
       return {
         pkg,
@@ -207,6 +217,7 @@ export async function enrichFromRegistry(
           pkg.rootVersion,
           info.time,
           info['dist-tags'],
+          pkg.directVersions,
         ),
       };
     },

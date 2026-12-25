@@ -389,8 +389,8 @@ export default {
 ```
 
 `no-packages` matches any package your repo owns — one that is imported in your scanned source,
-declared in `package.json` (`dependencies`, `devDependencies`, `peerDependencies` or
-`optionalDependencies`), **or** recorded as a direct dependency by your lockfile. Build-only tooling
+declared in the root or a workspace `package.json` (`dependencies`, `devDependencies`,
+`peerDependencies` or `optionalDependencies`), **or** recorded as a direct dependency by your lockfile. Build-only tooling
 that is never imported — something run via `npx`, an npm script or a git hook — is covered, so there is
 no need to spell it out as `'no-package-fields': ['dependencies.x', 'devDependencies.x']`.
 
@@ -736,7 +736,7 @@ Every package the repo declares is checked, not just packages hermex found impor
 
 Which entry governs a package decides *severity, thresholds, scope and target* — never *whether the package is checked*, once the rule is on for the repo at all. Every package in the packages table with an installed version gets its release age looked up, so a dependency imported purely as functions or hooks (`@my-org/toolkit`) shows a Minimum target like any other — advisory 🟡 under the baseline, mandatory 🔴 when a specific entry names it `error`. Before v3 that lookup was gated on JSX component usage, which had nothing to do with whether an installed version is stale and silently exempted every function-only dependency ([#171](https://github.com/Gallevy/hermex/issues/171)). The cost is one registry request per installed dependency rather than per rendered one.
 
-Severity only decides mandatory vs. advisory for a package that's already being enforced under its governing entry's `scope` — it doesn't override `scope` itself. Under `scope: 'root'` (the default), a package matched by an `error` entry that's only ever pulled in transitively (never a direct dependency in your `package.json`) can't fail `comply`: there's no root copy to hold accountable, so it isn't added to the table or looked up. Nested copies of a package you do own still show up as advisory context (see below).
+Severity only decides mandatory vs. advisory for a package that's already being enforced under its governing entry's `scope` — it doesn't override `scope` itself. Under `scope: 'root'` (the default), a package matched by an `error` entry that's only ever pulled in transitively (never a direct dependency in your root or a workspace `package.json`) can't fail `comply`: there's no root copy to hold accountable, so it isn't added to the table or looked up. Nested copies of a package you do own still show up as advisory context (see below).
 
 ### Rules-table display: none — see the Packages table instead
 
@@ -744,26 +744,26 @@ Severity only decides mandatory vs. advisory for a package that's already being 
 
 ### Root vs. tree scope
 
-hermex's lockfile parsing always resolves **complete** data for every package, for all three package managers (npm, yarn, pnpm): both the version your root `package.json` resolves to, and every distinct version found anywhere in the lockfile. A rule entry's `scope` then decides which of that data counts toward `comply` — it's a policy choice layered on top of already-complete data, not a limit on what hermex extracts:
+hermex's lockfile parsing always resolves **complete** data for every package, for all three package managers (npm, yarn, pnpm): both the versions your repo depends on directly, and every distinct version found anywhere in the lockfile. A rule entry's `scope` then decides which of that data counts toward `comply` — it's a policy choice layered on top of already-complete data, not a limit on what hermex extracts:
 
 ```ts
 rules: {
   'no-outdated-packages': [
-    { severity: 'error', patterns: ['**'], scope: 'root' }, // default — only the root-installed version can fail comply
+    { severity: 'error', patterns: ['**'], scope: 'root' }, // default — only direct dependencies can fail comply
     // scope: 'tree' checks every resolved copy; fail if any is overdue
     { severity: 'error', patterns: ['@vendor/pinned-*'], scope: 'tree' }, // this subset uses the opposite scope
   ],
 },
 ```
 
-- **`scope: 'root'`** (default) — only each package's direct/root-installed version is enforced. This matches how npm and pnpm (v9+) lockfiles already resolve dependencies. Nested duplicate copies pulled in by transitive dependencies never independently fail `comply`.
+- **`scope: 'root'`** (default) — only the versions your repo depends on directly are enforced. In a workspace (monorepo), a dependency declared by any workspace package counts, and when workspaces use different versions each one is checked and the worst is reported. Nested duplicate copies pulled in by transitive dependencies never independently fail `comply`.
 - **`scope: 'tree'`** — every resolved copy in the lockfile is enforced; `comply` fails if *any* installed copy is overdue.
 
 To give a subset of packages the opposite scope from your general policy, give them their own rule entry with `scope` set explicitly — listed after the broader entry so it wins for those packages (last match wins, above). Useful when most of your tree should be checked exhaustively but a handful of packages have transitive pins you don't control down to the root, or vice versa.
 
-**Root scope never hides nested duplicates from local output.** The human `--format human` table always shows a single **Installed** version (the exact copy the verdict was measured against — the enforced baseline, which under `scope: 'tree'` may be a nested copy rather than the root version) alongside the **Minimum target** (recommended upgrade). When a package has multiple resolved versions, or an overdue nested copy the current scope doesn't enforce, that context is printed as a Notes line beneath the table — informational, not part of the pass/fail verdict. Notes are stdout-only: `--summary-file` (meant for a PR comment or CI check) only ever shows mandatory violations, so a reviewer never sees non-blocking context rendered as if it needed attention.
+**Root scope never hides nested duplicates from local output.** The human `--format human` table always shows a single **Installed** version (the exact copy the verdict was measured against — the enforced baseline, which under `scope: 'tree'` may be a nested copy rather than a direct one) alongside the **Minimum target** (recommended upgrade). When a package has multiple resolved versions, or an overdue nested copy the current scope doesn't enforce, that context is printed as a Notes line beneath the table — informational, not part of the pass/fail verdict. Notes are stdout-only: `--summary-file` (meant for a PR comment or CI check) only ever shows mandatory violations, so a reviewer never sees non-blocking context rendered as if it needed attention.
 
-For **yarn**, root-version resolution works by reading the root `package.json`'s declared dependency range and matching it exactly against the corresponding entry in the already-parsed `yarn.lock` — yarn.lock itself retains no root/nested distinction, unlike npm's and pnpm's lockfile formats. If `package.json` can't be read, or a package isn't a direct dependency at all (purely transitive), hermex falls back to the highest resolved version found in the lockfile — but only for *display* (the `--format human` table, and `scan`'s Version column). That fallback is never treated as an enforced root version: under `scope: 'root'`, a package with no true root resolution can never fail `comply`, regardless of which rule entry governs it. Pre-v9 pnpm lockfiles (no `importers` field) are always treated as root-only regardless of `scope` — those legacy formats don't retain a root/nested distinction either.
+For **yarn**, direct versions are found by reading the ranges declared in the root and workspace `package.json` files and matching each one exactly against the corresponding entry in the already-parsed `yarn.lock` — yarn.lock itself retains no root/nested distinction, unlike npm's and pnpm's lockfile formats. Workspace folders come from `workspaces` in `package.json`. If `package.json` can't be read, or a package isn't a direct dependency at all (purely transitive), hermex falls back to the highest resolved version found in the lockfile — but only for *display* (the `--format human` table, and `scan`'s Version column). That fallback is never treated as an enforced root version: under `scope: 'root'`, a package with no true root resolution can never fail `comply`, regardless of which rule entry governs it. Pnpm lockfiles without an `importers` field (before v9, outside a workspace) are always treated as root-only regardless of `scope` — those legacy formats don't retain a root/nested distinction either.
 
 ## Compliance Checking
 
@@ -870,7 +870,7 @@ This starts with the stable 3.0.0. Fields can still change between the 3.0.0 bet
 
 `tiers` groups everything published after a copy by its semver bump relative to that copy (`patch`, `minor`, `major`; a tier with nothing newer is absent). `oldest` is what a release-age threshold is measured against, `newest` is what upgrading within the tier moves you to. That is enough to re-apply any thresholds yourself. For every individual release, set `output.releases: 'full'`: each copy then also carries `newer`, the full list oldest first, each entry with `version`, `releasedDaysAgo`, `semverBump` and `isLatest` when it is the `latest` tag. It is off by default because on a repo with many outdated packages it is most of the payload.
 
-Every resolved copy is listed, root and nested alike, flagged but unranked. **This object does not depend on your config.** Two repos with the same lockfile get the same `releases` whatever their thresholds, severities or scope say, because none of those are inputs to producing it. The one way config affects it: it is absent entirely when no registry-backed rule ran, since nothing fetched it.
+Every resolved copy is listed, direct and nested alike, flagged but unranked. `isRoot` is true for each version the root or a workspace package depends on directly. **This object does not depend on your config.** Two repos with the same lockfile get the same `releases` whatever their thresholds, severities or scope say, because none of those are inputs to producing it. The one way config affects it: it is absent entirely when no registry-backed rule ran, since nothing fetched it.
 
 **`ruleViolations[]` is the verdict**, and the only place policy has been applied:
 
@@ -887,7 +887,7 @@ Every resolved copy is listed, root and nested alike, flagged but unranked. **Th
 }
 ```
 
-`measuredVersion` is the copy the verdict was measured against — the root one under `scope: 'root'`, the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy; adopting it always makes the package compliant.
+`measuredVersion` is the copy the verdict was measured against — the direct one under `scope: 'root'` (the worst one if workspaces differ), the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy; adopting it always makes the package compliant.
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 
@@ -923,7 +923,7 @@ Because a disabled section is absent rather than empty, narrow before reading it
 
 #### What `packages[]` contains
 
-Every package the repo **owns**: declared in `package.json` (any dependency bucket), recorded as a direct dependency by the lockfile, or imported by scanned source. Purely transitive dependencies are excluded — they arrive through another package, so this stays your own dependency surface rather than the whole lockfile.
+Every package the repo **owns**: declared in the root or a workspace `package.json` (any dependency bucket), recorded as a direct dependency by the lockfile, or imported by scanned source. Purely transitive dependencies are excluded — they arrive through another package, so this stays your own dependency surface rather than the whole lockfile.
 
 ```jsonc
 {

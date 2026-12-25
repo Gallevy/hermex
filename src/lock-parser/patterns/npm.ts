@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   createResolutionAccumulator,
+  linkVersion,
   type LockfileAdapter,
   type LockfileResolutionMap,
 } from '../lock-file-adapter';
@@ -18,32 +19,42 @@ function canonicalPackageName(pkgPath: string): string {
   return pkgPath.slice(idx + 'node_modules/'.length);
 }
 
-const ROOT_DEPENDENCY_FIELDS = [
+const DEPENDENCY_FIELDS = [
   'dependencies',
   'devDependencies',
   'optionalDependencies',
   'peerDependencies',
 ];
 
-/**
- * The names the root manifest declares, from the lockfile's `packages[""]`.
- * Depth can't tell: npm hoists transitive packages to `node_modules/<name>`,
- * where direct ones live. `null` when the lockfile records no root manifest.
- */
-function declaredRootNames(lockData: {
-  packages?: Record<string, unknown>;
-}): Set<string> | null {
-  const root = lockData.packages?.[''];
-  if (typeof root !== 'object' || root === null) return null;
-
+/** The names one manifest entry of the lockfile's `packages` declares. */
+function declaredNames(manifest: unknown): Set<string> {
   const names = new Set<string>();
-  for (const field of ROOT_DEPENDENCY_FIELDS) {
-    const bucket = (root as Record<string, unknown>)[field];
+  if (typeof manifest !== 'object' || manifest === null) return names;
+
+  for (const field of DEPENDENCY_FIELDS) {
+    const bucket = (manifest as Record<string, unknown>)[field];
     if (typeof bucket !== 'object' || bucket === null || Array.isArray(bucket))
       continue;
     for (const name of Object.keys(bucket)) names.add(name);
   }
-  return names.size > 0 ? names : null;
+  return names;
+}
+
+/**
+ * The copy of `name` a folder gets, found as Node does: its own
+ * `node_modules`, then each parent's, up to the repo root.
+ */
+function resolveFrom(
+  dir: string,
+  name: string,
+  packages: Record<string, any>,
+): any {
+  for (let current = dir; ; current = path.posix.dirname(current)) {
+    const isRepoRoot = current === '' || current === '.';
+    const entry =
+      packages[`${isRepoRoot ? '' : `${current}/`}node_modules/${name}`];
+    if (entry || isRepoRoot) return entry;
+  }
 }
 
 export class NpmLockfileAdapter implements LockfileAdapter {
@@ -61,34 +72,47 @@ export class NpmLockfileAdapter implements LockfileAdapter {
     const acc = createResolutionAccumulator();
     let sawPackages = false;
 
-    // npm v7+ (lockfileVersion 2, 3): every entry feeds allVersions; only
-    // depth-1 entries can be the root resolution.
+    // npm v7+ (lockfileVersion 2, 3). Installed copies are keyed by their
+    // `node_modules` path, the root and its workspaces by their folder.
     if (lockData.packages) {
-      const declared = declaredRootNames(lockData);
+      const packages: Record<string, any> = lockData.packages;
+      const manifestDirs: string[] = [];
 
-      Object.entries(lockData.packages).forEach(
-        ([pkgPath, pkgData]: [string, any]) => {
-          if (!pkgPath || pkgPath === '') return;
-          const version = pkgData?.version;
-          if (!version) return;
+      for (const [pkgPath, pkgData] of Object.entries(packages)) {
+        if (!pkgPath.includes('node_modules/')) {
+          // `../` is a linked folder outside this repo.
+          if (!pkgPath.startsWith('../')) manifestDirs.push(pkgPath);
+          continue;
+        }
+        if (!pkgData?.version) continue;
+        sawPackages = true;
+        acc.addVersion(canonicalPackageName(pkgPath), pkgData.version);
+      }
 
-          sawPackages = true;
-          const pkgName = canonicalPackageName(pkgPath);
-          acc.addVersion(pkgName, version);
+      // Read from the manifests, because hoisting puts transitive packages
+      // at `node_modules/<name>` too.
+      let sawDeclared = false;
+      for (const dir of manifestDirs) {
+        for (const name of declaredNames(packages[dir])) {
+          sawDeclared = true;
+          const entry = resolveFrom(dir, name, packages);
+          const version = entry?.link
+            ? linkVersion('', entry.resolved)
+            : entry?.version;
+          if (!version) continue;
+          if (dir === '') acc.setRoot(name, version);
+          else acc.addDirect(name, version);
+        }
+      }
 
-          const atTopLevel = pkgPath.split('node_modules/').length <= 2;
-          if (!atTopLevel) return;
-
-          // A workspace entry is part of the project, so it is root.
-          const isWorkspace = !pkgPath.includes('node_modules/');
-          // Without a declared set, depth is all there is (#94). With
-          // one, it decides, because hoisting puts transitive packages at
-          // depth 1 too.
-          const isRoot =
-            isWorkspace || declared === null || declared.has(pkgName);
-          if (isRoot) acc.setRoot(pkgName, version);
-        },
-      );
+      // Without any declared names, depth is all there is (#94).
+      if (!sawDeclared) {
+        for (const [pkgPath, pkgData] of Object.entries(packages)) {
+          if (pkgPath.lastIndexOf('node_modules/') !== 0) continue;
+          if (!pkgData?.version) continue;
+          acc.setRoot(canonicalPackageName(pkgPath), pkgData.version);
+        }
+      }
     }
 
     // npm v6 fallback. Keyed by package name so nested copies share one
