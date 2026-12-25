@@ -24,7 +24,7 @@ function describeEntry(
 }
 
 /**
- * A pooled side's breakdown (#206), one gray row per package. Counts only:
+ * A pooled or named side's breakdown (#206), one gray row per package. Counts only:
  * a file importing two members counts for both, so rows needn't add up.
  */
 function printMembers(entry: VersusEntry): void {
@@ -50,12 +50,11 @@ function printVersusResult(result: VersusResult) {
   console.log(chalk.bold(`  ${result.name}`));
   console.log(chalk.gray(`  ${'─'.repeat(50)}`));
 
-  const maxNameLen = Math.max(
-    ...result.entries.map((e) => e.packageName.length),
-  );
+  const labelOf = (entry: VersusEntry) => entry.name ?? entry.packageName;
+  const maxLabelLen = Math.max(...result.entries.map((e) => labelOf(e).length));
 
   for (const entry of result.entries) {
-    const name = entry.packageName.padEnd(maxNameLen);
+    const label = labelOf(entry).padEnd(maxLabelLen);
     const bar = renderBar(entry.percentage);
     const pct = chalk.bold(`${entry.percentage.toFixed(1)}%`);
     // Named per entry: when the other side is non-zero the footer never
@@ -64,7 +63,7 @@ function printVersusResult(result: VersusResult) {
       ? describeEntry(entry)
       : '(not found in this repo)';
 
-    console.log(`  ${name}  ${bar} ${pct} ${chalk.gray(detail)}`);
+    console.log(`  ${label}  ${bar} ${pct} ${chalk.gray(detail)}`);
 
     printMembers(entry);
   }
