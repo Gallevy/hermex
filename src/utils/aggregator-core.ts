@@ -17,7 +17,7 @@ import type {
   FunctionUsage,
   PackageInventoryEntry,
 } from './package-inventory';
-import { buildPackageInventory } from './package-inventory';
+import { buildPackageInventory, UNKNOWN_SOURCE } from './package-inventory';
 import type { VersusResult } from './versus';
 import { calculateVersusResults } from './versus';
 
@@ -144,7 +144,7 @@ export function aggregateReports(
     const imported = importedLocalNames(report);
     for (const jsx of report.patterns.usage.jsx) {
       if (imported.has(jsx.component.split('.')[0])) continue;
-      addComponent(jsx.component, 'unknown', jsx.offsets.length);
+      addComponent(jsx.component, UNKNOWN_SOURCE, jsx.offsets.length);
     }
   }
 
