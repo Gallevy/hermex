@@ -1,21 +1,29 @@
 #!/usr/bin/env node
 /**
  * Benchmark: install published hermex versions (or this checkout) the way a
- * user would, run them over pinned real-world repos, and write a report of
- * install size, wall time, peak memory, registry cache size and output size.
+ * user would, run them over pinned real-world repos, and store install size,
+ * wall time, peak memory, registry cache size and output size.
  *
- *   node scripts/benchmark.ts                                 2.11.1 vs this checkout
- *   node scripts/benchmark.ts --versions 2.11.1,3.0.0-beta.1,local
+ *   node scripts/benchmark.ts                                 this checkout
+ *   node scripts/benchmark.ts --versions 2.11.1,beta,local
  *   node scripts/benchmark.ts --repos small,medium --runs 5
  *   node scripts/benchmark.ts --no-network                   skip registry scenarios
  *
- * Writes `results.json` and `report.md` to `--out` (default
- * `.benchmark/<timestamp>`); installs and repo checkouts go to `--work`
- * (default `<tmpdir>/hermex-benchmark`) and are reused between runs. Network scenarios hit registry.npmjs.org, so
- * their times vary between runs and machines; compare versions within one
- * report, not across reports.
+ * Writes one artifact per version, `<out>/<label>/results.json` (`--out`
+ * defaults to `.benchmark/versions`). scripts/benchmark-site.ts turns the
+ * artifacts into pages, so a version is measured once and compared later.
+ *
+ * An artifact records the machine and the checksum of this file, because times
+ * only compare between runs on the same machine, and rows only compare between
+ * runs of the same script. Every edit here changes the checksum: keep
+ * presentation in scripts/benchmark-report.ts.
+ *
+ * Installs and repo checkouts go to `--work` (default
+ * `<tmpdir>/hermex-benchmark`) and are reused between runs. Network scenarios
+ * hit registry.npmjs.org, so their times also vary with the network.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   lstatSync,
@@ -30,13 +38,22 @@ import { gzipSync } from 'node:zlib';
 import { cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type {
+  BenchmarkArtifact,
+  CacheState,
+  Install,
+  Measurement,
+  RepoId,
+  Sample,
+  ScenarioId,
+} from './benchmark-report.ts';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ── What gets measured ───────────────────────────────────────────────────────
 
 interface BenchRepo {
-  id: 'small' | 'medium' | 'large';
+  id: RepoId;
   name: string;
   url: string;
   /** Pinned so two reports measure the same code. Bump deliberately. */
@@ -79,11 +96,8 @@ const REPOS: BenchRepo[] = [
   },
 ];
 
-type ScenarioId = 'default' | 'release-age' | 'release-age-all';
-
 interface Scenario {
   id: ScenarioId;
-  title: string;
   network: boolean;
   /** Config file body per major version; `null` runs with no config. */
   config: (major: number) => string | null;
@@ -95,13 +109,11 @@ const THRESHOLDS = '{ patch: 30, minor: 45, major: 60 }';
 const SCENARIOS: Scenario[] = [
   {
     id: 'default',
-    title: 'No config (no registry calls)',
     network: false,
     config: () => null,
   },
   {
     id: 'release-age',
-    title: 'Release age, typical config',
     network: true,
     config: (major) =>
       major < 3
@@ -110,7 +122,6 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: 'release-age-all',
-    title: "Release age, enforce everything (['**'] at error)",
     network: true,
     config: (major) =>
       major < 3
@@ -140,16 +151,15 @@ function parseArgs(argv: string[]): Options {
   if (unknown.length > 0)
     throw new Error(`Unknown --repos: ${unknown.join(', ')}`);
   const runs = value('--runs');
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   // Outside the repo: the checked-out repos carry their own tests and configs,
   // which vitest, oxlint and oxfmt would otherwise pick up.
   const work = resolve(value('--work') ?? join(tmpdir(), 'hermex-benchmark'));
   return {
-    versions: (value('--versions') ?? '2.11.1,local').split(','),
+    versions: (value('--versions') ?? 'local').split(','),
     repos: REPOS.filter((r) => repoIds.includes(r.id)),
     runs: runs === undefined ? undefined : Number(runs),
     network: !argv.includes('--no-network'),
-    out: resolve(value('--out') ?? join(repoRoot, '.benchmark', stamp)),
+    out: resolve(value('--out') ?? join(repoRoot, '.benchmark', 'versions')),
     work,
   };
 }
@@ -186,29 +196,7 @@ function dirSize(dir: string): { bytes: number; files: number } {
   return { bytes, files };
 }
 
-const median = (xs: number[]): number => {
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-};
-
 // ── Install ──────────────────────────────────────────────────────────────────
-
-interface Install {
-  label: string;
-  version: string;
-  major: number;
-  cli: string;
-  tarballBytes: number;
-  unpackedBytes: number;
-  nodeModulesBytes: number;
-  packageCount: number;
-  /** Top-level `node_modules` entries by size, largest first. */
-  topPackages: Array<{ name: string; bytes: number }>;
-  /** Kept in results.json only: too noisy to compare (network, pnpm's own caches). */
-  installSeconds: number;
-  startupMs: number;
-}
 
 function packLocal(dest: string): string {
   run('pnpm', ['run', 'build'], repoRoot);
@@ -231,7 +219,10 @@ async function fetchTarball(version: string, dest: string): Promise<string> {
   return tgz;
 }
 
-async function install(spec: string, work: string): Promise<Install> {
+/** An install on disk: what the artifact records, plus where to run it. */
+type RunnableInstall = Install & { cli: string };
+
+async function install(spec: string, work: string): Promise<RunnableInstall> {
   const dir = join(work, 'installs', spec);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -300,7 +291,7 @@ async function install(spec: string, work: string): Promise<Install> {
     packageCount: topPackages.length,
     topPackages: topPackages.slice(0, 8),
     installSeconds,
-    startupMs: median(startups),
+    startupMs: startups,
   };
 }
 
@@ -328,35 +319,6 @@ function checkout(
 
 // ── Runs ─────────────────────────────────────────────────────────────────────
 
-type CacheState = 'none' | 'cold' | 'warm';
-
-interface Sample {
-  wallSeconds: number;
-  peakRssMb: number;
-  exitCode: number;
-  stdoutBytes: number;
-}
-
-interface Measurement {
-  /** The install's label, unique per run. */
-  version: string;
-  repo: BenchRepo['id'];
-  scenario: ScenarioId;
-  format: 'json' | 'human';
-  cache: CacheState;
-  samples: Sample[];
-  cacheBytes: number;
-  cacheFiles: number;
-  /** JSON runs only. */
-  json?: {
-    prettyBytes: number;
-    minifiedBytes: number;
-    gzipBytes: number;
-    packages: number;
-    topLevelBytes: Record<string, number>;
-  };
-}
-
 /** Loaded with `--import` so the child reports its own peak RSS on exit. */
 const RSS_PRELOAD = `
 import { writeFileSync } from 'node:fs';
@@ -366,7 +328,7 @@ process.on('exit', () => {
 `;
 
 function runOnce(
-  inst: Install,
+  inst: RunnableInstall,
   cwd: string,
   args: string[],
   home: string,
@@ -433,7 +395,7 @@ function describeJson(stdout: string): Measurement['json'] {
 }
 
 function measure(
-  inst: Install,
+  inst: RunnableInstall,
   repo: BenchRepo,
   repoDir: string,
   scenario: Scenario,
@@ -496,7 +458,6 @@ function measure(
     }
     const cache = dirSize(join(home, '.hermex'));
     const m: Measurement = {
-      version: inst.label,
       repo: repo.id,
       scenario: scenario.id,
       format: step.format,
@@ -508,7 +469,7 @@ function measure(
     };
     log(
       `  ${inst.label} ${repo.id} ${scenario.id} ${step.format}/${step.cache}: ` +
-        `${median(samples.map((s) => s.wallSeconds)).toFixed(2)} s, ` +
+        `${Math.min(...samples.map((s) => s.wallSeconds)).toFixed(2)} s, ` +
         `${Math.max(...samples.map((s) => s.peakRssMb)).toFixed(0)} MB`,
     );
     out.push(m);
@@ -516,203 +477,77 @@ function measure(
   return out;
 }
 
-// ── Report ───────────────────────────────────────────────────────────────────
-
-const mb = (b: number): string => `${(b / 1e6).toFixed(1)} MB`;
-const kb = (b: number): string =>
-  `${Math.round(b / 1e3).toLocaleString('en-US')} KB`;
-const secs = (s: number): string =>
-  s < 10 ? `${s.toFixed(2)} s` : `${s.toFixed(1)} s`;
-
-function table(header: string[], rows: string[][]): string {
-  return [
-    `| ${header.join(' | ')} |`,
-    `| ${header.map(() => '---').join(' | ')} |`,
-    ...rows.map((r) => `| ${r.join(' | ')} |`),
-  ].join('\n');
-}
-
-function renderReport(
-  installs: Install[],
-  repos: Array<BenchRepo & { files: number }>,
-  results: Measurement[],
-): string {
-  const find = (
-    v: string,
-    repo: string,
-    sc: ScenarioId,
-    format: string,
-    cache: CacheState,
-  ) =>
-    results.find(
-      (m) =>
-        m.version === v &&
-        m.repo === repo &&
-        m.scenario === sc &&
-        m.format === format &&
-        m.cache === cache,
-    );
-  const cell = (
-    m: Measurement | undefined,
-    pick: (m: Measurement) => string,
-  ): string => (m ? pick(m) : '—');
-  const wall = (m: Measurement) =>
-    secs(median(m.samples.map((s) => s.wallSeconds)));
-  const rss = (m: Measurement) =>
-    `${Math.max(...m.samples.map((s) => s.peakRssMb)).toFixed(0)} MB`;
-  const labels = installs.map((i) => i.label);
-
-  const parts: string[] = [
-    `# hermex benchmark: ${labels.join(' vs ')}`,
-    '',
-    `Node ${process.version}, ${process.platform}-${process.arch}, ${cpus().length} CPUs, ` +
-      `${Math.round(totalmem() / 2 ** 30)} GB RAM. Medians; network runs hit registry.npmjs.org.`,
-    '',
-    '## Install',
-    '',
-    table(
-      ['Metric', ...labels],
-      [
-        ['Tarball', ...installs.map((i) => kb(i.tarballBytes))],
-        ['hermex unpacked', ...installs.map((i) => kb(i.unpackedBytes))],
-        ['node_modules', ...installs.map((i) => mb(i.nodeModulesBytes))],
-        ['Packages', ...installs.map((i) => String(i.packageCount))],
-        [
-          'Startup (--version)',
-          ...installs.map((i) => `${Math.round(i.startupMs)} ms`),
-        ],
-      ],
-    ),
-    '',
-    'Largest packages:',
-    '',
-    ...installs.map(
-      (i) =>
-        `- ${i.label}: ${i.topPackages
-          .slice(0, 5)
-          .map((p) => `${p.name} ${mb(p.bytes)}`)
-          .join(', ')}`,
-    ),
-    '',
-    '## Repos',
-    '',
-    table(
-      ['Repo', 'Commit', 'Source files'],
-      repos.map((r) => [
-        `${r.id}: ${r.name}`,
-        r.sha.slice(0, 7),
-        r.files.toLocaleString('en-US'),
-      ]),
-    ),
-  ];
-
-  for (const sc of SCENARIOS) {
-    const caches: CacheState[] = sc.network ? ['cold', 'warm'] : ['none'];
-    const scRows = repos.flatMap((r) =>
-      caches.map((c) => {
-        const ms = installs.map((i) => find(i.label, r.id, sc.id, 'json', c));
-        return [
-          `${r.id}${c === 'none' ? '' : `, ${c}`}`,
-          ...ms.map((m) => cell(m, wall)),
-          ...ms.map((m) => cell(m, rss)),
-          // One cache file per package fetched from the registry.
-          ...(sc.network
-            ? ms.map((m) => cell(m, (x) => String(x.cacheFiles)))
-            : []),
-          ...(sc.network
-            ? ms.map((m) => cell(m, (x) => mb(x.cacheBytes)))
-            : []),
-        ];
-      }),
-    );
-    if (scRows.every((row) => row.slice(1).every((c) => c === '—'))) continue;
-    parts.push(
-      '',
-      `## ${sc.title}`,
-      '',
-      table(
-        [
-          'Repo',
-          ...labels.map((l) => `Time ${l}`),
-          ...labels.map((l) => `Memory ${l}`),
-          ...(sc.network ? labels.map((l) => `Lookups ${l}`) : []),
-          ...(sc.network ? labels.map((l) => `Cache ${l}`) : []),
-        ],
-        scRows,
-      ),
-    );
-  }
-
-  const sizeRows = repos.flatMap((r) =>
-    SCENARIOS.map((sc) => {
-      const cache: CacheState = sc.network ? 'warm' : 'none';
-      const js = installs.map((i) => find(i.label, r.id, sc.id, 'json', cache));
-      const hu = installs.map((i) =>
-        find(i.label, r.id, sc.id, 'human', cache),
-      );
-      return [
-        `${r.id}, ${sc.id}`,
-        ...js.map((m) => cell(m, (x) => kb(x.json?.prettyBytes ?? 0))),
-        ...js.map((m) => cell(m, (x) => kb(x.json?.gzipBytes ?? 0))),
-        ...hu.map((m) => cell(m, (x) => kb(x.samples[0].stdoutBytes))),
-      ];
-    }),
-  );
-  parts.push(
-    '',
-    '## Output size',
-    '',
-    table(
-      [
-        'Repo, scenario',
-        ...labels.map((l) => `JSON ${l}`),
-        ...labels.map((l) => `JSON gzip ${l}`),
-        ...labels.map((l) => `Console ${l}`),
-      ],
-      sizeRows.filter((row) => row.slice(1).some((c) => c !== '—')),
-    ),
-    '',
-  );
-  return parts.join('\n');
-}
-
 // ── Main ─────────────────────────────────────────────────────────────────────
+
+/** Line endings are normalized, so a Windows checkout has the same checksum. */
+function ownChecksum(): string {
+  const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  return createHash('sha256')
+    .update(source.replaceAll('\r\n', '\n'))
+    .digest('hex');
+}
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
-  mkdirSync(opts.out, { recursive: true });
+  const generatorSha256 = ownChecksum();
   mkdirSync(opts.work, { recursive: true });
   const log = (line: string) => process.stderr.write(`${line}\n`);
-
-  log(`Installing ${opts.versions.join(', ')}`);
-  const installs: Install[] = [];
-  for (const v of opts.versions) installs.push(await install(v, opts.work));
 
   const repos = opts.repos.map((repo) => {
     log(`Checking out ${repo.name}@${repo.sha.slice(0, 7)}`);
     return { ...repo, ...checkout(repo, opts.work) };
   });
 
-  const results: Measurement[] = [];
-  for (const repo of repos) {
-    for (const scenario of SCENARIOS) {
-      if (scenario.network && !opts.network) continue;
-      for (const inst of installs) {
-        results.push(...measure(inst, repo, repo.dir, scenario, opts, log));
+  for (const spec of opts.versions) {
+    log(`Installing ${spec}`);
+    const { cli, ...installed } = await install(spec, opts.work);
+
+    const date = new Date().toISOString();
+    const results: Measurement[] = [];
+    for (const repo of repos) {
+      for (const scenario of SCENARIOS) {
+        if (scenario.network && !opts.network) continue;
+        results.push(
+          ...measure(
+            { cli, ...installed },
+            repo,
+            repo.dir,
+            scenario,
+            opts,
+            log,
+          ),
+        );
       }
     }
-  }
 
-  const stripped = repos.map(({ prepare: _prepare, dir: _dir, ...r }) => r);
-  writeFileSync(
-    join(opts.out, 'results.json'),
-    `${JSON.stringify({ node: process.version, installs, repos: stripped, results }, null, 2)}\n`,
-  );
-  writeFileSync(
-    join(opts.out, 'report.md'),
-    renderReport(installs, repos, results),
-  );
-  log(`Wrote ${join(opts.out, 'report.md')}`);
+    const artifact: BenchmarkArtifact = {
+      date,
+      node: process.version,
+      machine: {
+        platform: `${process.platform}-${process.arch}`,
+        cpuModel: cpus()[0].model.trim(),
+        cpus: cpus().length,
+        memoryGb: Math.round(totalmem() / 2 ** 30),
+      },
+      generatorSha256,
+      install: installed,
+      repos: repos.map(({ id, name, url, sha, files }) => ({
+        id,
+        name,
+        url,
+        sha,
+        files,
+      })),
+      results,
+    };
+    const dir = join(opts.out, installed.label);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'results.json'),
+      `${JSON.stringify(artifact, null, 2)}\n`,
+    );
+    log(`Wrote ${join(dir, 'results.json')}`);
+  }
 }
 
 await main();
