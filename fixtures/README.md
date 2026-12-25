@@ -122,6 +122,31 @@ documents and serves them on localhost; `configs/release-age.config.ts`
 points at the server via `HERMEX_FIXTURE_REGISTRY` and falls back to the
 real registry so it is still runnable by hand.
 
+## Unit test or output review?
+
+**Unit tests** (`tests/`) prove logic: every branch, edge case and regression.
+**Output review cases** (`cases.ts`) prove what a person or a script sees: the
+printed report, the JSON, the exit code. There are few of them on purpose, and
+they never replace a unit test.
+
+| Your change | Unit tests | Output review |
+| --- | --- | --- |
+| Adds or fixes logic, same output | Yes | Nothing to add. Expect 0 changed cases. |
+| Changes what existing output says | Yes | An existing case must show it. If 0 cases changed, extend a fixture that a case already uses (a timeline, a repo, a config). |
+| Adds a rule, an option or an exit path that changes output | Yes | One new case, or an existing case extended to show it. Add a second for JSON only if the JSON gains something the first case can't show. |
+| Adds an edge case of something already covered | Yes | Nothing to add. |
+
+- Build a new case on an existing one and change one thing, so comparing the two
+  shows only the new behavior. `comply-release-age` and
+  `comply-release-age-latest-patch` are such a pair.
+- Add an invariant only for something that must never happen in any case, not to
+  check one feature.
+
+Example (#198): the fix changed the default Minimum target, but 0 cases changed
+until the `react` timeline was extended. The new `target: 'latest-patch'` option
+got one new case. Its edge cases, such as no release clearing the breach, are
+unit tests only.
+
 ## Running the output review
 
 ```bash
