@@ -6,9 +6,9 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-39 cases · 11 changed · 0 invariant breach(es)
+40 cases · 12 changed · 0 invariant breach(es)
 
-Reference: `d9d9159` — reused from cache.
+Reference: `2852675` — reused from cache.
 
 ## Changed
 
@@ -25,6 +25,7 @@ Reference: `d9d9159` — reused from cache.
 | [`lockfile-yarn`](./lockfile-yarn.html) | **changed** <span class="or-add">+1</span> <span class="or-del">−0</span> | yarn.lock produces the same inventory as its siblings. |
 | [`lockfile-pnpm`](./lockfile-pnpm.html) | **changed** <span class="or-add">+1</span> <span class="or-del">−0</span> | pnpm-lock.yaml produces the same inventory as its siblings. |
 | [`lockfile-pnpm-boot`](./lockfile-pnpm-boot.html) | **changed** <span class="or-add">+1</span> <span class="or-del">−0</span> | pnpm 12's two-document pnpm-lock.yaml (a boot document for pnpm itself, then the project lockfile) produces the same inventory as its siblings, with pnpm's own binaries left out (#142). |
+| [`versus-pooled-json`](./versus-pooled-json.html) | **changed** <span class="or-add">+1</span> <span class="or-del">−0</span> | The JSON for pooled and named versus sides: members[] on each pooled side, and name on the two named ones (#274). packageName stays the joined patterns whether or not a side has a name. |
 
 ## Unchanged (28)
 
@@ -53,7 +54,7 @@ Reference: `d9d9159` — reused from cache.
 | [`release-age-tree-scope`](./release-age-tree-scope.html) | unchanged | scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219). |
 | [`comply-workspaces`](./comply-workspaces.html) | unchanged | A dependency declared only by a workspace package is direct: the default scope: root fails on the worse of the two react versions, and no-packages catches a moment that nothing imports. The linked @hermex/ui is listed but not looked up (#271). |
 | [`comply-overrides`](./comply-overrides.html) | unchanged | Repo-scoped overrides re-scope severities: one rule downgraded to warn, one switched off and gone from the table. |
-| [`versus-pooled`](./versus-pooled.html) | unchanged | A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group. |
+| [`versus-pooled`](./versus-pooled.html) | unchanged | A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group. The fourth group is the third with named sides (#274): same numbers, labelled Old UI and New UI. |
 | [`comply-plugins`](./comply-plugins.html) | unchanged | Plugin findings are first-class (#102, #166): the linter plugin's error sorts to the top of the Rules table, above hermex's own warning, and fails the run. The second plugin prints the findings it was given, and that list must be in the same order as the table: errors, then warnings, then info. |
 | [`parse-errors`](./parse-errors.html) | unchanged | The parse-error report, scoped to a repo of nothing but an unparseable file so the block is not buried (#13). |
 | [`comply-color`](./comply-color.html) | unchanged | The coloured path a developer actually sees in a terminal. Captured raw, so escape sequences are part of the diff. |
