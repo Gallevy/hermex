@@ -8,7 +8,6 @@ title: "Hermex Output Review"
 What the hermex CLI actually printed, one page per case, published per pull request by `.github/workflows/output-review.yaml`.
 
 - [Pull request #249](./output-review/pr-249/index.html)
-- [Pull request #263](./output-review/pr-263/index.html)
 - [Pull request #264](./output-review/pr-264/index.html)
 - [Pull request #265](./output-review/pr-265/index.html)
 - [Pull request #266](./output-review/pr-266/index.html)
