@@ -10,9 +10,10 @@ import type { PackageDistribution } from '../utils/aggregator';
 import { enrichFromRegistry } from '../npm-registry/enricher';
 import { detectDeprecatedPackages } from '../utils/package-rules';
 import {
-  evaluateOutdatedPackages,
+  assessOutdatedPackages,
   registryConnection,
 } from './no-outdated-packages';
+import type { PendingUpgradeEntry } from './no-outdated-packages';
 import type { RuleViolation } from './shared';
 
 /**
@@ -44,6 +45,7 @@ function isEnforced(packageName: string, rules: ResolvedRulesConfig): boolean {
 export interface RegistryRulesResult {
   enriched: PackageDistribution[];
   violations: RuleViolation[];
+  pendingUpgrades: PendingUpgradeEntry[];
   /** Packages the registry doesn't have. */
   notFound: number;
   /** Packages whose lookup failed. */
@@ -68,15 +70,18 @@ export async function evaluateRegistryRules(
     registryConnection(config.registry),
   );
 
+  const outdated = assessOutdatedPackages(enriched, releaseAgeRules);
+
   return {
     enriched,
     violations: [
-      ...evaluateOutdatedPackages(enriched, releaseAgeRules),
+      ...outdated.violations,
       ...detectDeprecatedPackages(
         enriched,
         config.rules['no-deprecated-packages'],
       ),
     ],
+    pendingUpgrades: outdated.pendingUpgrades,
     notFound,
     lookupsFailed: failed.length,
     enforcedLookupsFailed: failed.filter((name) =>

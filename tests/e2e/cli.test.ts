@@ -743,6 +743,7 @@ describe('package inventory axes (end to end)', () => {
       'components',
       'versus',
       'ruleViolations',
+      'pendingUpgrades',
       'compliance',
     ]);
   });

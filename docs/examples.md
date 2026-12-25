@@ -859,6 +859,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `components` | Every component found, with its source package, usage count and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |
 | `ruleViolations` | **Every rule hit, in one list** — `no-files`, `require-files`, `max-file-size`, `require-packages`, `no-packages`, `no-deprecated-packages`, `require-scripts`, `require-package-fields`, `no-package-fields`, `require-engine-version`, `require-codeowners`, `no-outdated-packages`. Filter on `ruleId`. |
+| `pendingUpgrades` | `no-outdated-packages` upgrades coming due, with `daysRemaining`. Never part of the verdict. |
 | `compliance` | The canonical verdict — see above. |
 
 `ruleViolations` is the single source of truth for rule hits. Entries share a common shape (`ruleId`, `severity`, `patterns`, `message?`, `matchedFiles`) and add per-type fields where they apply: `packageName` for `no-packages`, `packageName`/`deprecated` for `no-deprecated-packages`, `fieldPath`/`actualValue` for the package-field rules, `maxSizeBytes`/`oversizeFiles` for `max-file-size`, `installedRange`/`requiredRange` for `require-engine-version`, `measuredVersion`/`overdueTier`/`scope` for `no-outdated-packages`.
@@ -919,6 +920,22 @@ Every resolved copy is listed, direct and nested alike, flagged but unranked. `i
 ```
 
 `measuredVersion` is the copy the verdict was measured against — the direct one under `scope: 'root'` (the worst one if workspaces differ), the worst offending one under `'tree'`. `overdueTier` is `'minor'` or `'major'`; a breached *patch* tier reports `'minor'`, since the tier names how far the upgrade moves you and patch and minor are the same answer to "is this breaking". `daysOverdue` is how far past its threshold the governing tier is. `target` is the version to upgrade to under the entry's `target` strategy; adopting it always makes the package compliant.
+
+**`pendingUpgrades[]` is the countdown**: the "due in N days" the Packages table prints, for packages with nothing overdue yet. One entry per package, soonest first, taken from the entry that governs it, overrides included:
+
+```jsonc
+{
+  "packageName": "@acme/ui",
+  "severity": "error",
+  "measuredVersion": "1.0.0",
+  "version": "1.1.0",
+  "semverBump": "minor",
+  "thresholdDays": 60,
+  "daysRemaining": 20
+}
+```
+
+`severity` is what the package will be reported at once it is due, `thresholdDays` is the governing entry's threshold for that tier, and `version` is the tier's newest release. An overdue package is in `ruleViolations` instead, and an entry at `severity: 'off'` gets neither. Pending upgrades never count toward `compliance`.
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 

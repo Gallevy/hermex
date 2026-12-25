@@ -222,7 +222,7 @@ the release dates are in `packages[].releases`:
 | `minCompliantVersion`, `minCompliantBump`, `minCompliantReleasedDaysAgo` | `target.version`, `target.semverBump`, `target.releasedDaysAgo` on the violation |
 | `minCompliantInWindow` | removed. `target` always clears the breach. |
 | `upgrades[]` | `releases.resolved[].tiers`, with the oldest and newest release of each bump |
-| `pendingUpgrade` | removed. Days left are your threshold minus `tiers.<bump>.oldest.releasedDaysAgo`. |
+| `pendingUpgrade` | the top-level `pendingUpgrades[]`, one entry per package, with `daysRemaining` and `thresholdDays` |
 | `latestVersion`, `latestReleasedDaysAgo` | the same names under `releases` |
 | `deprecated` | `packages[].deprecated` |
 | `evaluatedVersions`, `advisoryBreaches` | removed. `releases.resolved[]` lists every installed copy. |

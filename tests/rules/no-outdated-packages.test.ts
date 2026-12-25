@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assessOutdatedPackages,
   assessPackage,
   evaluateOutdatedPackages,
   registryConnection,
@@ -522,5 +523,76 @@ describe('evaluateOutdatedPackages', () => {
       violations.find((v) => 'packageName' in v && v.packageName === name);
     expect(byName('@acme/ui')?.severity).toBe('error');
     expect(byName('lodash')?.severity).toBe('warn');
+  });
+});
+
+describe('assessOutdatedPackages — pending upgrades (#232)', () => {
+  const comingDue = (name: string, daysAgo: number) =>
+    createMockPackage(name, {
+      version: '1.0.0',
+      releases: withNewer('1.1.0', daysAgo, 'minor'),
+    });
+
+  it('lists a package coming due with the countdown the table prints', () => {
+    const { violations, pendingUpgrades } = assessOutdatedPackages(
+      [comingDue('acme', 40)],
+      [rule('error')],
+    );
+    expect(violations).toEqual([]);
+    expect(pendingUpgrades).toEqual([
+      {
+        packageName: 'acme',
+        severity: 'error',
+        measuredVersion: '1.0.0',
+        version: '1.1.0',
+        semverBump: 'minor',
+        thresholdDays: 45,
+        daysRemaining: 5,
+      },
+    ]);
+  });
+
+  // The use case from #232: one package, two entries, two countdowns. The
+  // facts alone can't tell them apart.
+  it('takes the threshold and severity from the governing entry', () => {
+    const looser: ResolvedReleaseAgeRuleConfig = {
+      ...rule('warn', ['@acme/*']),
+      thresholds: { patch: false, minor: 60, major: 60 },
+    };
+    const [entry] = assessOutdatedPackages(
+      [comingDue('@acme/ui', 40)],
+      [rule('error'), looser],
+    ).pendingUpgrades;
+    expect(entry).toMatchObject({
+      severity: 'warn',
+      thresholdDays: 60,
+      daysRemaining: 20,
+    });
+  });
+
+  it('leaves out overdue packages, which are violations instead', () => {
+    const overdue = createMockPackage('acme', {
+      version: '1.0.0',
+      releases: withNewer('2.0.0', 100),
+    });
+    const result = assessOutdatedPackages([overdue], [rule('error')]);
+    expect(result.violations).toHaveLength(1);
+    expect(result.pendingUpgrades).toEqual([]);
+  });
+
+  it('leaves out off entries and an unconfigured rule', () => {
+    const pkg = comingDue('acme', 40);
+    expect(
+      assessOutdatedPackages([pkg], [rule('off')]).pendingUpgrades,
+    ).toEqual([]);
+    expect(assessOutdatedPackages([pkg], []).pendingUpgrades).toEqual([]);
+  });
+
+  it('sorts soonest first, then by name', () => {
+    const names = assessOutdatedPackages(
+      [comingDue('zod', 40), comingDue('b', 10), comingDue('a', 10)],
+      [rule('warn')],
+    ).pendingUpgrades.map((p) => p.packageName);
+    expect(names).toEqual(['zod', 'a', 'b']);
   });
 });

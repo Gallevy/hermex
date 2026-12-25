@@ -53,6 +53,7 @@ function makeAggregated(
     packageDistribution: [],
     versusResults: [],
     ruleViolations: [],
+    pendingUpgrades: [],
     coverage: FULL_COVERAGE,
     ...overrides,
   };

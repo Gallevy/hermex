@@ -7,6 +7,7 @@ import {
 } from '../utils/package-rules';
 import { evaluateRules } from './evaluator';
 import { evaluateRegistryRules, needsRegistry } from './registry-rules';
+import type { PendingUpgradeEntry } from './no-outdated-packages';
 import type { RuleViolation } from './shared';
 
 /**
@@ -34,6 +35,8 @@ export interface RunRulesOptions {
 export interface RuleRunResult {
   /** Every violation hermex itself computes. Complete — plugins append to it, they are not part of it. */
   violations: RuleViolation[];
+  /** Upgrades coming due under `no-outdated-packages`; empty when it didn't run. */
+  pendingUpgrades: PendingUpgradeEntry[];
   /** Registry-enriched when a registry-backed rule ran; the input list unchanged otherwise. */
   packages: PackageDistribution[];
   /** Packages the registry doesn't have; 0 when no rule needed the registry. */
@@ -70,6 +73,7 @@ export async function runRules({
   if (!needsRegistry(config.rules)) {
     return {
       violations,
+      pendingUpgrades: [],
       packages,
       notFound: 0,
       lookupsFailed: 0,
@@ -83,6 +87,7 @@ export async function runRules({
   const {
     enriched,
     violations: registryViolations,
+    pendingUpgrades,
     notFound,
     lookupsFailed,
     enforcedLookupsFailed,
@@ -92,6 +97,7 @@ export async function runRules({
 
   return {
     violations: [...violations, ...registryViolations],
+    pendingUpgrades,
     packages: enriched,
     notFound,
     lookupsFailed,
