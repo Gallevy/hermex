@@ -70,8 +70,8 @@ function artifact(
 const old = artifact('2.11.1', 16, 100_000);
 
 function section(html: string, id: string): string {
-  const start = html.indexOf(`<section id="${id}">`);
-  return html.slice(start, html.indexOf('</section>', start));
+  const start = html.indexOf(`<details id="${id}">`);
+  return html.slice(start, html.indexOf('</details>', start));
 }
 
 describe('comparing two benchmark artifacts', () => {
@@ -108,11 +108,21 @@ describe('comparing two benchmark artifacts', () => {
     );
   });
 
-  it('does not call more output a regression', () => {
+  it('colors a change in output size, but leaves it out of the summary', () => {
     const html = renderComparison(old, artifact('3.0.0', 16, 300_000));
     expect(section(html, 'json')).toContain(
-      '<span class="badge changed">+200%</span>',
+      '<span class="badge worse">+200%</span>',
     );
+    expect(section(html, 'json')).toContain('1 higher');
+    expect(html).toMatch(/<p class="pick">.*<\/b> \d+ same\. /);
+  });
+
+  it('leads with an overview and keeps every section collapsed', () => {
+    const html = renderComparison(old, artifact('3.0.0', 32, 1));
+    const overview = html.slice(0, html.indexOf('<details'));
+    expect(overview).toContain('Scan time, no config');
+    expect(overview).toContain('Biggest regressions');
+    expect(html).not.toMatch(/<details[^>]* open/);
   });
 
   it('does not judge times from different machines', () => {
@@ -141,7 +151,7 @@ describe('comparing two benchmark artifacts', () => {
 describe('the page of one version', () => {
   it('shows its numbers and where they came from', () => {
     const html = renderVersion(old);
-    expect(html).toContain('takes 16.0 s');
+    expect(html).toContain('16.0 s');
     expect(html).toContain('CPU A, 4 CPUs');
     expect(html).toContain(old.generatorSha256);
   });

@@ -50,7 +50,10 @@ const show = async () => {
     const artifacts = await Promise.all([load(from.value), load(to.value)]);
     // A slower, older request must not replace the current choice.
     if (request !== latest) return;
+    // Lines that the reader opened stay open for the next comparison.
+    const open = [...report.querySelectorAll('details[open]')].map((d) => d.id);
     report.innerHTML = renderComparison(...artifacts);
+    for (const id of open) document.getElementById(id)?.setAttribute('open', '');
   } catch (error) {
     if (request === latest) report.textContent = 'Could not load the results. ' + error.message;
   }
@@ -98,10 +101,10 @@ function renderIndex(artifacts: BenchmarkArtifact[]): string {
 <label>with <select id="to">${options(labels.at(-1))}</select></label>
 <button id="swap" type="button">Swap</button>
 </div>
-<div id="report"><main><p>Loading the results.</p></main></div>
+<div id="report"><header><p>Loading the results.</p></header></div>
 <section>
 <h2>Every measured version</h2>
-<div class="scroll"><table class="list">
+<div class="pane list" tabindex="0"><table>
 <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Machine</th><th scope="col">Benchmark script</th></tr></thead>
 <tbody>${[...artifacts]
       .reverse()
