@@ -132,11 +132,8 @@ Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):
 │ Metric              │ Count │
 ├─────────────────────┼───────┤
 │ Files Analyzed      │ 46    │
-├─────────────────────┼───────┤
 │ External Packages   │ 0     │
-├─────────────────────┼───────┤
 │ External Components │ 0     │
-├─────────────────────┼───────┤
 │ Total Usages        │ 0     │
 └─────────────────────┴───────┘
 ```
