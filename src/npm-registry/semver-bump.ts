@@ -1,4 +1,4 @@
-import semver from 'semver';
+import semver, { type SemVer } from 'semver';
 import type { SemverBump } from './types';
 
 /**
@@ -6,7 +6,10 @@ import type { SemverBump } from './types';
  * newer release of the same package line semver can classify. Prerelease
  * steps fold into their release tier.
  */
-export function classifyBump(from: string, to: string): SemverBump | null {
+export function classifyBump(
+  from: string | SemVer,
+  to: string | SemVer,
+): SemverBump | null {
   const diff = semver.diff(from, to);
   if (!diff) return null;
   if (diff === 'patch' || diff === 'prepatch') return 'patch';
