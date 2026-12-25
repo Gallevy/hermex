@@ -151,10 +151,10 @@ interface Section {
   /** Relative change that still counts as noise. */
   tolerance: number;
   /**
-   * False where a higher number isn't worse, for example more registry
-   * lookups because more packages are checked.
+   * Whether the summary counts it. False where a higher number can be intended,
+   * for example more registry lookups because more packages are checked.
    */
-  lowerIsBetter: boolean;
+  inSummary: boolean;
   /** Depends on how fast the machine is. */
   isTime?: boolean;
   /** Rows are repos, rather than named measurements. */
@@ -266,7 +266,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
       note: 'Median wall time of hermex scan with JSON output. First runs fetch from the npm registry, so they vary with the network and take longer when a version looks up more packages.',
       format: seconds,
       tolerance: 0.1,
-      lowerIsBetter: true,
+      inSummary: true,
       byRepo: true,
       isTime: true,
       groups: groups(STEPS, 'json', (m) => {
@@ -284,7 +284,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
       note: 'Highest resident memory of any run.',
       format: megabytes,
       tolerance: 0.1,
-      lowerIsBetter: true,
+      inSummary: true,
       byRepo: true,
       groups: groups(STEPS, 'json', (m) => {
         const rss = m.samples.map((s) => s.peakRssMb);
@@ -301,7 +301,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
       note: 'What a user downloads and keeps on disk.',
       format: bytes,
       tolerance: 0.02,
-      lowerIsBetter: true,
+      inSummary: true,
       groups: [
         {
           title: 'On disk',
@@ -319,7 +319,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
       note: 'Median time of hermex --version.',
       format: milliseconds,
       tolerance: 0.1,
-      lowerIsBetter: true,
+      inSummary: true,
       isTime: true,
       groups: [
         {
@@ -343,7 +343,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
       note: 'Size of ~/.hermex/cache after a run.',
       format: bytes,
       tolerance: 0.02,
-      lowerIsBetter: true,
+      inSummary: true,
       byRepo: true,
       groups: groups(
         withRegistry,
@@ -355,10 +355,10 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
     {
       id: 'lookups',
       title: 'Packages looked up',
-      note: 'Registry requests on a first run. More is not worse: it can mean that more packages are checked.',
+      note: 'Registry requests on a first run. Not counted in the summary, because more lookups can mean that more packages are checked.',
       format: count,
       tolerance: 0,
-      lowerIsBetter: false,
+      inSummary: false,
       byRepo: true,
       // One cache file per package fetched from the registry.
       groups: groups(
@@ -371,10 +371,10 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
     {
       id: 'json',
       title: 'JSON output',
-      note: 'Uncompressed. More is not worse: it can mean that more is reported.',
+      note: 'Uncompressed. Not counted in the summary, because more output can mean that more is reported.',
       format: bytes,
       tolerance: 0.02,
-      lowerIsBetter: false,
+      inSummary: false,
       byRepo: true,
       groups: groups(
         onePerScenario,
@@ -389,10 +389,10 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
     {
       id: 'console',
       title: 'Console output',
-      note: 'Text printed without --format json. More is not worse: it can mean that more is reported.',
+      note: 'Text printed without --format json. Not counted in the summary, because more output can mean that more is reported.',
       format: bytes,
       tolerance: 0.02,
-      lowerIsBetter: false,
+      inSummary: false,
       byRepo: true,
       groups: groups(
         onePerScenario,
@@ -407,7 +407,7 @@ function buildSections(artifacts: BenchmarkArtifact[]): Section[] {
 
 // ── The change from one version to another ────────────────────────────────────
 
-/** `changed` is a difference that isn't judged as better or worse. */
+/** Lower is better. `changed` is a difference between runs that don't compare. */
 type Verdict = 'better' | 'worse' | 'same' | 'changed';
 
 interface Change {
@@ -419,7 +419,7 @@ interface Change {
 }
 
 const isJudged = (section: Section, basis: Comparability): boolean =>
-  section.lowerIsBetter && basis.rows && (basis.times || !section.isTime);
+  basis.rows && (basis.times || !section.isTime);
 
 /** Whether some run of one version was as fast, or as small, as one of the other. */
 function overlaps(a: number[] = [], b: number[] = []): boolean {
@@ -520,52 +520,114 @@ const badge = (change: Change | undefined): string =>
     ? `<span class="badge ${change.verdict}">${change.text}</span>`
     : '<span class="badge same">n/a</span>';
 
-/** What the page leads with: the scan time of the biggest repo, no config. */
-function headlineRow(sections: Section[]): Row | undefined {
-  return sections.find((s) => s.id === 'time')?.groups[0].rows.at(-1);
+interface NamedRow {
+  label: string;
+  section: Section;
+  row: Row;
 }
 
-/** Counts, then the biggest regression of each kind of measurement. */
-function renderSummary(
-  names: string[],
-  sections: Section[],
-  basis: Comparability,
-): string {
-  const judged = sections
-    .filter((s) => isJudged(s, basis))
-    .map((section) => ({
-      section,
-      changes: section.groups.flatMap((group) =>
-        group.rows.flatMap((row) => {
-          const change = compare(row, section, basis);
-          const where = section.byRepo
-            ? `${row.label} repo, ${group.title[0].toLowerCase()}${group.title.slice(1)}`
-            : row.label;
-          return change ? [{ ...change, where }] : [];
-        }),
-      ),
-    }));
-  if (judged.length === 0) return '';
+/** The few numbers that lead the page: the biggest repo, then the install. */
+function overviewRows(sections: Section[]): {
+  scans: NamedRow[];
+  install: NamedRow[];
+} {
+  // The last row of a group is the biggest repo.
+  const pick = (id: string, group: number, at: number, label: string) => {
+    const section = sections.find((s) => s.id === id);
+    const row = section?.groups[group]?.rows.at(at);
+    return section && row ? [{ label, section, row }] : [];
+  };
+  return {
+    scans: [
+      ...pick('time', 0, -1, 'Scan time, no config'),
+      ...pick('time', 1, -1, 'Scan time, release age, first run'),
+      ...pick('time', 2, -1, 'Scan time, release age, repeat run'),
+      ...pick('memory', 0, -1, 'Peak memory, no config'),
+      ...pick('console', 0, -1, 'Console output, no config'),
+    ],
+    install: [
+      ...pick('install', 0, 0, 'Package download'),
+      ...pick('install', 0, 2, 'Installed node_modules'),
+    ],
+  };
+}
 
-  const all = judged.flatMap((j) => j.changes);
-  const total = (verdict: Verdict) =>
-    all.filter((c) => c.verdict === verdict).length;
-  const worst = judged
-    .flatMap(({ section, changes }) => {
-      const top = changes
-        .filter((c) => c.verdict === 'worse')
-        .sort((a, b) => b.to / b.from - a.to / a.from)[0];
-      return top
+const allRows = (section: Section): NamedRow[] =>
+  section.groups.flatMap((group) =>
+    group.rows.map((row) => ({
+      section,
+      row,
+      label: section.byRepo
+        ? `${row.label} repo, ${group.title[0].toLowerCase()}${group.title.slice(1)}`
+        : row.label,
+    })),
+  );
+
+/**
+ * `14 better, 1 worse`: the changes in some rows, without the zeros. Rows that
+ * the summary leaves out are only `lower` or `higher`.
+ */
+function tally(rows: NamedRow[], basis: Comparability): string {
+  const verdicts = rows.map((r) => compare(r.row, r.section, basis)?.verdict);
+  const isCounted = rows.every((r) => r.section.inSummary);
+  return (
+    [
+      ['better', isCounted ? 'better' : 'lower'],
+      ['same', 'same'],
+      ['worse', isCounted ? 'worse' : 'higher'],
+      ['changed', 'not comparable'],
+    ]
+      .map(([verdict, words]) => ({
+        words,
+        total: verdicts.filter((v) => v === verdict).length,
+      }))
+      .filter(({ total }) => total > 0)
+      .map(({ total, words }) => `${total} ${words}`)
+      .join(', ') || 'n/a'
+  );
+}
+
+/**
+ * `, looks up 100 packages instead of 7`: a first run that checks more packages
+ * does more work, so a regression there says so.
+ */
+function extraLookups(sections: Section[], { row }: NamedRow): string {
+  const of = (id: string) => sections.find((s) => s.id === id);
+  const group = [of('time'), of('memory')]
+    .flatMap((s) => s?.groups ?? [])
+    .find((g) => g.rows.includes(row));
+  if (!group?.title.endsWith(', first run')) return '';
+  const [before, after] =
+    of('lookups')
+      ?.groups.find((g) => group.title === `${g.title}, first run`)
+      ?.rows.find((r) => r.label === row.label)?.values ?? [];
+  return before && after && after.amount > before.amount
+    ? `, looks up ${count(after.amount)} packages instead of ${count(before.amount)}`
+    : '';
+}
+
+/** The biggest regression of each kind of measurement. */
+function regressions(sections: Section[], basis: Comparability): NamedRow[] {
+  return sections
+    .filter((s) => s.inSummary)
+    .flatMap((section) => {
+      const [worst] = allRows(section)
+        .flatMap((named) => {
+          const change = compare(named.row, section, basis);
+          return change?.verdict === 'worse'
+            ? [{ named, factor: change.to / change.from }]
+            : [];
+        })
+        .sort((a, b) => b.factor - a.factor);
+      return worst
         ? [
-            `<li><div><b>${section.title}.</b> ${top.where}</div><span>${section.format(top.from)} → ${section.format(top.to)} ${badge(top)}</span></li>`,
+            {
+              ...worst.named,
+              label: `${section.title}: ${worst.named.label[0].toLowerCase()}${worst.named.label.slice(1)}${extraLookups(sections, worst.named)}`,
+            },
           ]
         : [];
-    })
-    .join('');
-
-  return `<p class="summary"><b>${names[1]} against ${names[0]}:</b> ${total('better')} measurements are better, ${total('same')} the same and ${total('worse')} worse.</p>
-<p class="note">Counts ${basis.times ? 'time, startup, ' : ''}memory, install size and cache. ${basis.times ? 'Time and memory count' : 'Memory counts'} as the same within 10%, or when the runs of the two versions overlap. Sizes count as the same within 2%.</p>
-${worst ? `<h3>Biggest regression of each kind</h3>\n<ol>${worst}</ol>` : ''}`;
+    });
 }
 
 function renderCell(
@@ -577,86 +639,65 @@ function renderCell(
   return `<td${title}>${format(value.amount)}</td>`;
 }
 
-function renderTable(section: Section, head: string[], body: string): string {
-  return `<section id="${section.id}">
-<h2>${section.title}</h2>
-<p>${section.note}</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col"><span class="hidden">Measurement</span></th>${head.join('')}</tr></thead>
+function renderPane(head: string[], body: string, first = ''): string {
+  return `<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col">${first || '<span class="hidden">Measurement</span>'}</th>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
 ${body}
-</table></div>
-</section>`;
+</table></div>`;
+}
+
+/** A line that opens to show its numbers. */
+function renderDetails(
+  id: string,
+  title: string,
+  aside: string,
+  content: string,
+): string {
+  return `<details id="${id}"><summary><b>${title}</b><span>${aside}</span></summary>
+${content}
+</details>`;
 }
 
 /** One row per measurement, the two versions next to each other. */
-function renderPairTable(
+function renderPairs(
   names: string[],
-  section: Section,
+  groups: Array<{ title?: string; rows: NamedRow[] }>,
   basis: Comparability,
 ): string {
-  const body = section.groups
+  const body = groups
+    .filter((group) => group.rows.length > 0)
     .map((group) => {
       const rows = group.rows
         .map(
-          (row) =>
-            `<tr><th scope="row">${row.label}</th>${row.values
+          ({ label, section, row }) =>
+            `<tr><th scope="row">${label}</th>${row.values
               .map((v) => renderCell(v, section.format))
               .join('')}<td>${badge(compare(row, section, basis))}</td></tr>`,
         )
         .join('\n');
-      const title = section.byRepo
-        ? `<tr class="group"><th colspan="4" scope="colgroup"><span>${group.title}</span></th></tr>\n`
+      const title = group.title
+        ? `<tr class="group"><th colspan="4" scope="colgroup">${group.title}</th></tr>\n`
         : '';
       return `<tbody>\n${title}${rows}\n</tbody>`;
     })
     .join('\n');
-  return renderTable(
-    section,
-    [
-      `<th scope="col">${names[0]}</th>`,
-      `<th scope="col">${names[1]}</th>`,
-      '<th scope="col">Change</th>',
-    ],
-    body,
-  );
+  return renderPane([...names, 'Change'], body);
 }
 
 /** One version: a row per scenario and a column per repo. */
-function renderVersionTable(
-  artifact: BenchmarkArtifact,
-  section: Section,
-): string {
-  if (!section.byRepo) {
-    const rows = section.groups[0].rows;
-    return renderTable(
-      section,
-      ['<th scope="col">Measured</th>'],
-      `<tbody>${rows.map((row) => `<tr><th scope="row">${row.label}</th>${renderCell(row.values[0], section.format)}</tr>`).join('\n')}</tbody>`,
-    );
-  }
-  const columns = section.groups[0].rows.map((r) => r.label);
-  const body = section.groups
-    .map(
-      (group) =>
-        `<tr><th scope="row">${group.title}</th>${columns
-          .map((label) =>
-            renderCell(
-              group.rows.find((r) => r.label === label)?.values[0],
-              section.format,
-            ),
-          )
-          .join('')}</tr>`,
-    )
-    .join('\n');
-  const files = (label: string) =>
-    count(artifact.repos.find((r) => capitalize(r.id) === label)?.files ?? 0);
-  return renderTable(
-    section,
-    columns.map(
-      (label) =>
-        `<th scope="col">${label}<small>${files(label)} files</small></th>`,
-    ),
-    `<tbody>${body}</tbody>`,
+function renderVersionPane(section: Section): string {
+  const rows = section.byRepo
+    ? section.groups.map((g) => ({
+        label: g.title,
+        values: g.rows.map((r) => r.values[0]),
+      }))
+    : section.groups[0].rows;
+  const head = section.byRepo
+    ? section.groups[0].rows.map((r) => r.label)
+    : ['Measured'];
+  return renderPane(
+    head,
+    `<tbody>${rows.map((row) => `<tr><th scope="row">${row.label}</th>${row.values.map((v) => renderCell(v, section.format)).join('')}</tr>`).join('\n')}</tbody>`,
   );
 }
 
@@ -670,22 +711,28 @@ function renderProvenance(artifacts: BenchmarkArtifact[]): string {
     ['Node', (a) => a.node],
     ['Benchmark script SHA-256', (a) => a.generatorSha256],
   ];
-  return `<footer>
-<h2>How this was measured</h2>
-<div class="scroll"><table class="facts">
+  const content = `<div class="pane facts" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Fact</span></th>${artifacts.map((a) => `<th scope="col">${escapeHtml(a.install.label)}</th>`).join('')}</tr></thead>
 <tbody>${facts.map(([label, pick]) => `<tr><th scope="row">${label}</th>${artifacts.map((a) => `<td>${escapeHtml(pick(a))}</td>`).join('')}</tr>`).join('\n')}</tbody>
 </table></div>
-<h3>Repos scanned</h3>
 <ul>
-${artifacts[0].repos.map((r) => `<li>${capitalize(r.id)}: <a href="${escapeHtml(r.url.replace(/\.git$/, ''))}/tree/${escapeHtml(r.sha)}">${escapeHtml(r.name)}</a>, ${count(r.files)} source files</li>`).join('\n')}
+${artifacts[0].repos.map((r) => `<li>${capitalize(r.id)} repo: <a href="${escapeHtml(r.url.replace(/\.git$/, ''))}/tree/${escapeHtml(r.sha)}">${escapeHtml(r.name)}</a>, ${count(r.files)} source files</li>`).join('\n')}
 </ul>
-</footer>`;
+<p>Time and memory count as the same within 10%, or when the runs of the two versions overlap. Sizes count as the same within 2%.</p>`;
+  const checksums = new Set(
+    artifacts.map((a) => a.generatorSha256.slice(0, 12)),
+  );
+  return renderDetails(
+    'measured',
+    'How this was measured',
+    `Benchmark script ${[...checksums].map(escapeHtml).join(' and ')}`,
+    content,
+  );
 }
 
 // ── Pages ────────────────────────────────────────────────────────────────────
 
-/** The `<header>`, `<main>` and `<footer>` that show `to` against `from`. */
+/** The header and sections that show `to` against `from`. */
 export function renderComparison(
   from: BenchmarkArtifact,
   to: BenchmarkArtifact,
@@ -694,46 +741,86 @@ export function renderComparison(
   const sections = buildSections([from, to]);
   const names = [from, to].map((a) => escapeHtml(shortName(a)));
   const repo = biggestRepo(to);
-  const [before, after] = headlineRow(sections)?.values ?? [];
+  const { scans, install } = overviewRows(sections);
+  const [before, after] = scans[0]?.row.values ?? [];
   const local = to.install.label.includes('+')
     ? ` ${names[1]} is an unreleased commit on top of ${escapeHtml(to.install.version)}.`
     : '';
+  const counted = sections.filter((s) => s.inSummary).flatMap(allRows);
 
   return `<header>
 <h1>hermex ${names[0]} vs ${names[1]}</h1>
-<p>${before && after ? `Scanning ${escapeHtml(repo.name)} (${count(repo.files)} source files) took ${seconds(before.amount)} in ${names[0]} and takes ${seconds(after.amount)} in ${names[1]}.` : ''}${local}</p>
+<p>${before && after ? `Scanning ${escapeHtml(repo.name)}, a repo with ${count(repo.files)} source files, took ${seconds(before.amount)} in ${names[0]} and takes ${seconds(after.amount)} in ${names[1]}.` : ''}${local}</p>
 ${basis.reasons.map((reason) => `<p class="warning"><b>Not measured under the same conditions.</b> ${reason}</p>`).join('\n')}
-${renderSummary(names, sections, basis)}
+<p class="pick"><b>${names[1]} against ${names[0]}:</b> ${tally(counted, basis)}. <span>${counted.length} measurements</span></p>
 </header>
-<main>
-${sections.map((s) => renderPairTable(names, s, basis)).join('\n')}
-</main>
-${renderProvenance([from, to])}`;
+<section>
+<h2>Overview</h2>
+${renderPairs(
+  names,
+  [
+    { title: `Large repo (${escapeHtml(repo.name)})`, rows: scans },
+    { title: 'Install', rows: install },
+    { title: 'Biggest regressions', rows: regressions(sections, basis) },
+  ],
+  basis,
+)}
+</section>
+<section>
+<h2>All measurements</h2>
+<p>Open a line to see its numbers for every repo and config.</p>
+${sections
+  .map((section) =>
+    renderDetails(
+      section.id,
+      section.title,
+      tally(allRows(section), basis),
+      `<p>${section.note}</p>
+${renderPairs(
+  names,
+  section.groups.map((group) => ({
+    title: section.byRepo ? group.title : undefined,
+    rows: group.rows.map((row) => ({ label: row.label, section, row })),
+  })),
+  basis,
+)}`,
+    ),
+  )
+  .join('\n')}
+${renderProvenance([from, to])}
+</section>`;
 }
 
-/** The `<header>`, `<main>` and `<footer>` that show one artifact. */
+/** The header and sections that show one artifact. */
 export function renderVersion(artifact: BenchmarkArtifact): string {
   const sections = buildSections([artifact]);
-  const name = escapeHtml(artifact.install.label);
   const repo = biggestRepo(artifact);
-  const time = headlineRow(sections)?.values[0];
+  const { scans, install } = overviewRows(sections);
   const largest = artifact.install.topPackages;
+  const packages = renderPane(
+    ['Size'],
+    `<tbody>${largest.map((p) => `<tr><th scope="row">${escapeHtml(p.name)}</th>${renderCell({ amount: p.bytes }, bytes)}</tr>`).join('\n')}</tbody>`,
+    'Package',
+  );
   return `<header>
-<h1>hermex ${name} benchmark</h1>
-<p>Measured on ${artifact.date.slice(0, 10)}.${time ? ` Scanning ${escapeHtml(repo.name)} (${count(repo.files)} source files) takes ${seconds(time.amount)}.` : ''} <a href="../../index.html">Compare it with another version</a></p>
+<h1>hermex ${escapeHtml(artifact.install.label)}</h1>
+<p>Benchmark of one version, measured on ${artifact.date.slice(0, 10)}. <a href="../../index.html">Compare it with another version</a></p>
 </header>
-<main>
-${sections.map((s) => renderVersionTable(artifact, s)).join('\n')}
 <section>
-<h2>Largest installed packages</h2>
-<p>${artifact.install.packageCount} packages in node_modules.</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Package</th><th scope="col">Size</th></tr></thead>
-<tbody>${largest.map((p) => `<tr><th scope="row">${escapeHtml(p.name)}</th>${renderCell({ amount: p.bytes }, bytes)}</tr>`).join('\n')}</tbody>
-</table></div>
+<h2>Overview</h2>
+<p>Scans are of ${escapeHtml(repo.name)}, a repo with ${count(repo.files)} source files.</p>
+${renderPane(
+  ['Measured'],
+  `<tbody>${[...scans, ...install].map(({ label, section, row }) => `<tr><th scope="row">${label}</th>${renderCell(row.values[0], section.format)}</tr>`).join('\n')}</tbody>`,
+)}
 </section>
-</main>
-${renderProvenance([artifact])}`;
+<section>
+<h2>All measurements</h2>
+<p>Open a line to see its numbers for every repo and config.</p>
+${sections.map((section) => renderDetails(section.id, section.title, '', `<p>${section.note}</p>\n${renderVersionPane(section)}`)).join('\n')}
+${renderDetails('packages', 'Largest installed packages', `${artifact.install.packageCount} packages`, packages)}
+${renderProvenance([artifact])}
+</section>`;
 }
 
 export function renderPage(title: string, body: string): string {
@@ -743,7 +830,7 @@ export function renderPage(title: string, body: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=JetBrains+Mono&display=swap">
 <style>${STYLE}</style>
 </head>
 <body>
@@ -759,6 +846,7 @@ const STYLE = `
   color-scheme: light dark;
   --bg: light-dark(#fff, #101418);
   --ink: light-dark(#101418, #eceff2);
+  --pane: light-dark(#f1f2f3, #1b2127);
   --mut: light-dark(#525c66, #a3adb8);
   --line: light-dark(#d5d9dd, #343c45);
   --y: #ffd84a;
@@ -767,41 +855,48 @@ const STYLE = `
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Manrope, system-ui, sans-serif; }
-header, section, footer { max-width: 960px; margin: auto; padding: 32px 16px; }
-section, footer { border-top: 1px solid var(--line); }
-h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.12; margin: 0 0 12px; overflow-wrap: anywhere; }
-h2 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
+header, section { max-width: 1040px; margin: auto; padding: clamp(28px, 4vw, 52px) max(4vw, 16px); }
+section { border-top: 1px solid var(--line); }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; margin: 0 0 12px; overflow-wrap: anywhere; }
+h2 { font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; margin: 0 0 10px; }
 h3 { font-size: 15px; margin: 20px 0 8px; }
 p { max-width: 70ch; margin: 0 0 14px; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--y); outline-offset: 2px; }
-.summary, .warning { max-width: none; padding: 12px 16px; border-radius: 8px; }
-.summary { background: var(--y); color: #101418; }
+.pick, .warning { max-width: none; padding: 12px 16px; border-radius: 8px; }
+.pick { background: var(--y); color: #101418; margin: 0; }
+.pick span { white-space: nowrap; font-weight: 700; margin-left: 6px; }
 .warning { background: var(--del); }
-.note, section > p { color: var(--mut); font-size: 14px; }
-ol, ul { list-style: none; margin: 0; padding: 0; }
-ol li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 8px 0; border-top: 1px solid var(--line); }
-.scroll { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: bottom; }
+ul { list-style: none; margin: 14px 0; padding: 0; }
+.pane { background: var(--pane); border-radius: 8px; padding: 10px 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 13px/1.55 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+th, td { text-align: right; padding: 3px 0 3px 20px; white-space: nowrap; vertical-align: top; }
 th:first-child { text-align: left; padding-left: 0; white-space: normal; }
 tbody th { font-weight: 400; }
-thead small { display: block; font-weight: 400; color: var(--mut); }
-tr.group th { padding-top: 18px; font-weight: 700; }
-.badge { display: inline-block; padding: 0 6px; border-radius: 4px; }
+tr.group th { padding-top: 16px; color: var(--mut); }
+.badge { display: inline-block; padding: 0 6px; margin-right: -6px; }
 .badge.better { background: var(--add); }
 .badge.worse { background: var(--del); }
 .badge.same { color: var(--mut); }
-.facts th, .facts td { text-align: left; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 10px 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary b::before { content: '+'; display: inline-block; width: 1.2em; font-weight: 400; color: var(--mut); }
+details[open] > summary b::before { content: '−'; }
+summary span, details > p { color: var(--mut); font-size: 14px; }
+details[open] { padding-bottom: 20px; }
+.facts th, .facts td { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.facts th:first-child { width: 22%; }
 .list th, .list td { text-align: left; }
 .list th:first-child { white-space: nowrap; }
 .list td:nth-child(3) { white-space: normal; min-width: 220px; }
-.picker { max-width: 960px; margin: auto; padding: 16px 16px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.picker { max-width: 1040px; margin: auto; padding: 16px max(4vw, 16px) 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .picker select, .picker button { font: inherit; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); max-width: 100%; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 600px) {
-  table { font-size: 14px; }
-  th, td { padding-inline: 6px; }
-  .facts th:first-child { width: 30%; }
+  .pane { padding-inline: 10px; }
+  table { font-size: 12px; }
+  th, td { padding-left: 10px; }
 }
 `;
