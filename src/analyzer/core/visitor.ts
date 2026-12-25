@@ -1,4 +1,5 @@
-import type { ParserState, VisitorContext } from '../types';
+import { Visitor } from 'oxc-parser';
+import type { ParserState } from '../types';
 import { analyzeImportDeclaration } from '../patterns/imports';
 import { analyzeJSXElement } from '../patterns/jsx';
 import {
@@ -11,152 +12,57 @@ import {
 } from '../patterns/lazy-dynamic';
 import { memberPropertyName, nameOf } from '../utils/estree';
 
-/**
- * Main AST visitor that routes nodes to appropriate pattern analyzers
- */
-export function visitNode(
-  node: any,
-  state: ParserState,
-  context: VisitorContext = {},
-): void {
-  if (!node) return;
+/** Records one file's import, JSX, alias and lazy-import patterns in `state`. */
+export function visitProgram(program: any, state: ParserState): void {
+  current = state;
+  methodDepth = 0;
 
-  switch (node.type) {
-    case 'Program':
-      // Process imports first (they populate componentNames)
-      if (node.body) {
-        for (const item of node.body) {
-          if (item.type === 'ImportDeclaration') {
-            visitNode(item, state, context);
-          }
-        }
-        // Then process everything else
-        for (const item of node.body) {
-          if (item.type !== 'ImportDeclaration') {
-            visitNode(item, state, { ...context, parent: node });
-          }
-        }
-      }
-      break;
-
-    case 'ImportDeclaration':
-      analyzeImportDeclaration(node, state);
-      break;
-
-    case 'CallExpression':
-      analyzeCallExpression(node, state, context);
-      break;
-
-    case 'ImportExpression':
-      analyzeDynamicImport(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    // Class method bodies and decorators are not analyzed, which is how the
-    // analyzers have always behaved. Analyzing them is a separate change.
-    case 'MethodDefinition':
-      visitMethodDefinition(node, state, context);
-      break;
-
-    case 'VariableDeclaration':
-      analyzeVariableDeclaration(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    case 'JSXElement':
-    case 'JSXFragment':
-      analyzeJSXElement(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    case 'JSXOpeningElement':
-      // Analyzed with its JSXElement above, so a render counts once.
-      visitChildren(node, state, { ...context, parent: node });
-      break;
-
-    case 'MemberExpression':
-      analyzeMemberExpression(node, state);
-      visitChildren(node, state, context);
-      break;
-
-    case 'FunctionDeclaration':
-    case 'ClassDeclaration':
-    case 'ExpressionStatement':
-    case 'ReturnStatement':
-    case 'VariableDeclarator':
-    case 'ArrowFunctionExpression':
-    case 'FunctionExpression':
-      visitChildren(node, state, { ...context, parent: node });
-      break;
-
-    default:
-      visitChildren(node, state, context);
-      break;
-  }
-}
-
-/**
- * Analyzes call expressions for lazy imports
- */
-function analyzeCallExpression(
-  node: any,
-  state: ParserState,
-  context: VisitorContext,
-): void {
-  const callee = node.callee;
-  const calleeName = nameOf(callee);
-  const objectName = nameOf(callee?.object);
-  const propertyName = memberPropertyName(callee);
-
-  // Analyze lazy imports
-  if (
-    calleeName === 'lazy' ||
-    (objectName === 'React' && propertyName === 'lazy')
-  ) {
-    analyzeLazyImport(node, state);
-  }
-
-  visitChildren(node, state, context);
-}
-
-/** Visits a method's key, and a constructor's params and body too. */
-function visitMethodDefinition(
-  node: any,
-  state: ParserState,
-  context: VisitorContext,
-): void {
-  const childContext = { ...context, parent: node };
-  visitNode(node.key, state, childContext);
-  if (node.kind !== 'constructor') return;
-  for (const param of node.value?.params ?? []) {
-    if (param && typeof param === 'object') {
-      visitNode(param, state, childContext);
+  // Imports first: the other analyzers look up the names they declare.
+  for (const statement of program.body) {
+    if (statement.type === 'ImportDeclaration') {
+      analyzeImportDeclaration(statement, state);
     }
   }
-  visitNode(node.value?.body, state, childContext);
+  visitor.visit(program);
 }
 
+// Module state, because oxc compiles a visitor once and reuses it for every
+// file. Visiting is synchronous, so two files never share it.
+let current: ParserState;
 /**
- * Visits all children of a node
+ * How many methods enclose the current node. Method bodies and decorators
+ * aren't analyzed, except a constructor's.
  */
-function visitChildren(
-  node: any,
-  state: ParserState,
-  context: VisitorContext,
-): void {
-  // No null guard: both call sites (`visitNode` and `analyzeCallExpression`)
-  // sit behind `visitNode`'s own `if (!node) return`.
-  for (const key in node) {
-    const value = node[key];
+let methodDepth = 0;
 
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (item && typeof item === 'object') {
-          visitNode(item, state, { ...context, parent: node });
-        }
-      }
-    } else if (value && typeof value === 'object' && value.type) {
-      visitNode(value, state, { ...context, parent: node });
-    }
-  }
+const visitor = new Visitor({
+  CallExpression(node) {
+    if (methodDepth === 0 && isLazyCall(node)) analyzeLazyImport(node, current);
+  },
+  ImportExpression(node) {
+    if (methodDepth === 0) analyzeDynamicImport(node, current);
+  },
+  VariableDeclaration(node) {
+    if (methodDepth === 0) analyzeVariableDeclaration(node, current);
+  },
+  MemberExpression(node) {
+    if (methodDepth === 0) analyzeMemberExpression(node, current);
+  },
+  JSXElement(node) {
+    if (methodDepth === 0) analyzeJSXElement(node, current);
+  },
+  MethodDefinition(node) {
+    if (node.kind !== 'constructor') methodDepth++;
+  },
+  'MethodDefinition:exit'(node) {
+    if (node.kind !== 'constructor') methodDepth--;
+  },
+});
+
+/** `lazy(…)` or `React.lazy(…)`. */
+function isLazyCall({ callee }: any): boolean {
+  return (
+    nameOf(callee) === 'lazy' ||
+    (nameOf(callee.object) === 'React' && memberPropertyName(callee) === 'lazy')
+  );
 }
