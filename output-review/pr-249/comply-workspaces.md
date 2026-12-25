@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/workspaces` → exit 1, as asserted
 
-**Config** [`fixtures/repos/workspaces/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces/hermex.config.ts) · **Fixture** [`fixtures/repos/workspaces`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces) ([overview](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces/README.md)) · **Case** [`comply-workspaces`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/cases/comply-workspaces.md))
+**Config** [`fixtures/repos/workspaces/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces/hermex.config.ts) · **Fixture** [`fixtures/repos/workspaces`](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces) ([overview](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces/README.md)) · **Case** [`comply-workspaces`](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/cases/comply-workspaces.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/workspaces/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/workspaces/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -64,7 +64,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [apps/web/src/app.tsx:5](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces/apps/web/src/app.tsx#L5) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
+| [apps/web/src/app.tsx:5](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces/apps/web/src/app.tsx#L5) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
 
 </details>
 
@@ -72,7 +72,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [apps/web/src/app.tsx:6](https://github.com/Gallevy/hermex/blob/de64814885bd2fa3afe2f1fd085c70191a0bb128/fixtures/repos/workspaces/apps/web/src/app.tsx#L6) | <code>return &#60;Button onClick=&#123;() =&#62; setCount(count + 1)&#125;&#62;&#123;count&#125;&#60;/Button&#62;;</code> |
+| [apps/web/src/app.tsx:6](https://github.com/Gallevy/hermex/blob/0b605748ae788809785091084514398c44968caf/fixtures/repos/workspaces/apps/web/src/app.tsx#L6) | <code>return &#60;Button onClick=&#123;() =&#62; setCount(count + 1)&#125;&#62;&#123;count&#125;&#60;/Button&#62;;</code> |
 
 </details>
 
