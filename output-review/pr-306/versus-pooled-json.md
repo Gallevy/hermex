@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --format json` in `fixtures/repos/versus-pooled` → exit 0, as asserted
 
-**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled-json`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/cases/versus-pooled-json.md))
+**Config** [`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/hermex.config.ts) · **Fixture** [`fixtures/repos/versus-pooled`](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled) ([overview](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/README.md)) · **Case** [`versus-pooled-json`](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/cases/versus-pooled-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter versus-pooled-json`</sub>
 
 ## Config
 
-[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/versus-pooled/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -90,7 +90,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy-page.tsx:5](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/legacy-page.tsx#L5) | <code>const theme = createTheme();</code> |
+| [src/legacy-page.tsx:5](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/legacy-page.tsx#L5) | <code>const theme = createTheme();</code> |
 
 </details>
 
@@ -98,9 +98,9 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy-page.tsx:8](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/legacy-page.tsx#L8) | <code>return &#60;Card theme=&#123;theme&#125; /&#62;;</code> |
-| [src/legacy-settings.tsx:6](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L6) | <code>&#60;Panel&#62;</code> |
-| [src/legacy-settings.tsx:7](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L7) | <code>&#60;Button&#62;</code> |
+| [src/legacy-page.tsx:8](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/legacy-page.tsx#L8) | <code>return &#60;Card theme=&#123;theme&#125; /&#62;;</code> |
+| [src/legacy-settings.tsx:6](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L6) | <code>&#60;Panel&#62;</code> |
+| [src/legacy-settings.tsx:7](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L7) | <code>&#60;Button&#62;</code> |
 
 </details>
 
@@ -108,7 +108,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy-settings.tsx:8](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L8) | <code>&#60;GearIcon /&#62;</code> |
+| [src/legacy-settings.tsx:8](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/legacy-settings.tsx#L8) | <code>&#60;GearIcon /&#62;</code> |
 
 </details>
 
@@ -116,9 +116,9 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/new-page.tsx:5](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/new-page.tsx#L5) | <code>&#60;Card&#62;</code> |
-| [src/new-page.tsx:6](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/new-page.tsx#L6) | <code>&#60;Button /&#62;</code> |
-| [src/new-settings.tsx:4](https://github.com/Gallevy/hermex/blob/c3dfacb363eb3842472b6f6196c3b099ebb00b62/fixtures/repos/versus-pooled/src/new-settings.tsx#L4) | <code>return &#60;Panel /&#62;;</code> |
+| [src/new-page.tsx:5](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/new-page.tsx#L5) | <code>&#60;Card&#62;</code> |
+| [src/new-page.tsx:6](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/new-page.tsx#L6) | <code>&#60;Button /&#62;</code> |
+| [src/new-settings.tsx:4](https://github.com/Gallevy/hermex/blob/b216be274cafc01fa3ac102ee0a2b5283a6078ef/fixtures/repos/versus-pooled/src/new-settings.tsx#L4) | <code>return &#60;Panel /&#62;;</code> |
 
 </details>
 
