@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hermex 3.0.0-beta.0 benchmark</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=JetBrains+Mono&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #101418);
+  --ink: light-dark(#101418, #eceff2);
+  --pane: light-dark(#f1f2f3, #1b2127);
+  --mut: light-dark(#525c66, #a3adb8);
+  --line: light-dark(#d5d9dd, #343c45);
+  --y: #ffd84a;
+  --add: light-dark(#d5f0dc, #17402a);
+  --del: light-dark(#fbdcdc, #4d2226);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Manrope, system-ui, sans-serif; }
+header, section { max-width: 1040px; margin: auto; padding: clamp(28px, 4vw, 52px) max(4vw, 16px); }
+section { border-top: 1px solid var(--line); }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; margin: 0 0 12px; overflow-wrap: anywhere; }
+h2 { font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+p { max-width: 70ch; margin: 0 0 14px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--y); outline-offset: 2px; }
+.pick, .warning { max-width: none; padding: 12px 16px; border-radius: 8px; }
+.pick { background: var(--y); color: #101418; margin: 0; }
+.pick span { white-space: nowrap; font-weight: 700; margin-left: 6px; }
+.warning { background: var(--del); }
+ul { list-style: none; margin: 14px 0; padding: 0; }
+.pane { background: var(--pane); border-radius: 8px; padding: 10px 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 13px/1.55 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+th, td { text-align: right; padding: 3px 0 3px 20px; white-space: nowrap; vertical-align: top; }
+th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+tbody th { font-weight: 400; }
+tr.group th { padding-top: 16px; color: var(--mut); }
+.badge { display: inline-block; padding: 0 6px; margin-right: -6px; }
+.badge.better { background: var(--add); }
+.badge.worse { background: var(--del); }
+.badge.same { color: var(--mut); }
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 10px 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary b::before { content: '+'; display: inline-block; width: 1.2em; font-weight: 400; color: var(--mut); }
+details[open] > summary b::before { content: '−'; }
+summary span, details > p { color: var(--mut); font-size: 14px; }
+details[open] { padding-bottom: 20px; }
+.facts th, .facts td { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.facts th:first-child { width: 22%; }
+.list th, .list td { text-align: left; }
+.list th:first-child { white-space: nowrap; }
+.list td:nth-child(3) { white-space: normal; min-width: 220px; }
+.picker { max-width: 1040px; margin: auto; padding: 16px max(4vw, 16px) 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.picker select, .picker button { font: inherit; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); max-width: 100%; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) {
+  .pane { padding-inline: 10px; }
+  table { font-size: 12px; }
+  th, td { padding-left: 10px; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>hermex 3.0.0-beta.0</h1>
+<p>Benchmark of one version, measured on 2026-12-25. <a href="../../index.html">Compare it with another version</a></p>
+</header>
+<section>
+<h2>Overview</h2>
+<p>Scans are of supabase/supabase, a repo with 9,264 source files.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Measured</th></tr></thead>
+<tbody><tr><th scope="row">Scan time, no config</th><td title="3 runs, 8.03 s to 8.11 s">8.08 s</td></tr>
+<tr><th scope="row">Scan time, release age, first run</th><td title="2 runs, 10.6 s to 10.9 s">10.7 s</td></tr>
+<tr><th scope="row">Scan time, release age, repeat run</th><td title="3 runs, 8.85 s to 8.92 s">8.91 s</td></tr>
+<tr><th scope="row">Peak memory, no config</th><td title="3 runs, 980 MB to 1,184 MB">1,184 MB</td></tr>
+<tr><th scope="row">Console output, no config</th><td>209 KB</td></tr>
+<tr><th scope="row">Package download</th><td>177 KB</td></tr>
+<tr><th scope="row">Installed node_modules</th><td>29.3 MB</td></tr></tbody>
+</table></div>
+</section>
+<section>
+<h2>All measurements</h2>
+<p>Open a line to see its numbers for every repo and config.</p>
+<details id="time"><summary><b>Time</b><span></span></summary>
+<p>Median wall time of hermex scan with JSON output. First runs fetch from the npm registry, so they vary with the network and take longer when a version looks up more packages.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 0.30 s to 0.31 s">0.30 s</td><td title="5 runs, 1.27 s to 1.30 s">1.29 s</td><td title="3 runs, 8.03 s to 8.11 s">8.08 s</td></tr>
+<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 4.18 s to 4.76 s">4.47 s</td><td title="2 runs, 3.64 s to 3.82 s">3.73 s</td><td title="2 runs, 10.6 s to 10.9 s">10.7 s</td></tr>
+<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 1.45 s to 1.49 s">1.45 s</td><td title="3 runs, 1.94 s to 1.97 s">1.95 s</td><td title="3 runs, 8.85 s to 8.92 s">8.91 s</td></tr>
+<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 9.72 s to 11.1 s">10.4 s</td><td title="2 runs, 13.9 s to 15.4 s">14.7 s</td><td title="2 runs, 35.3 s to 38.8 s">37.0 s</td></tr>
+<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 2.55 s to 2.62 s">2.58 s</td><td title="3 runs, 4.90 s to 4.93 s">4.92 s</td><td title="3 runs, 14.2 s to 14.3 s">14.3 s</td></tr></tbody>
+</table></div>
+</details>
+<details id="memory"><summary><b>Peak memory</b><span></span></summary>
+<p>Highest resident memory of any run.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 138 MB to 141 MB">141 MB</td><td title="5 runs, 213 MB to 242 MB">242 MB</td><td title="3 runs, 980 MB to 1,184 MB">1,184 MB</td></tr>
+<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 628 MB to 684 MB">684 MB</td><td title="2 runs, 687 MB to 689 MB">689 MB</td><td title="2 runs, 989 MB to 996 MB">996 MB</td></tr>
+<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 622 MB to 687 MB">687 MB</td><td title="3 runs, 482 MB to 511 MB">511 MB</td><td title="3 runs, 1,134 MB to 1,184 MB">1,184 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 610 MB to 619 MB">619 MB</td><td title="2 runs, 721 MB to 724 MB">724 MB</td><td title="2 runs, 989 MB to 990 MB">990 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 604 MB to 722 MB">722 MB</td><td title="3 runs, 754 MB to 760 MB">760 MB</td><td title="3 runs, 1,153 MB to 1,287 MB">1,287 MB</td></tr></tbody>
+</table></div>
+</details>
+<details id="install"><summary><b>Install size</b><span></span></summary>
+<p>What a user downloads and keeps on disk.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Measured</th></tr></thead>
+<tbody><tr><th scope="row">Tarball</th><td>177 KB</td></tr>
+<tr><th scope="row">hermex unpacked</th><td>650 KB</td></tr>
+<tr><th scope="row">node_modules</th><td>29.3 MB</td></tr></tbody>
+</table></div>
+</details>
+<details id="startup"><summary><b>Startup</b><span></span></summary>
+<p>Median time of hermex --version.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Measured</th></tr></thead>
+<tbody><tr><th scope="row">hermex --version</th><td title="5 runs, 131 ms to 136 ms">133 ms</td></tr></tbody>
+</table></div>
+</details>
+<details id="cache"><summary><b>Registry cache on disk</b><span></span></summary>
+<p>Size of ~/.hermex/cache after a run.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">Release age, typical config</th><td>306 MB</td><td>156 MB</td><td>184 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package</th><td>614 MB</td><td>1,059 MB</td><td>1,758 MB</td></tr></tbody>
+</table></div>
+</details>
+<details id="lookups"><summary><b>Packages looked up</b><span></span></summary>
+<p>Registry requests on a first run. Not counted in the summary, because more lookups can mean that more packages are checked.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">Release age, typical config</th><td>100</td><td>50</td><td>67</td></tr>
+<tr><th scope="row">Release age, enforced on every package</th><td>906</td><td>1,138</td><td>2,699</td></tr></tbody>
+</table></div>
+</details>
+<details id="json"><summary><b>JSON output</b><span></span></summary>
+<p>Uncompressed. Not counted in the summary, because more output can mean that more is reported.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 KB gzipped">71 KB</td><td title="6 KB gzipped">79 KB</td><td title="241 KB gzipped">2.7 MB</td></tr>
+<tr><th scope="row">Release age, typical config</th><td title="42 KB gzipped">910 KB</td><td title="24 KB gzipped">444 KB</td><td title="258 KB gzipped">3.0 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package</th><td title="144 KB gzipped">3.7 MB</td><td title="147 KB gzipped">4.1 MB</td><td title="469 KB gzipped">8.4 MB</td></tr></tbody>
+</table></div>
+</details>
+<details id="console"><summary><b>Console output</b><span></span></summary>
+<p>Text printed without --format json. Not counted in the summary, because more output can mean that more is reported.</p>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+<tbody><tr><th scope="row">No config, no registry calls</th><td>31 KB</td><td>16 KB</td><td>209 KB</td></tr>
+<tr><th scope="row">Release age, typical config</th><td>59 KB</td><td>33 KB</td><td>234 KB</td></tr>
+<tr><th scope="row">Release age, enforced on every package</th><td>706 KB</td><td>927 KB</td><td>2.0 MB</td></tr></tbody>
+</table></div>
+</details>
+<details id="packages"><summary><b>Largest installed packages</b><span>55 packages</span></summary>
+<div class="pane" tabindex="0"><table>
+<thead><tr><th scope="col">Package</th><th scope="col">Size</th></tr></thead>
+<tbody><tr><th scope="row">@swc/core-linux-x64-gnu</th><td>9.7 MB</td></tr>
+<tr><th scope="row">zod</th><td>6.1 MB</td></tr>
+<tr><th scope="row">lru-cache</th><td>2.3 MB</td></tr>
+<tr><th scope="row">@oxc-parser/binding-linux-x64-gnu</th><td>2.2 MB</td></tr>
+<tr><th scope="row">js-yaml</th><td>1.7 MB</td></tr>
+<tr><th scope="row">glob</th><td>1.6 MB</td></tr>
+<tr><th scope="row">oxc-parser</th><td>1.4 MB</td></tr>
+<tr><th scope="row">hermex</th><td>650 KB</td></tr></tbody>
+</table></div>
+</details>
+<details id="measured"><summary><b>How this was measured</b><span>Benchmark script 104b5cce1d5f</span></summary>
+<div class="pane facts" tabindex="0"><table>
+<thead><tr><th scope="col"><span class="hidden">Fact</span></th><th scope="col">3.0.0-beta.0</th></tr></thead>
+<tbody><tr><th scope="row">Measured on</th><td>2026-12-25 13:15 UTC</td></tr>
+<tr><th scope="row">CPU</th><td>Intel(R) Xeon(R) 6975P-C, 4 CPUs</td></tr>
+<tr><th scope="row">Memory</th><td>15 GB</td></tr>
+<tr><th scope="row">Platform</th><td>linux-x64</td></tr>
+<tr><th scope="row">Node</th><td>v26.15.1</td></tr>
+<tr><th scope="row">Benchmark script SHA-256</th><td>104b5cce1d5f258c1388ff74c2274f2bf835591bc240622d9a5f70521666f4d8</td></tr></tbody>
+</table></div>
+<ul>
+<li>Small repo: <a href="https://github.com/shadcn-ui/taxonomy/tree/298a8857c7128a0d121e7f699dfd729f23b3966d">shadcn-ui/taxonomy</a>, 129 source files</li>
+<li>Medium repo: <a href="https://github.com/excalidraw/excalidraw/tree/9743fa54f920249a594305c9306e8204b6dbeaf7">excalidraw/excalidraw</a>, 846 source files</li>
+<li>Large repo: <a href="https://github.com/supabase/supabase/tree/0ceff90b31ed9aef92933a91308e8b682d2a36f9">supabase/supabase</a>, 9,264 source files</li>
+</ul>
+<p>Time and memory count as the same within 10%, or when the runs of the two versions overlap. Sizes count as the same within 2%.</p>
+</details>
+</section>
+</body>
+</html>

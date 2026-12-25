@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-25T10:54:39.469Z",
+  "date": "2026-12-25T13:28:10.475Z",
   "node": "v26.15.1",
   "machine": {
     "platform": "linux-x64",
-    "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpuModel": "Intel(R) Xeon(R) 6975P-C",
     "cpus": 4,
-    "memoryGb": 16
+    "memoryGb": 15
   },
   "generatorSha256": "104b5cce1d5f258c1388ff74c2274f2bf835591bc240622d9a5f70521666f4d8",
   "install": {
@@ -50,13 +50,13 @@
         "bytes": 567176
       }
     ],
-    "installSeconds": 0.3756367989999999,
+    "installSeconds": 0.29878759299986996,
     "startupMs": [
-      178.21623899999759,
-      179.21010200000092,
-      180.04292099999657,
-      181.14559200000076,
-      180.46714399999837
+      135.64934300002642,
+      135.24052399978973,
+      138.26335999998264,
+      132.71948900003918,
+      138.2743879999034
     ]
   },
   "repos": [
@@ -90,32 +90,32 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 0.33508273199999894,
-          "peakRssMb": 104.60546875,
+          "wallSeconds": 0.24516429099999368,
+          "peakRssMb": 104.6171875,
           "exitCode": 0,
           "stdoutBytes": 82285
         },
         {
-          "wallSeconds": 0.3361006469999993,
-          "peakRssMb": 105.3828125,
+          "wallSeconds": 0.24870278900000267,
+          "peakRssMb": 105.75,
           "exitCode": 0,
           "stdoutBytes": 82285
         },
         {
-          "wallSeconds": 0.3307423170000002,
-          "peakRssMb": 103.53125,
+          "wallSeconds": 0.2419195450001862,
+          "peakRssMb": 104.4296875,
           "exitCode": 0,
           "stdoutBytes": 82285
         },
         {
-          "wallSeconds": 0.34294187699999745,
-          "peakRssMb": 105.109375,
+          "wallSeconds": 0.2532163949999958,
+          "peakRssMb": 104.453125,
           "exitCode": 0,
           "stdoutBytes": 82285
         },
         {
-          "wallSeconds": 0.33631012499999996,
-          "peakRssMb": 104.890625,
+          "wallSeconds": 0.25151516900002024,
+          "peakRssMb": 104.7578125,
           "exitCode": 0,
           "stdoutBytes": 82285
         }
@@ -146,20 +146,20 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 0.3944228170000024,
-          "peakRssMb": 105.1953125,
+          "wallSeconds": 0.28210181699995884,
+          "peakRssMb": 106.34765625,
           "exitCode": 0,
           "stdoutBytes": 59045
         },
         {
-          "wallSeconds": 0.4648402280000009,
-          "peakRssMb": 105.94140625,
+          "wallSeconds": 0.28316199000016784,
+          "peakRssMb": 105.0859375,
           "exitCode": 0,
           "stdoutBytes": 59045
         },
         {
-          "wallSeconds": 0.38528170099999987,
-          "peakRssMb": 105.67578125,
+          "wallSeconds": 0.2765937339998782,
+          "peakRssMb": 105.4921875,
           "exitCode": 0,
           "stdoutBytes": 59045
         }
@@ -174,24 +174,24 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 2.986100370999997,
-          "peakRssMb": 632.7421875,
+          "wallSeconds": 2.059661312999902,
+          "peakRssMb": 520.41015625,
           "exitCode": 0,
           "stdoutBytes": 195192
         },
         {
-          "wallSeconds": 3.2825007509999997,
-          "peakRssMb": 574.12890625,
+          "wallSeconds": 2.180968401999911,
+          "peakRssMb": 636.61328125,
           "exitCode": 0,
           "stdoutBytes": 195192
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100,
       "json": {
         "prettyBytes": 195192,
         "minifiedBytes": 107958,
-        "gzipBytes": 12061,
+        "gzipBytes": 12083,
         "packages": 100,
         "topLevelBytes": {
           "version": 14,
@@ -212,30 +212,30 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.5999036090000008,
-          "peakRssMb": 156.96875,
+          "wallSeconds": 0.4305539029999636,
+          "peakRssMb": 157.7109375,
           "exitCode": 0,
           "stdoutBytes": 195192
         },
         {
-          "wallSeconds": 0.6028548089999968,
-          "peakRssMb": 158.00390625,
+          "wallSeconds": 0.4441513509999495,
+          "peakRssMb": 157.48046875,
           "exitCode": 0,
           "stdoutBytes": 195192
         },
         {
-          "wallSeconds": 0.5756454460000022,
-          "peakRssMb": 153.99609375,
+          "wallSeconds": 0.43736945900018326,
+          "peakRssMb": 156.33203125,
           "exitCode": 0,
           "stdoutBytes": 195192
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100,
       "json": {
         "prettyBytes": 195192,
         "minifiedBytes": 107958,
-        "gzipBytes": 12061,
+        "gzipBytes": 12083,
         "packages": 100,
         "topLevelBytes": {
           "version": 14,
@@ -256,13 +256,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.6437833639999954,
-          "peakRssMb": 158.3828125,
+          "wallSeconds": 0.48063003999996,
+          "peakRssMb": 161.70703125,
           "exitCode": 0,
           "stdoutBytes": 87088
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100
     },
     {
@@ -272,24 +272,24 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 2.8471563039999963,
-          "peakRssMb": 611.53515625,
+          "wallSeconds": 2.088362161999801,
+          "peakRssMb": 610.66015625,
           "exitCode": 0,
           "stdoutBytes": 195267
         },
         {
-          "wallSeconds": 2.819794038,
-          "peakRssMb": 590.96875,
+          "wallSeconds": 2.094738262000028,
+          "peakRssMb": 623.78125,
           "exitCode": 0,
           "stdoutBytes": 195267
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100,
       "json": {
         "prettyBytes": 195267,
         "minifiedBytes": 108033,
-        "gzipBytes": 12061,
+        "gzipBytes": 12085,
         "packages": 100,
         "topLevelBytes": {
           "version": 14,
@@ -310,30 +310,30 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.5816930009999997,
-          "peakRssMb": 154.2734375,
+          "wallSeconds": 0.4336494060000405,
+          "peakRssMb": 157.3671875,
           "exitCode": 0,
           "stdoutBytes": 195267
         },
         {
-          "wallSeconds": 0.5900652699999992,
-          "peakRssMb": 157.73046875,
+          "wallSeconds": 0.4362745480001904,
+          "peakRssMb": 155.21875,
           "exitCode": 0,
           "stdoutBytes": 195267
         },
         {
-          "wallSeconds": 0.5879877059999999,
-          "peakRssMb": 156.3828125,
+          "wallSeconds": 0.438093736999901,
+          "peakRssMb": 157.47265625,
           "exitCode": 0,
           "stdoutBytes": 195267
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100,
       "json": {
         "prettyBytes": 195267,
         "minifiedBytes": 108033,
-        "gzipBytes": 12061,
+        "gzipBytes": 12085,
         "packages": 100,
         "topLevelBytes": {
           "version": 14,
@@ -354,13 +354,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.6470316870000025,
-          "peakRssMb": 159.47265625,
+          "wallSeconds": 0.48296306900004854,
+          "peakRssMb": 162.34375,
           "exitCode": 0,
           "stdoutBytes": 87086
         }
       ],
-      "cacheBytes": 3523797,
+      "cacheBytes": 3523833,
       "cacheFiles": 100
     },
     {
@@ -370,32 +370,32 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 0.819505124000003,
-          "peakRssMb": 166.9609375,
+          "wallSeconds": 0.6245265750000253,
+          "peakRssMb": 176.10546875,
           "exitCode": 0,
           "stdoutBytes": 138466
         },
         {
-          "wallSeconds": 0.8166299839999992,
-          "peakRssMb": 165.953125,
+          "wallSeconds": 0.619896267999895,
+          "peakRssMb": 177.48828125,
           "exitCode": 0,
           "stdoutBytes": 138466
         },
         {
-          "wallSeconds": 0.829108687,
-          "peakRssMb": 175.9609375,
+          "wallSeconds": 0.6206228119998705,
+          "peakRssMb": 167.45703125,
           "exitCode": 0,
           "stdoutBytes": 138466
         },
         {
-          "wallSeconds": 0.827716330999996,
-          "peakRssMb": 185.6484375,
+          "wallSeconds": 0.6230404330000747,
+          "peakRssMb": 183.73046875,
           "exitCode": 0,
           "stdoutBytes": 138466
         },
         {
-          "wallSeconds": 0.8359952839999969,
-          "peakRssMb": 173.40625,
+          "wallSeconds": 0.6197173210000619,
+          "peakRssMb": 185.9609375,
           "exitCode": 0,
           "stdoutBytes": 138466
         }
@@ -426,20 +426,20 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 0.867337612000003,
-          "peakRssMb": 191.71875,
+          "wallSeconds": 0.6487163549999241,
+          "peakRssMb": 190.48046875,
           "exitCode": 0,
           "stdoutBytes": 69653
         },
         {
-          "wallSeconds": 0.839700800999999,
-          "peakRssMb": 189.9453125,
+          "wallSeconds": 0.6460194129999727,
+          "peakRssMb": 186.5078125,
           "exitCode": 0,
           "stdoutBytes": 69653
         },
         {
-          "wallSeconds": 0.8377439319999976,
-          "peakRssMb": 176.5625,
+          "wallSeconds": 0.6465415139999241,
+          "peakRssMb": 189.12109375,
           "exitCode": 0,
           "stdoutBytes": 69653
         }
@@ -454,29 +454,29 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 2.6697773789999992,
-          "peakRssMb": 632.41796875,
+          "wallSeconds": 1.9991001599999145,
+          "peakRssMb": 592.984375,
           "exitCode": 0,
-          "stdoutBytes": 250214
+          "stdoutBytes": 250212
         },
         {
-          "wallSeconds": 2.7440213150000052,
-          "peakRssMb": 608.25,
+          "wallSeconds": 1.985835191999795,
+          "peakRssMb": 590.01171875,
           "exitCode": 0,
-          "stdoutBytes": 250214
+          "stdoutBytes": 250212
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104,
       "json": {
-        "prettyBytes": 250214,
-        "minifiedBytes": 151548,
-        "gzipBytes": 17854,
+        "prettyBytes": 250212,
+        "minifiedBytes": 151546,
+        "gzipBytes": 17862,
         "packages": 112,
         "topLevelBytes": {
           "version": 14,
           "summary": 174,
-          "packages": 66018,
+          "packages": 66016,
           "components": 63957,
           "versus": 2,
           "ruleViolations": 21015,
@@ -492,35 +492,35 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.9798937989999976,
-          "peakRssMb": 203.53125,
+          "wallSeconds": 0.7180176419999916,
+          "peakRssMb": 203.65625,
           "exitCode": 0,
-          "stdoutBytes": 250214
+          "stdoutBytes": 250212
         },
         {
-          "wallSeconds": 0.9924659929999979,
-          "peakRssMb": 204.71484375,
+          "wallSeconds": 0.7294445849999319,
+          "peakRssMb": 206.01953125,
           "exitCode": 0,
-          "stdoutBytes": 250214
+          "stdoutBytes": 250212
         },
         {
-          "wallSeconds": 0.9736747740000065,
-          "peakRssMb": 204.453125,
+          "wallSeconds": 0.7238401520000771,
+          "peakRssMb": 204.50390625,
           "exitCode": 0,
-          "stdoutBytes": 250214
+          "stdoutBytes": 250212
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104,
       "json": {
-        "prettyBytes": 250214,
-        "minifiedBytes": 151548,
-        "gzipBytes": 17854,
+        "prettyBytes": 250212,
+        "minifiedBytes": 151546,
+        "gzipBytes": 17862,
         "packages": 112,
         "topLevelBytes": {
           "version": 14,
           "summary": 174,
-          "packages": 66018,
+          "packages": 66016,
           "components": 63957,
           "versus": 2,
           "ruleViolations": 21015,
@@ -536,13 +536,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 1.0360871439999975,
-          "peakRssMb": 209.25,
+          "wallSeconds": 0.763577745999908,
+          "peakRssMb": 211.390625,
           "exitCode": 0,
           "stdoutBytes": 101032
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104
     },
     {
@@ -552,29 +552,29 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 2.564615728000004,
-          "peakRssMb": 611.0078125,
+          "wallSeconds": 1.9535696780001746,
+          "peakRssMb": 605.890625,
           "exitCode": 0,
-          "stdoutBytes": 250302
+          "stdoutBytes": 250300
         },
         {
-          "wallSeconds": 2.658770139,
-          "peakRssMb": 603.41015625,
+          "wallSeconds": 1.947405136000132,
+          "peakRssMb": 638.83984375,
           "exitCode": 0,
-          "stdoutBytes": 250302
+          "stdoutBytes": 250300
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104,
       "json": {
-        "prettyBytes": 250302,
-        "minifiedBytes": 151636,
-        "gzipBytes": 17855,
+        "prettyBytes": 250300,
+        "minifiedBytes": 151634,
+        "gzipBytes": 17862,
         "packages": 112,
         "topLevelBytes": {
           "version": 14,
           "summary": 174,
-          "packages": 66018,
+          "packages": 66016,
           "components": 63957,
           "versus": 2,
           "ruleViolations": 21095,
@@ -590,35 +590,35 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 0.960593670999995,
-          "peakRssMb": 204.8046875,
+          "wallSeconds": 0.7309005510001443,
+          "peakRssMb": 203.40625,
           "exitCode": 0,
-          "stdoutBytes": 250302
+          "stdoutBytes": 250300
         },
         {
-          "wallSeconds": 0.9574243229999992,
-          "peakRssMb": 204,
+          "wallSeconds": 0.7314746220000088,
+          "peakRssMb": 204.00390625,
           "exitCode": 0,
-          "stdoutBytes": 250302
+          "stdoutBytes": 250300
         },
         {
-          "wallSeconds": 0.9605333269999974,
-          "peakRssMb": 203.62109375,
+          "wallSeconds": 0.7183748030001298,
+          "peakRssMb": 205.484375,
           "exitCode": 0,
-          "stdoutBytes": 250302
+          "stdoutBytes": 250300
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104,
       "json": {
-        "prettyBytes": 250302,
-        "minifiedBytes": 151636,
-        "gzipBytes": 17855,
+        "prettyBytes": 250300,
+        "minifiedBytes": 151634,
+        "gzipBytes": 17862,
         "packages": 112,
         "topLevelBytes": {
           "version": 14,
           "summary": 174,
-          "packages": 66018,
+          "packages": 66016,
           "components": 63957,
           "versus": 2,
           "ruleViolations": 21095,
@@ -634,13 +634,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 1.0275959460000013,
-          "peakRssMb": 208.26171875,
+          "wallSeconds": 0.755555546999909,
+          "peakRssMb": 208.90625,
           "exitCode": 0,
           "stdoutBytes": 101030
         }
       ],
-      "cacheBytes": 1909168,
+      "cacheBytes": 1909203,
       "cacheFiles": 104
     },
     {
@@ -650,20 +650,20 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 2.972680963000006,
-          "peakRssMb": 506.8203125,
+          "wallSeconds": 2.233851525000064,
+          "peakRssMb": 505.16796875,
           "exitCode": 0,
           "stdoutBytes": 2961611
         },
         {
-          "wallSeconds": 3.012009156,
-          "peakRssMb": 504.89453125,
+          "wallSeconds": 2.2072675979998895,
+          "peakRssMb": 504.8828125,
           "exitCode": 0,
           "stdoutBytes": 2961611
         },
         {
-          "wallSeconds": 2.9432962680000054,
-          "peakRssMb": 506.125,
+          "wallSeconds": 2.2262472800000106,
+          "peakRssMb": 506.21484375,
           "exitCode": 0,
           "stdoutBytes": 2961611
         }
@@ -694,14 +694,14 @@
       "cache": "none",
       "samples": [
         {
-          "wallSeconds": 3.0369823939999914,
-          "peakRssMb": 500.94921875,
+          "wallSeconds": 2.317431214999873,
+          "peakRssMb": 500.5234375,
           "exitCode": 0,
           "stdoutBytes": 613846
         },
         {
-          "wallSeconds": 3.0896986370000086,
-          "peakRssMb": 499.3984375,
+          "wallSeconds": 2.2881140060001055,
+          "peakRssMb": 500.37890625,
           "exitCode": 0,
           "stdoutBytes": 613846
         }
@@ -716,33 +716,33 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 7.895238431999998,
-          "peakRssMb": 877.48828125,
+          "wallSeconds": 5.6726355190000035,
+          "peakRssMb": 890,
           "exitCode": 0,
-          "stdoutBytes": 3349566
+          "stdoutBytes": 3348920
         },
         {
-          "wallSeconds": 7.765597402000014,
-          "peakRssMb": 873.94921875,
+          "wallSeconds": 5.658299606999848,
+          "peakRssMb": 889.1328125,
           "exitCode": 0,
-          "stdoutBytes": 3349566
+          "stdoutBytes": 3348920
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383,
       "json": {
-        "prettyBytes": 3349566,
-        "minifiedBytes": 2619857,
-        "gzipBytes": 291147,
+        "prettyBytes": 3348920,
+        "minifiedBytes": 2619409,
+        "gzipBytes": 291154,
         "packages": 403,
         "topLevelBytes": {
           "version": 14,
           "summary": 178,
-          "packages": 237198,
+          "packages": 237203,
           "components": 2311419,
           "versus": 2,
           "ruleViolations": 64674,
-          "pendingUpgrades": 6162,
+          "pendingUpgrades": 5709,
           "compliance": 100
         }
       }
@@ -754,39 +754,39 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 3.3433422489999938,
-          "peakRssMb": 538.546875,
+          "wallSeconds": 2.4785062059999907,
+          "peakRssMb": 537.72265625,
           "exitCode": 0,
-          "stdoutBytes": 3349566
+          "stdoutBytes": 3348920
         },
         {
-          "wallSeconds": 3.355626061000003,
-          "peakRssMb": 537.6171875,
+          "wallSeconds": 2.4698292930000463,
+          "peakRssMb": 537.02734375,
           "exitCode": 0,
-          "stdoutBytes": 3349566
+          "stdoutBytes": 3348920
         },
         {
-          "wallSeconds": 3.2945069260000017,
-          "peakRssMb": 537.5703125,
+          "wallSeconds": 2.4606040119999086,
+          "peakRssMb": 537.9296875,
           "exitCode": 0,
-          "stdoutBytes": 3349566
+          "stdoutBytes": 3348920
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383,
       "json": {
-        "prettyBytes": 3349566,
-        "minifiedBytes": 2619857,
-        "gzipBytes": 291147,
+        "prettyBytes": 3348920,
+        "minifiedBytes": 2619409,
+        "gzipBytes": 291154,
         "packages": 403,
         "topLevelBytes": {
           "version": 14,
           "summary": 178,
-          "packages": 237198,
+          "packages": 237203,
           "components": 2311419,
           "versus": 2,
           "ruleViolations": 64674,
-          "pendingUpgrades": 6162,
+          "pendingUpgrades": 5709,
           "compliance": 100
         }
       }
@@ -798,13 +798,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 3.5144448379999957,
-          "peakRssMb": 527.8359375,
+          "wallSeconds": 2.595113996999804,
+          "peakRssMb": 528.859375,
           "exitCode": 0,
           "stdoutBytes": 727415
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383
     },
     {
@@ -814,33 +814,33 @@
       "cache": "cold",
       "samples": [
         {
-          "wallSeconds": 7.869209520000004,
-          "peakRssMb": 844.16015625,
+          "wallSeconds": 5.794321498000063,
+          "peakRssMb": 878.45703125,
           "exitCode": 0,
-          "stdoutBytes": 3349857
+          "stdoutBytes": 3349208
         },
         {
-          "wallSeconds": 7.813562429999991,
-          "peakRssMb": 881.80859375,
+          "wallSeconds": 5.678302810000023,
+          "peakRssMb": 888.8125,
           "exitCode": 0,
-          "stdoutBytes": 3349857
+          "stdoutBytes": 3349208
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383,
       "json": {
-        "prettyBytes": 3349857,
-        "minifiedBytes": 2620148,
-        "gzipBytes": 291151,
+        "prettyBytes": 3349208,
+        "minifiedBytes": 2619697,
+        "gzipBytes": 291158,
         "packages": 403,
         "topLevelBytes": {
           "version": 14,
           "summary": 178,
-          "packages": 237198,
+          "packages": 237203,
           "components": 2311419,
           "versus": 2,
           "ruleViolations": 64919,
-          "pendingUpgrades": 6201,
+          "pendingUpgrades": 5745,
           "compliance": 107
         }
       }
@@ -852,39 +852,39 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 3.301930045999994,
-          "peakRssMb": 537.2734375,
+          "wallSeconds": 2.4835809500000905,
+          "peakRssMb": 538.45703125,
           "exitCode": 0,
-          "stdoutBytes": 3349857
+          "stdoutBytes": 3349208
         },
         {
-          "wallSeconds": 3.3146533929999857,
-          "peakRssMb": 537.79296875,
+          "wallSeconds": 2.4719867390000725,
+          "peakRssMb": 537.5234375,
           "exitCode": 0,
-          "stdoutBytes": 3349857
+          "stdoutBytes": 3349208
         },
         {
-          "wallSeconds": 3.365233764000004,
-          "peakRssMb": 538.48828125,
+          "wallSeconds": 2.487071708000032,
+          "peakRssMb": 538.1171875,
           "exitCode": 0,
-          "stdoutBytes": 3349857
+          "stdoutBytes": 3349208
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383,
       "json": {
-        "prettyBytes": 3349857,
-        "minifiedBytes": 2620148,
-        "gzipBytes": 291151,
+        "prettyBytes": 3349208,
+        "minifiedBytes": 2619697,
+        "gzipBytes": 291158,
         "packages": 403,
         "topLevelBytes": {
           "version": 14,
           "summary": 178,
-          "packages": 237198,
+          "packages": 237203,
           "components": 2311419,
           "versus": 2,
           "ruleViolations": 64919,
-          "pendingUpgrades": 6201,
+          "pendingUpgrades": 5745,
           "compliance": 107
         }
       }
@@ -896,13 +896,13 @@
       "cache": "warm",
       "samples": [
         {
-          "wallSeconds": 3.532016128999996,
-          "peakRssMb": 529.41015625,
+          "wallSeconds": 2.6397970030000435,
+          "peakRssMb": 528.296875,
           "exitCode": 0,
           "stdoutBytes": 727413
         }
       ],
-      "cacheBytes": 7515284,
+      "cacheBytes": 7515319,
       "cacheFiles": 383
     }
   ]

@@ -75,10 +75,10 @@ details[open] { padding-bottom: 20px; }
 <p>Scans are of supabase/supabase, a repo with 9,264 source files.</p>
 <div class="pane" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Measured</th></tr></thead>
-<tbody><tr><th scope="row">Scan time, no config</th><td title="3 runs, 2.94 s to 3.01 s">2.97 s</td></tr>
-<tr><th scope="row">Scan time, release age, first run</th><td title="2 runs, 7.77 s to 7.90 s">7.83 s</td></tr>
-<tr><th scope="row">Scan time, release age, repeat run</th><td title="3 runs, 3.29 s to 3.36 s">3.34 s</td></tr>
-<tr><th scope="row">Peak memory, no config</th><td title="3 runs, 505 MB to 507 MB">507 MB</td></tr>
+<tbody><tr><th scope="row">Scan time, no config</th><td title="3 runs, 2.21 s to 2.23 s">2.23 s</td></tr>
+<tr><th scope="row">Scan time, release age, first run</th><td title="2 runs, 5.66 s to 5.67 s">5.67 s</td></tr>
+<tr><th scope="row">Scan time, release age, repeat run</th><td title="3 runs, 2.46 s to 2.48 s">2.47 s</td></tr>
+<tr><th scope="row">Peak memory, no config</th><td title="3 runs, 505 MB to 506 MB">506 MB</td></tr>
 <tr><th scope="row">Console output, no config</th><td>614 KB</td></tr>
 <tr><th scope="row">Package download</th><td>151 KB</td></tr>
 <tr><th scope="row">Installed node_modules</th><td>19.4 MB</td></tr></tbody>
@@ -91,22 +91,22 @@ details[open] { padding-bottom: 20px; }
 <p>Median wall time of hermex scan with JSON output. First runs fetch from the npm registry, so they vary with the network and take longer when a version looks up more packages.</p>
 <div class="pane" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
-<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 0.33 s to 0.34 s">0.34 s</td><td title="5 runs, 0.82 s to 0.84 s">0.83 s</td><td title="3 runs, 2.94 s to 3.01 s">2.97 s</td></tr>
-<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 2.99 s to 3.28 s">3.13 s</td><td title="2 runs, 2.67 s to 2.74 s">2.71 s</td><td title="2 runs, 7.77 s to 7.90 s">7.83 s</td></tr>
-<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 0.58 s to 0.60 s">0.60 s</td><td title="3 runs, 0.97 s to 0.99 s">0.98 s</td><td title="3 runs, 3.29 s to 3.36 s">3.34 s</td></tr>
-<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 2.82 s to 2.85 s">2.83 s</td><td title="2 runs, 2.56 s to 2.66 s">2.61 s</td><td title="2 runs, 7.81 s to 7.87 s">7.84 s</td></tr>
-<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 0.58 s to 0.59 s">0.59 s</td><td title="3 runs, 0.96 s to 0.96 s">0.96 s</td><td title="3 runs, 3.30 s to 3.37 s">3.31 s</td></tr></tbody>
+<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 0.24 s to 0.25 s">0.25 s</td><td title="5 runs, 0.62 s to 0.62 s">0.62 s</td><td title="3 runs, 2.21 s to 2.23 s">2.23 s</td></tr>
+<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 2.06 s to 2.18 s">2.12 s</td><td title="2 runs, 1.99 s to 2.00 s">1.99 s</td><td title="2 runs, 5.66 s to 5.67 s">5.67 s</td></tr>
+<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 0.43 s to 0.44 s">0.44 s</td><td title="3 runs, 0.72 s to 0.73 s">0.72 s</td><td title="3 runs, 2.46 s to 2.48 s">2.47 s</td></tr>
+<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 2.09 s to 2.09 s">2.09 s</td><td title="2 runs, 1.95 s to 1.95 s">1.95 s</td><td title="2 runs, 5.68 s to 5.79 s">5.74 s</td></tr>
+<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 0.43 s to 0.44 s">0.44 s</td><td title="3 runs, 0.72 s to 0.73 s">0.73 s</td><td title="3 runs, 2.47 s to 2.49 s">2.48 s</td></tr></tbody>
 </table></div>
 </details>
 <details id="memory"><summary><b>Peak memory</b><span></span></summary>
 <p>Highest resident memory of any run.</p>
 <div class="pane" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
-<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 104 MB to 105 MB">105 MB</td><td title="5 runs, 166 MB to 186 MB">186 MB</td><td title="3 runs, 505 MB to 507 MB">507 MB</td></tr>
-<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 574 MB to 633 MB">633 MB</td><td title="2 runs, 608 MB to 632 MB">632 MB</td><td title="2 runs, 874 MB to 877 MB">877 MB</td></tr>
-<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 154 MB to 158 MB">158 MB</td><td title="3 runs, 204 MB to 205 MB">205 MB</td><td title="3 runs, 538 MB to 539 MB">539 MB</td></tr>
-<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 591 MB to 612 MB">612 MB</td><td title="2 runs, 603 MB to 611 MB">611 MB</td><td title="2 runs, 844 MB to 882 MB">882 MB</td></tr>
-<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 154 MB to 158 MB">158 MB</td><td title="3 runs, 204 MB to 205 MB">205 MB</td><td title="3 runs, 537 MB to 538 MB">538 MB</td></tr></tbody>
+<tbody><tr><th scope="row">No config, no registry calls</th><td title="5 runs, 104 MB to 106 MB">106 MB</td><td title="5 runs, 167 MB to 186 MB">186 MB</td><td title="3 runs, 505 MB to 506 MB">506 MB</td></tr>
+<tr><th scope="row">Release age, typical config, first run</th><td title="2 runs, 520 MB to 637 MB">637 MB</td><td title="2 runs, 590 MB to 593 MB">593 MB</td><td title="2 runs, 889 MB to 890 MB">890 MB</td></tr>
+<tr><th scope="row">Release age, typical config, repeat run</th><td title="3 runs, 156 MB to 158 MB">158 MB</td><td title="3 runs, 204 MB to 206 MB">206 MB</td><td title="3 runs, 537 MB to 538 MB">538 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package, first run</th><td title="2 runs, 611 MB to 624 MB">624 MB</td><td title="2 runs, 606 MB to 639 MB">639 MB</td><td title="2 runs, 878 MB to 889 MB">889 MB</td></tr>
+<tr><th scope="row">Release age, enforced on every package, repeat run</th><td title="3 runs, 155 MB to 157 MB">157 MB</td><td title="3 runs, 203 MB to 205 MB">205 MB</td><td title="3 runs, 538 MB to 538 MB">538 MB</td></tr></tbody>
 </table></div>
 </details>
 <details id="install"><summary><b>Install size</b><span></span></summary>
@@ -122,7 +122,7 @@ details[open] { padding-bottom: 20px; }
 <p>Median time of hermex --version.</p>
 <div class="pane" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Measurement</span></th><th scope="col">Measured</th></tr></thead>
-<tbody><tr><th scope="row">hermex --version</th><td title="5 runs, 178 ms to 181 ms">180 ms</td></tr></tbody>
+<tbody><tr><th scope="row">hermex --version</th><td title="5 runs, 133 ms to 138 ms">136 ms</td></tr></tbody>
 </table></div>
 </details>
 <details id="cache"><summary><b>Registry cache on disk</b><span></span></summary>
@@ -175,9 +175,9 @@ details[open] { padding-bottom: 20px; }
 <details id="measured"><summary><b>How this was measured</b><span>Benchmark script 104b5cce1d5f</span></summary>
 <div class="pane facts" tabindex="0"><table>
 <thead><tr><th scope="col"><span class="hidden">Fact</span></th><th scope="col">3.0.0-beta.3</th></tr></thead>
-<tbody><tr><th scope="row">Measured on</th><td>2026-12-25 10:54 UTC</td></tr>
-<tr><th scope="row">CPU</th><td>INTEL(R) XEON(R) PLATINUM 8573C, 4 CPUs</td></tr>
-<tr><th scope="row">Memory</th><td>16 GB</td></tr>
+<tbody><tr><th scope="row">Measured on</th><td>2026-12-25 13:28 UTC</td></tr>
+<tr><th scope="row">CPU</th><td>Intel(R) Xeon(R) 6975P-C, 4 CPUs</td></tr>
+<tr><th scope="row">Memory</th><td>15 GB</td></tr>
 <tr><th scope="row">Platform</th><td>linux-x64</td></tr>
 <tr><th scope="row">Node</th><td>v26.15.1</td></tr>
 <tr><th scope="row">Benchmark script SHA-256</th><td>104b5cce1d5f258c1388ff74c2274f2bf835591bc240622d9a5f70521666f4d8</td></tr></tbody>
