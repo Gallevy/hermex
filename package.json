@@ -56,8 +56,18 @@
     "dev:scan": "pnpm run build && cd fixtures && node ../dist/cli.mjs scan"
   },
   "dependencies": {
-    "@pnpm/dependency-path": "^1001.1.10",
     "@yarnpkg/lockfile": "^1.1.0",
+    "oxc-parser": "^0.163.0"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@pnpm/dependency-path": "^1001.1.10",
+    "@types/micromatch": "^4.0.10",
+    "@types/node": "^26.6.12",
+    "@types/semver": "^7.8.0",
+    "@types/yarnpkg__lockfile": "^1.1.9",
+    "@vitest/coverage-v8": "5.1.2",
     "chalk": "^6.0.1",
     "cli-table3": "^0.6.5",
     "commander": "^15.1.0",
@@ -65,23 +75,14 @@
     "js-yaml": "^5.6.1",
     "micromatch": "^4.0.8",
     "ora": "^10.0.0",
-    "oxc-parser": "^0.163.0",
-    "semver": "^7.8.6",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@changesets/changelog-github": "^2.0.1",
-    "@changesets/cli": "^3.2.0",
-    "@types/micromatch": "^4.0.10",
-    "@types/node": "^26.6.12",
-    "@types/semver": "^7.8.0",
-    "@types/yarnpkg__lockfile": "^1.1.9",
-    "@vitest/coverage-v8": "5.1.2",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "rollup-plugin-license": "^3.8.0",
+    "semver": "^7.8.6",
     "tsdown": "^0.23.11",
     "typescript": "7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=24.11.1"
