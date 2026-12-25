@@ -50,30 +50,36 @@ export function cachePathFor(
   return join(root, `${host}-${urlHash}`, fileName);
 }
 
+/** The entry whatever its age, or `null` when there is no usable one. */
+async function readEntry(
+  registryUrl: string,
+  packageName: string,
+  options?: CacheOptions,
+): Promise<CacheEntry | null> {
+  try {
+    const path = cachePathFor(registryUrl, packageName, options);
+    const entry = JSON.parse(await readFile(path, 'utf8')) as CacheEntry;
+    return entry.format === CACHE_FORMAT &&
+      entry.registryUrl === registryUrl &&
+      entry.packageName === packageName
+      ? entry
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function isFresh(entry: CacheEntry, options?: CacheOptions): boolean {
+  return Date.now() - entry.cachedAt < (options?.ttlMs ?? DEFAULT_TTL_MS);
+}
+
 export async function readCache(
   registryUrl: string,
   packageName: string,
   options?: CacheOptions,
 ): Promise<RegistryPackageInfo | null> {
-  const ttlMs = options?.ttlMs ?? DEFAULT_TTL_MS;
-  try {
-    const path = cachePathFor(registryUrl, packageName, options);
-    const raw = await readFile(path, 'utf8');
-    const entry = JSON.parse(raw) as CacheEntry;
-
-    if (
-      entry.format !== CACHE_FORMAT ||
-      entry.registryUrl !== registryUrl ||
-      entry.packageName !== packageName
-    ) {
-      return null;
-    }
-    if (Date.now() - entry.cachedAt >= ttlMs) return null;
-
-    return entry.data;
-  } catch {
-    return null;
-  }
+  const entry = await readEntry(registryUrl, packageName, options);
+  return entry && isFresh(entry, options) ? entry.data : null;
 }
 
 export async function writeCache(
@@ -114,12 +120,18 @@ export async function getPackageInfo(
 ): Promise<RegistryPackageInfo | null> {
   const cacheEnabled = !authToken && !options?.disabled;
 
-  if (cacheEnabled) {
-    const cached = await readCache(registryUrl, packageName, options);
-    if (cached) return cached;
-  }
+  const entry = cacheEnabled
+    ? await readEntry(registryUrl, packageName, options)
+    : null;
+  if (entry && isFresh(entry, options)) return entry.data;
 
-  const info = await fetchPackageInfo(packageName, registryUrl, authToken);
+  // An expired entry still saves the download when nothing was published.
+  const info = await fetchPackageInfo(
+    packageName,
+    registryUrl,
+    authToken,
+    entry?.data,
+  );
   if (info && cacheEnabled) {
     await writeCache(registryUrl, packageName, info, options);
   }

@@ -85,4 +85,6 @@ export interface RegistryPackageInfo {
   deprecated?: string;
   versions: Record<string, { deprecated?: string }>;
   'dist-tags'?: Record<string, string>;
+  /** The registry's `ETag`, sent back to ask whether the document changed. */
+  etag?: string;
 }
