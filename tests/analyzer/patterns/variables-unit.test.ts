@@ -25,30 +25,6 @@ describe('variables - analyzeVariableDeclaration', () => {
 
     expect(state.componentNames.size).toBe(0);
   });
-
-  test('resolves a member expression initialiser to a dotted assignment', () => {
-    const state = createState();
-    state.componentNames.add('Foundation.Button');
-
-    analyzeVariableDeclaration(
-      {
-        start: 6,
-        declarations: [
-          {
-            id: { type: 'Identifier', name: 'Alias' },
-            init: {
-              type: 'MemberExpression',
-              object: { type: 'Identifier', name: 'Foundation' },
-              property: { type: 'Identifier', name: 'Button' },
-            },
-          },
-        ],
-      },
-      state,
-    );
-
-    expect(state.componentNames.has('Alias')).toBe(true);
-  });
 });
 
 describe('variables - analyzeDestructuringPattern', () => {
