@@ -404,6 +404,74 @@ describe('enrichFromRegistry â€” upgrade detection', () => {
     expect(enriched[0].deprecated).toBeUndefined();
   });
 
+  it('checks every direct copy when workspaces differ, and reports the worst (#271)', async () => {
+    const pkg = createMockPackage('dayjs', {
+      version: '1.11.0',
+      directVersions: ['1.10.0', '1.11.0'],
+      allVersions: ['1.9.0', '1.10.0', '1.11.0'],
+    });
+    mockFetch.mockResolvedValueOnce({
+      name: 'dayjs',
+      time: {
+        '1.9.0': daysAgo(900),
+        '1.10.0': daysAgo(800),
+        '1.11.0': daysAgo(500),
+      },
+      versions: { '1.10.0': { deprecated: 'broken build' }, '1.11.0': {} },
+    });
+    const { enriched } = await enrichFromRegistry([pkg], {
+      cacheDisabled: false,
+    });
+    expect(enriched[0].deprecated).toBe('broken build');
+    expect(
+      enriched[0].releases?.resolved.map((c) => [c.version, c.isRoot]),
+    ).toEqual([
+      ['1.10.0', true],
+      ['1.11.0', true],
+      ['1.9.0', false],
+    ]);
+    const [violation] = evaluateOutdatedPackages(enriched, [
+      {
+        severity: 'error',
+        patterns: ['dayjs'],
+        thresholds: { patch: 30, minor: 45, major: 60 },
+        scope: 'root',
+        target: 'oldest',
+      },
+    ]);
+    expect(violation).toMatchObject({
+      severity: 'error',
+      measuredVersion: '1.10.0',
+    });
+  });
+
+  it('looks up only packages with a registry copy, and compares only those copies', async () => {
+    mockFetch.mockResolvedValueOnce({
+      name: 'mixed',
+      time: { '1.0.0': daysAgo(500) },
+      versions: {},
+    });
+    const { enriched, notFound, failed } = await enrichFromRegistry(
+      [
+        createMockPackage('@acme/ui', {
+          version: 'link:packages/ui',
+          allVersions: ['link:packages/ui'],
+        }),
+        createMockPackage('mixed', {
+          version: 'link:packages/mixed',
+          allVersions: ['1.0.0', 'link:packages/mixed'],
+        }),
+      ],
+      { cacheDisabled: false },
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect({ notFound, failed }).toEqual({ notFound: 0, failed: [] });
+    expect(enriched[0].releases).toBeUndefined();
+    expect(enriched[1].releases?.resolved.map((c) => c.version)).toEqual([
+      '1.0.0',
+    ]);
+  });
+
   it('records deprecation with no release-age policy at all — the #107 core', async () => {
     const pkg = createMockPackage('old-pkg', { version: '1.0.0' });
     mockFetch.mockResolvedValueOnce({

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { join } from 'node:path';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import semver from 'semver';
 import lockfileLib from '@yarnpkg/lockfile';
@@ -172,11 +172,11 @@ describe('PnpmLockfileAdapter', () => {
     expect(resolutions['@babel/core'].allVersions).toEqual(['7.22.5']);
   });
 
-  it('returns no resolutions when "importers" is present but has no root "." entry, and no "packages"/"dependencies" fallback exists', () => {
+  it('counts a workspace importer as direct when there is no root "." entry', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'pnpm-lock-no-root-importer.yaml'),
     );
-    expect(resolutions).toEqual({});
+    expect(resolutions['chalk'].rootVersion).toBe('5.3.0');
   });
 
   it('parses an importer that has only "dependencies" (no "devDependencies" key)', () => {
@@ -295,11 +295,11 @@ describe('NpmLockfileAdapter', () => {
     expect(resolutions['no-version']).toBeUndefined();
   });
 
-  it('canonicalPackageName returns the path unchanged when it contains no "node_modules/" segment (e.g. a workspace path)', () => {
+  it('does not list a workspace folder as a package', () => {
     const resolutions = adapter.resolve(
       join(FIXTURES, 'package-lock-nested.json'),
     );
-    expect(resolutions['packages/workspace-a'].rootVersion).toBe('1.0.0');
+    expect(resolutions['packages/workspace-a']).toBeUndefined();
   });
 
   it('allVersions skips packages entries without a version', () => {
@@ -581,5 +581,172 @@ describe('compareVersions', () => {
       '1.0.0-beta.1',
       '1.0.0',
     ]);
+  });
+});
+
+// `scope: 'root'` enforces what is direct here, so missing a workspace's
+// dependency lets an overdue package pass `comply` (#271).
+describe('workspace dependencies', () => {
+  function resolveRepo(files: Record<string, string | object>) {
+    const dir = mkdtempSync(join(tmpdir(), 'hermex-workspaces-'));
+    try {
+      for (const [name, content] of Object.entries(files)) {
+        mkdirSync(dirname(join(dir, name)), { recursive: true });
+        writeFileSync(
+          join(dir, name),
+          typeof content === 'string' ? content : JSON.stringify(content),
+        );
+      }
+      const result = findAndParseLockfile(dir);
+      expect(result.parseFailed).toBe(false);
+      return result.resolutions;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  describe('pnpm', () => {
+    it('counts every importer as direct, and prefers the root version', () => {
+      const resolutions = resolveRepo({
+        'pnpm-lock.yaml': `
+lockfileVersion: '9.0'
+importers:
+  .:
+    devDependencies:
+      react: {specifier: ^17.0.0, version: 17.0.2}
+  apps/admin:
+    dependencies:
+      dayjs: {specifier: 1.10.0, version: 1.10.0}
+  apps/web:
+    dependencies:
+      dayjs: {specifier: 1.11.0, version: 1.11.0}
+      react: {specifier: ^18.0.0, version: 18.3.1}
+packages:
+  dayjs@1.10.0: {}
+  dayjs@1.11.0: {}
+  loose-envify@1.4.0: {}
+  react@17.0.2: {}
+  react@18.3.1: {}
+`,
+      });
+      expect(resolutions['dayjs']).toEqual({
+        rootVersion: '1.11.0',
+        directVersions: ['1.10.0', '1.11.0'],
+        allVersions: ['1.10.0', '1.11.0'],
+      });
+      expect(resolutions['react'].rootVersion).toBe('17.0.2');
+      expect(resolutions['react'].directVersions).toEqual(['17.0.2', '18.3.1']);
+      expect(resolutions['loose-envify'].rootVersion).toBeNull();
+    });
+
+    it('counts root optionalDependencies as direct', () => {
+      const resolutions = resolveRepo({
+        'pnpm-lock.yaml': `
+lockfileVersion: '9.0'
+importers:
+  .:
+    optionalDependencies:
+      fsevents: {specifier: ^2.3.0, version: 2.3.3}
+packages:
+  fsevents@2.3.3: {}
+`,
+      });
+      expect(resolutions['fsevents'].rootVersion).toBe('2.3.3');
+    });
+
+    it('records one version for a linked package, however deep its dependents are', () => {
+      const resolutions = resolveRepo({
+        'pnpm-lock.yaml': `
+lockfileVersion: '9.0'
+importers:
+  apps/web:
+    dependencies:
+      '@acme/ui': {specifier: 'workspace:*', version: link:../../packages/ui}
+  packages/forms:
+    dependencies:
+      '@acme/ui': {specifier: 'workspace:*', version: link:../ui}
+`,
+      });
+      expect(resolutions['@acme/ui']).toEqual({
+        rootVersion: 'link:packages/ui',
+        allVersions: ['link:packages/ui'],
+      });
+    });
+  });
+
+  describe('npm', () => {
+    const lock = (root: object) => ({
+      lockfileVersion: 3,
+      packages: {
+        '': { workspaces: ['apps/*', 'packages/*'], ...root },
+        'apps/admin': { version: '1.0.0', dependencies: { dayjs: '1.10.0' } },
+        'apps/admin/node_modules/dayjs': { version: '1.10.0' },
+        'apps/web': {
+          version: '1.0.0',
+          dependencies: { '@acme/ui': '*', dayjs: '1.11.0' },
+        },
+        'node_modules/@acme/ui': { resolved: 'packages/ui', link: true },
+        'node_modules/dayjs': { version: '1.11.0' },
+        'node_modules/js-tokens': { version: '4.0.0' },
+        'node_modules/typescript': { version: '5.9.2' },
+        'packages/ui': { name: '@acme/ui', version: '1.0.0' },
+      },
+    });
+
+    it('resolves each workspace to its own copy, then the hoisted one', () => {
+      const resolutions = resolveRepo({
+        'package-lock.json': lock({ devDependencies: { typescript: '^5' } }),
+      });
+      expect(resolutions['dayjs']).toEqual({
+        rootVersion: '1.11.0',
+        directVersions: ['1.10.0', '1.11.0'],
+        allVersions: ['1.10.0', '1.11.0'],
+      });
+      expect(resolutions['typescript'].rootVersion).toBe('5.9.2');
+      expect(resolutions['@acme/ui'].rootVersion).toBe('link:packages/ui');
+      expect(resolutions['apps/web']).toBeUndefined();
+    });
+
+    it('keeps hoisted transitive packages out when only workspaces declare dependencies', () => {
+      const resolutions = resolveRepo({ 'package-lock.json': lock({}) });
+      expect(resolutions['dayjs'].rootVersion).toBe('1.11.0');
+      expect(resolutions['js-tokens'].rootVersion).toBeNull();
+    });
+  });
+
+  describe('yarn', () => {
+    it("matches each workspace's own range, and links workspace packages", () => {
+      const resolutions = resolveRepo({
+        'package.json': { private: true, workspaces: ['apps/*', 'packages/*'] },
+        'apps/web/package.json': {
+          name: 'web',
+          dependencies: { '@acme/ui': '1.0.0', dayjs: '1.11.0' },
+        },
+        // The peer range matches no lockfile key; the dev range does.
+        'packages/ui/package.json': {
+          name: '@acme/ui',
+          devDependencies: { dayjs: '1.10.0' },
+          peerDependencies: { dayjs: '>=1' },
+        },
+        'yarn.lock': `# yarn lockfile v1
+
+dayjs@1.10.0:
+  version "1.10.0"
+
+dayjs@1.11.0:
+  version "1.11.0"
+
+js-tokens@^4.0.0:
+  version "4.0.0"
+`,
+      });
+      expect(resolutions['dayjs']).toEqual({
+        rootVersion: '1.11.0',
+        directVersions: ['1.10.0', '1.11.0'],
+        allVersions: ['1.10.0', '1.11.0'],
+      });
+      expect(resolutions['@acme/ui'].rootVersion).toBe('link:packages/ui');
+      expect(resolutions['js-tokens'].rootVersion).toBeNull();
+    });
   });
 });

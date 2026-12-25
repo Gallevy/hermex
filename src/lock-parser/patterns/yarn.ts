@@ -3,16 +3,19 @@ import path from 'path';
 import lockfile from '@yarnpkg/lockfile';
 import {
   createResolutionAccumulator,
+  linkVersion,
   type LockfileAdapter,
   type LockfileResolutionMap,
 } from '../lock-file-adapter';
-import { readPackageJson } from '../../rules/shared';
+import { readRepoManifests } from '../../rules/shared';
 
-const ROOT_DEPENDENCY_FIELDS = [
+// Peers first: the last match becomes the root version, and a range the
+// repo installs for itself says more than one it accepts.
+const DEPENDENCY_FIELDS = [
+  'peerDependencies',
   'dependencies',
   'devDependencies',
   'optionalDependencies',
-  'peerDependencies',
 ] as const;
 
 function extractPackageName(key: string): string {
@@ -25,28 +28,20 @@ function extractPackageName(key: string): string {
 }
 
 /**
- * Merges every declared dependency range from the root package.json into a
- * single `name -> range` map, so a yarn.lock entry's exact key (`name@range`)
- * can be matched against it to find the root-resolved version — yarn.lock
- * itself retains no root/nested distinction, unlike npm's and pnpm's
- * lockfile formats (#57).
+ * Every `[name, range]` one manifest declares. Its direct versions are the
+ * yarn.lock entries keyed `name@range`, because yarn.lock itself doesn't
+ * record who depends on what directly (#57). A name can repeat: a library
+ * often has a package as both a peer and a dev dependency.
  */
-function collectRootRanges(
-  pkgJson: Record<string, unknown> | null,
-): Record<string, string> {
-  const ranges: Record<string, string> = {};
-  if (!pkgJson) return ranges;
-
-  for (const field of ROOT_DEPENDENCY_FIELDS) {
+function collectRanges(pkgJson: Record<string, unknown>): [string, string][] {
+  const ranges: [string, string][] = [];
+  for (const field of DEPENDENCY_FIELDS) {
     const deps = pkgJson[field];
     if (!deps || typeof deps !== 'object') continue;
-    for (const [name, range] of Object.entries(
-      deps as Record<string, unknown>,
-    )) {
-      if (typeof range === 'string') ranges[name] = range;
+    for (const [name, range] of Object.entries(deps)) {
+      if (typeof range === 'string') ranges.push([name, range]);
     }
   }
-
   return ranges;
 }
 
@@ -60,8 +55,6 @@ export class YarnLockfileAdapter implements LockfileAdapter {
   }
 
   resolve(lockFilePath: string, projectPath: string): LockfileResolutionMap {
-    const rootRanges = collectRootRanges(readPackageJson(projectPath));
-
     const content = fs.readFileSync(lockFilePath, 'utf8');
     const parsed = lockfile.parse(content);
 
@@ -71,19 +64,27 @@ export class YarnLockfileAdapter implements LockfileAdapter {
 
     const acc = createResolutionAccumulator();
 
-    // `@yarnpkg/lockfile`'s parse() has already decoded the lockfile —
-    // we only correlate its already-parsed keys against package.json
-    // ranges here, not re-implementing any lockfile parsing ourselves.
     Object.entries(parsed.object).forEach(([key, value]: [string, any]) => {
       if (!value.version) return;
-      const pkgName = extractPackageName(key);
-      acc.addVersion(pkgName, value.version);
-
-      const range = rootRanges[pkgName];
-      if (range && key === `${pkgName}@${range}`) {
-        acc.setRoot(pkgName, value.version);
-      }
+      acc.addVersion(extractPackageName(key), value.version);
     });
+
+    const manifests = readRepoManifests(projectPath);
+    const workspaceDirs = new Map(
+      manifests.map(({ dir, manifest }) => [manifest['name'], dir]),
+    );
+    for (const { dir, manifest } of manifests) {
+      for (const [name, range] of collectRanges(manifest)) {
+        // yarn.lock leaves out workspace packages that depend on each other.
+        const workspaceDir = workspaceDirs.get(name);
+        const version =
+          parsed.object[`${name}@${range}`]?.version ??
+          (workspaceDir && linkVersion('', workspaceDir));
+        if (!version) continue;
+        if (dir === '.') acc.setRoot(name, version);
+        else acc.addDirect(name, version);
+      }
+    }
 
     return acc.build();
   }

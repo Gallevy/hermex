@@ -1,14 +1,21 @@
+import path from 'node:path';
 import semver from 'semver';
 
 export type MultiVersionMap = Record<string, string[]>;
 
 export interface PackageResolution {
   /**
-   * The root project's direct dependency version. `null` when the package is
-   * purely transitive or the root can't be determined (yarn without a
-   * readable package.json).
+   * The direct dependency's version: the root project's own, else the highest
+   * one a workspace package declares. `null` when the package is purely
+   * transitive or that can't be determined (yarn without a readable
+   * package.json).
    */
   rootVersion: string | null;
+  /**
+   * Every version the root or a workspace package depends on directly,
+   * sorted. Set only when they differ; otherwise `rootVersion` is the one.
+   */
+  directVersions?: string[];
   /**
    * Every distinct version resolved anywhere in the lockfile for this
    * package, sorted. Always includes `rootVersion` when it is non-null.
@@ -27,35 +34,60 @@ export interface LockfileAdapter {
 }
 
 /**
- * Collects every resolved version per package, and which one is the root's,
- * during an adapter's single pass over its lockfile.
+ * Collects every resolved version per package, and which ones are direct
+ * dependencies, while an adapter reads its lockfile.
  */
 export function createResolutionAccumulator(): {
   addVersion(pkgName: string, version: string): void;
+  /** Records the root project's own direct dependency. */
   setRoot(pkgName: string, version: string): void;
+  /** Records a workspace package's direct dependency. */
+  addDirect(pkgName: string, version: string): void;
   build(): LockfileResolutionMap;
 } {
   const versionSets: Record<string, Set<string>> = {};
+  const directSets: Record<string, Set<string>> = {};
   const roots: Record<string, string> = {};
 
+  const addVersion = (pkgName: string, version: string) => {
+    (versionSets[pkgName] ??= new Set()).add(version);
+  };
+  const addDirect = (pkgName: string, version: string) => {
+    addVersion(pkgName, version);
+    (directSets[pkgName] ??= new Set()).add(version);
+  };
+
   return {
-    addVersion(pkgName, version) {
-      (versionSets[pkgName] ??= new Set()).add(version);
-    },
+    addVersion,
+    addDirect,
     setRoot(pkgName, version) {
+      addDirect(pkgName, version);
       roots[pkgName] = version;
     },
     build() {
       const result: LockfileResolutionMap = {};
       for (const [pkgName, versions] of Object.entries(versionSets)) {
+        const direct = Array.from(directSets[pkgName] ?? []).sort(
+          compareVersions,
+        );
         result[pkgName] = {
-          rootVersion: roots[pkgName] ?? null,
+          rootVersion:
+            roots[pkgName] ?? maxSemver(direct) ?? direct.at(-1) ?? null,
+          ...(direct.length > 1 ? { directVersions: direct } : {}),
           allVersions: Array.from(versions).sort(compareVersions),
         };
       }
       return result;
     },
   };
+}
+
+/**
+ * The version recorded for a dependency on another workspace package: its
+ * folder, relative to the repo root so that every dependent records the same.
+ */
+export function linkVersion(importerDir: string, target: string): string {
+  return `link:${path.posix.normalize(path.posix.join(importerDir, target))}`;
 }
 
 /**

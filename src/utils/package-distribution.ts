@@ -35,11 +35,17 @@ export interface PackageDistribution {
   hasVersionConflict: boolean;
   allVersions: string[];
   /**
-   * The direct dependency's resolved version, or `null` when the package is
-   * purely transitive, which makes `scope: 'root'` skip it. `undefined`
+   * The direct dependency's resolved version: the root's own, else the
+   * highest a workspace package declares. `null` when the package is purely transitive, which makes `scope: 'root'` skip it. `undefined`
    * means unknown and is treated as root.
    */
   rootVersion?: string | null;
+  /**
+   * Every version the root and workspace packages depend on directly, when
+   * they differ; `scope: 'root'` checks each one. Not in the JSON, where
+   * `releases.resolved[].isRoot` marks them.
+   */
+  directVersions?: string[];
   /**
    * npm's deprecation notice for the installed version, else the package's.
    * Recorded whenever the registry is consulted, whichever rule asked (#107).
@@ -167,6 +173,7 @@ export function calculatePackageDistribution(
       packageName: entry.packageName,
       version: entry.version,
       rootVersion: entry.rootVersion,
+      directVersions: entry.directVersions,
       declaredIn: entry.declaredIn,
       componentCount: entry.componentCount,
       usageCount: entry.usageCount,

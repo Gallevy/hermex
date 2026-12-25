@@ -1,0 +1,8 @@
+{
+  "name": "@hermex/web",
+  "private": true,
+  "dependencies": {
+    "@hermex/ui": "workspace:*",
+    "react": "^18.3.0"
+  }
+}

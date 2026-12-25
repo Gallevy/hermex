@@ -1,0 +1,43 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .: {}
+
+  apps/admin:
+    dependencies:
+      react:
+        specifier: ^17.0.0
+        version: 17.0.2
+    devDependencies:
+      moment:
+        specifier: ^2.29.0
+        version: 2.29.4
+
+  apps/web:
+    dependencies:
+      '@hermex/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+
+  packages/ui: {}
+
+packages:
+
+  moment@2.29.4:
+    resolution: {integrity: sha512-mock}
+
+  react@17.0.2:
+    resolution: {integrity: sha512-mock}
+    engines: {node: '>=0.10.0'}
+
+  react@18.3.1:
+    resolution: {integrity: sha512-mock}
+    engines: {node: '>=0.10.0'}

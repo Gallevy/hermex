@@ -1,0 +1,8 @@
+{
+  "name": "hermex-fixture-workspaces",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A pnpm workspace whose root declares nothing. Every dependency belongs to a workspace package, and each one must count as direct (#271).",
+  "type": "module",
+  "license": "MIT"
+}
