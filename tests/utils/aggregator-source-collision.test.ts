@@ -62,19 +62,19 @@ describe('aggregateReports — component source collisions', () => {
       '@acme-ui/classic',
       '@acme-ui/pulse',
     ]);
-    expect(result.topComponents.every((c) => c.count === 1)).toBe(true);
+    expect(result.topComponents.every((c) => c.renderCount === 1)).toBe(true);
 
     const versus = result.versusResults[0];
-    expect(versus.totalCount).toBe(2);
+    expect(versus.totalImportingFileCount).toBe(2);
     const classic = versus.entries.find(
       (e) => e.packageName === '@acme-ui/classic',
     );
     const pulse = versus.entries.find(
       (e) => e.packageName === '@acme-ui/pulse',
     );
-    expect(classic?.count).toBe(1);
+    expect(classic?.importingFileCount).toBe(1);
     expect(classic?.percentage).toBe(50);
-    expect(pulse?.count).toBe(1);
+    expect(pulse?.importingFileCount).toBe(1);
     expect(pulse?.percentage).toBe(50);
 
     const classicDist = result.packageDistribution.find(
@@ -97,7 +97,7 @@ describe('aggregateReports — component source collisions', () => {
     const result = aggregateReports([reportA, reportB], VERSIONS);
 
     expect(result.topComponents).toHaveLength(1);
-    expect(result.topComponents[0].count).toBe(2);
+    expect(result.topComponents[0].renderCount).toBe(2);
     expect(result.topComponents[0].files).toEqual(new Set(['a.tsx', 'b.tsx']));
   });
 });

@@ -101,18 +101,22 @@ export function aggregateReports(
       else importingFiles.set(packageName, new Set([report.filePath]));
     }
 
-    const addComponent = (name: string, source: string, count: number) => {
+    const addComponent = (
+      name: string,
+      source: string,
+      renderCount: number,
+    ) => {
       // Keyed by source and name: `Button` from two packages is two components.
       const key = `${source}::${name}`;
       const existing = componentUsageMap.get(key);
       if (existing) {
-        existing.count += count;
+        existing.renderCount += renderCount;
         existing.files.add(report.filePath);
       } else {
         componentUsageMap.set(key, {
           name,
           source,
-          count,
+          renderCount,
           files: new Set([report.filePath]),
         });
       }
@@ -145,7 +149,7 @@ export function aggregateReports(
   }
 
   const topComponents = Array.from(componentUsageMap.values()).sort(
-    (a, b) => b.count - a.count,
+    (a, b) => b.renderCount - a.renderCount,
   );
 
   const packageInventory = buildPackageInventory({

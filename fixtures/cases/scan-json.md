@@ -3,7 +3,7 @@
 
 # `scan-json`
 
-The full JSON contract: every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].count keyed on it, with present:false marking a configured package the repo does not have.
+The full JSON contract: every owned package in packages[], de-duplicated components (#78, #79), and the compliance block (#55). Also the imported axis (#174): packages[].importingFileCount beside usageCount — and usageCount split into renderCount, callCount and otherCount (#193): lodash and es-toolkit have calls and no renders — and versus[].entries[].importingFileCount matching it, with present:false marking a configured package the repo does not have.
 
 ## What runs
 

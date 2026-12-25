@@ -19,12 +19,17 @@ function createConfig(input: HermexConfigInput = {}) {
 }
 
 function usageMap(
-  ...components: { name: string; source: string; count?: number }[]
+  ...components: { name: string; source: string; renderCount?: number }[]
 ): Map<string, ComponentUsage> {
   return new Map(
     components.map((c) => [
       `${c.source}::${c.name}`,
-      { name: c.name, source: c.source, count: c.count ?? 1, files: new Set() },
+      {
+        name: c.name,
+        source: c.source,
+        renderCount: c.renderCount ?? 1,
+        files: new Set(),
+      },
     ]),
   );
 }
@@ -88,8 +93,8 @@ describe('buildPackageInventory — axes', () => {
   it('folds several components from one package into a single entry', () => {
     const inventory = buildPackageInventory({
       componentUsage: usageMap(
-        { name: 'Button', source: 'antd', count: 3 },
-        { name: 'Card', source: 'antd', count: 2 },
+        { name: 'Button', source: 'antd', renderCount: 3 },
+        { name: 'Card', source: 'antd', renderCount: 2 },
       ),
     });
 
@@ -102,8 +107,8 @@ describe('buildPackageInventory — axes', () => {
     const inventory = buildPackageInventory({
       versions: { jest: '29.0.0' },
       componentUsage: usageMap(
-        { name: 'Button', source: 'antd', count: 1 },
-        { name: 'Moment', source: 'moment', count: 9 },
+        { name: 'Button', source: 'antd', renderCount: 1 },
+        { name: 'Moment', source: 'moment', renderCount: 9 },
       ),
     });
 

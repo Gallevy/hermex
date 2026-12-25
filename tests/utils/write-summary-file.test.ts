@@ -652,7 +652,7 @@ describe('writeSummaryFile', () => {
             entries: [
               {
                 packageName: 'react',
-                count: 3,
+                importingFileCount: 3,
                 percentage: 100,
                 usageCount: 4,
                 renderCount: 4,
@@ -662,7 +662,7 @@ describe('writeSummaryFile', () => {
               },
               {
                 packageName: 'vue',
-                count: 0,
+                importingFileCount: 0,
                 percentage: 0,
                 usageCount: 0,
                 renderCount: 0,
@@ -671,7 +671,7 @@ describe('writeSummaryFile', () => {
                 present: true,
               },
             ],
-            totalCount: 3,
+            totalImportingFileCount: 3,
           },
         ],
       }),

@@ -42,7 +42,7 @@ function printComponentsTable(components: ComponentUsage[]) {
   });
 
   externalComponents.forEach((comp) => {
-    table.push([comp.name, comp.source, comp.count.toString()]);
+    table.push([comp.name, comp.source, comp.renderCount.toString()]);
   });
 
   console.log(table.toString());
@@ -63,7 +63,7 @@ function printComponentsChart(components: ComponentUsage[]) {
 
   const data = externalComponents.map((comp) => ({
     label: comp.name,
-    value: comp.count,
+    value: comp.renderCount,
   }));
 
   renderBarChart(data, { maxWidth: 50 });
