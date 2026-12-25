@@ -454,11 +454,3 @@ export function assessOutdatedPackages(
   );
   return { violations, pendingUpgrades };
 }
-
-/** The violations half of `assessOutdatedPackages`. */
-export function evaluateOutdatedPackages(
-  packages: PackageDistribution[],
-  rules: ResolvedReleaseAgeRuleConfig[],
-): RuleViolation[] {
-  return assessOutdatedPackages(packages, rules).violations;
-}
