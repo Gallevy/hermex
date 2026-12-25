@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --config ../../configs/plugins.config.ts` in `fixtures/repos/compliant` → exit 1, as asserted
 
-**Config** [`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/plugins.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/compliant/README.md)) · **Case** [`comply-plugins`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases/comply-plugins.md))
+**Config** [`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/plugins.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/compliant/README.md)) · **Case** [`comply-plugins`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases/comply-plugins.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-plugins`</sub>
 
 ## Config
 
-[`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/plugins.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/plugins.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/plugins.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -63,7 +63,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
 
 </details>
 
@@ -89,11 +89,8 @@ hermex v<version>
 │ Rule                     │ Description                                            │
 ├──────────────────────────┼────────────────────────────────────────────────────────┤
 │ fake-linter/no-debugger  │ 🔴 `debugger` statement is not allowed (src/app.tsx:3) │
-├──────────────────────────┼────────────────────────────────────────────────────────┤
 │ require-files            │ 🟡 CHANGELOG.md not found                              │
-├──────────────────────────┼────────────────────────────────────────────────────────┤
 │ require-files            │ 🔵 SECURITY.md not found                               │
-├──────────────────────────┼────────────────────────────────────────────────────────┤
 │ fake-linter/prefer-const │ 🔵 `count` is never reassigned (src/app.tsx:4)         │
 └──────────────────────────┴────────────────────────────────────────────────────────┘
 

@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/parse-errors.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases/parse-errors.md))
+**Config** [`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/parse-errors.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/README.md)) · **Case** [`parse-errors`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases/parse-errors.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter parse-errors`</sub>
 
 ## Config
 
-[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/parse-errors.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/parse-errors.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -157,11 +157,8 @@ hermex v<version>
 │ Metric              │ Count │
 ├─────────────────────┼───────┤
 │ Files Analyzed      │ 0     │
-├─────────────────────┼───────┤
 │ Packages            │ 7     │
-├─────────────────────┼───────┤
 │ External Components │ 0     │
-├─────────────────────┼───────┤
 │ Total Usages        │ 0     │
 └─────────────────────┴───────┘
 ```

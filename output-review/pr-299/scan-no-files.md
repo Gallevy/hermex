@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/no-files.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases/scan-no-files.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases/scan-no-files.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-no-files`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -139,17 +139,11 @@ hermex v<version>
 │ Package                   │ Version │ Flags        │
 ├───────────────────────────┼─────────┼──────────────┤
 │ @design-system/foundation │ 2.5.3   │              │
-├───────────────────────────┼─────────┼──────────────┤
 │ es-toolkit                │ 1.39.10 │              │
-├───────────────────────────┼─────────┼──────────────┤
 │ lodash                    │ 4.17.21 │              │
-├───────────────────────────┼─────────┼──────────────┤
 │ react                     │ 18.3.1  │              │
-├───────────────────────────┼─────────┼──────────────┤
 │ eslint                    │ N/A     │              │
-├───────────────────────────┼─────────┼──────────────┤
 │ moment                    │ 2.29.4  │ 🔴 forbidden │
-├───────────────────────────┼─────────┼──────────────┤
 │ react-dom                 │ 18.3.1  │              │
 └───────────────────────────┴─────────┴──────────────┘
 
@@ -174,11 +168,8 @@ hermex v<version>
 │ Rule             │ Description                                          │
 ├──────────────────┼──────────────────────────────────────────────────────┤
 │ no-packages      │ 🔴 moment is forbidden — Use date-fns or dayjs       │
-├──────────────────┼──────────────────────────────────────────────────────┤
 │ require-packages │ 🔴 typescript not installed — TypeScript is required │
-├──────────────────┼──────────────────────────────────────────────────────┤
 │ require-files    │ 🔴 .nvmrc not found                                  │
-├──────────────────┼──────────────────────────────────────────────────────┤
 │ require-files    │ 🟡 .editorconfig not found                           │
 └──────────────────┴──────────────────────────────────────────────────────┘
 
@@ -194,11 +185,8 @@ hermex v<version>
 │ Metric              │ Count │
 ├─────────────────────┼───────┤
 │ Files Analyzed      │ 0     │
-├─────────────────────┼───────┤
 │ Packages            │ 7     │
-├─────────────────────┼───────┤
 │ External Components │ 0     │
-├─────────────────────┼───────┤
 │ Total Usages        │ 0     │
 └─────────────────────┴───────┘
 ```

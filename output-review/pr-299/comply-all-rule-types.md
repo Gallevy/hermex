@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/all-rule-types` → exit 1, as asserted
 
-**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/cases/comply-all-rule-types.md))
+**Config** [`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/hermex.config.ts) · **Fixture** [`fixtures/repos/all-rule-types`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types) ([overview](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/README.md)) · **Case** [`comply-all-rule-types`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/cases/comply-all-rule-types.md))
 
 **Registry** offline, served from `fixtures/registry/timelines.ts` — no network
 
@@ -22,7 +22,7 @@ _unchanged_
 
 ## Config
 
-[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/all-rule-types/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -152,8 +152,8 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/legacy.tsx:4](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/src/legacy.tsx#L4) | <code>return &#60;span&#62;&#123;useMemo(() =&#62; 'legacy', &#91;&#93;)&#125;&#60;/span&#62;;</code> |
-| [src/owned.tsx:4](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/src/owned.tsx#L4) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+| [src/legacy.tsx:4](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/src/legacy.tsx#L4) | <code>return &#60;span&#62;&#123;useMemo(() =&#62; 'legacy', &#91;&#93;)&#125;&#60;/span&#62;;</code> |
+| [src/owned.tsx:4](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/src/owned.tsx#L4) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
 
 </details>
 
@@ -161,7 +161,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/orphan.tsx:4](https://github.com/Gallevy/hermex/blob/f2d9f458bdc6f1fccaaee7f4e543da23f5780ca6/fixtures/repos/all-rule-types/src/orphan.tsx#L4) | <code>return &#60;Fragment&#62;orphan&#60;/Fragment&#62;;</code> |
+| [src/orphan.tsx:4](https://github.com/Gallevy/hermex/blob/83f5cba3ef39ccd626e3217eeabf6862bd3322a3/fixtures/repos/all-rule-types/src/orphan.tsx#L4) | <code>return &#60;Fragment&#62;orphan&#60;/Fragment&#62;;</code> |
 
 </details>
 
@@ -183,27 +183,16 @@ hermex v<version>
 │ Rule                   │ Description                                                                                   │
 ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ no-packages            │ 🔴 moment is forbidden — Use date-fns or dayjs                                                │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-packages       │ 🔴 typescript not installed — TypeScript is required                                          │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ no-files               │ 🔴 jest.config.*, .babelrc detected (.babelrc, jest.config.js) — Use vitest + Vite            │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-files          │ 🔴 .nvmrc not found                                                                           │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-scripts        │ 🔴 script build, test missing in package.json — Required npm scripts                          │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-engine-version │ 🔴 engines.node is >=16, required >=20 — Minimum Node 20 required                             │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ max-file-size          │ 🟡 assets/**/*.svg over 1 KB (logo.svg at 1.4 KB) — Compress it or serve it from the CDN      │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-package-fields │ 🟡 field license missing in package.json                                                      │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ no-package-fields      │ 🟡 field publishConfig.registry is forbidden in package.json — Publish to the public registry │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ no-deprecated-packages │ 🟡 moment is deprecated — Moment is in maintenance mode — prefer date-fns or dayjs            │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-codeowners     │ 🔵 1 scanned file(s) have no owner: src/orphan.tsx — Every file needs a platform owner        │
-├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤
 │ require-codeowners     │ 🔵 1 scanned file(s) have the wrong owner: src/legacy.tsx — Every file needs a platform owner │
 └────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────┘
 
@@ -215,7 +204,6 @@ hermex v<version>
 │ Package │ Installed │ Minimum target                      │ Flags                      │
 ├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ react   │ 18.3.1    │ 🔴 19.0.2 (major, 340 days overdue) │                            │
-├─────────┼───────────┼─────────────────────────────────────┼────────────────────────────┤
 │ moment  │ 2.29.4    │ 🟡 2.30.1 (minor, 455 days overdue) │ 🔴 forbidden 🟡 deprecated │
 └─────────┴───────────┴─────────────────────────────────────┴────────────────────────────┘
 
