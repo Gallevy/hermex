@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/no-files.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/cases/comply-no-files-json.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/cases/comply-no-files-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-no-files-json`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ae9ee2b90a2c4be84051667c998a872408899184/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -135,6 +135,7 @@ _unchanged_
     "filesFailed": 0,
     "lockfileFailed": false,
     "registryLookupsFailed": 0,
+    "registryPackagesNotFound": 0,
     "packages": 7,
     "externalComponents": 0,
     "totalUsages": 0
