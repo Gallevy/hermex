@@ -1,3 +1,4 @@
+import { httpGet, isSuccess } from './http-get';
 import { readPackument } from './packument-reader';
 import type { RegistryPackageInfo } from './types';
 
@@ -17,35 +18,21 @@ export async function fetchPackageInfo(
   previous?: RegistryPackageInfo,
 ): Promise<RegistryPackageInfo | null> {
   const url = `${registryUrl.replace(/\/$/, '')}/${encodeURIComponent(name).replace('%40', '@')}`;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10_000);
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  if (previous?.etag) headers['If-None-Match'] = previous.etag;
 
-  try {
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
-    };
-    if (authToken) {
-      headers['Authorization'] = `Bearer ${authToken}`;
-    }
+  const { status, etag, body } = await httpGet(
+    url,
+    headers,
+    AbortSignal.timeout(10_000),
+  );
 
-    if (previous?.etag) headers['If-None-Match'] = previous.etag;
+  if (status === 304 && previous) return previous;
+  if (status === 404) return null;
+  if (!isSuccess(status)) throw new Error(`Registry responded with ${status}`);
 
-    const response = await fetch(url, {
-      headers,
-      signal: controller.signal,
-    });
-
-    if (response.status === 304 && previous) return previous;
-    if (response.status === 404) return null;
-    if (!response.ok) {
-      throw new Error(`Registry responded with ${response.status}`);
-    }
-
-    const info = readPackument(new Uint8Array(await response.arrayBuffer()));
-    if (!info) throw new Error('Registry response is not a package document');
-    const etag = response.headers.get('etag');
-    return etag ? { ...info, etag } : info;
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  const info = readPackument(body);
+  if (!info) throw new Error('Registry response is not a package document');
+  return etag ? { ...info, etag } : info;
 }

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchPackageInfo } from '../../src/npm-registry/client';
 import { runRules } from '../../src/rules/run';
 import { aggregateReports } from '../../src/utils/aggregator';
 import { HermexConfigSchema } from '../../src/config/schema';
@@ -7,6 +8,8 @@ import { applyOverrides } from '../../src/config/overrides';
 import type { JSXUsage, UsageReport } from '../../src/analyzer/types';
 import type { DeclaredPackages } from '../../src/utils/package-inventory';
 import { createMockReport } from '../helpers/mock-reports';
+
+vi.mock('../../src/npm-registry/client', () => ({ fetchPackageInfo: vi.fn() }));
 
 /**
  * Parse a partial config through the real schema, then resolve it exactly
@@ -210,20 +213,16 @@ describe('runRules — registry gate', () => {
 
 describe('runRules — failed registry lookups (#129)', () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
 
   /** Every lookup fails, except @acme/private, which the registry lacks. */
   async function runWithRegistryDown(rules: HermexConfigInput['rules']) {
     vi.stubEnv('HERMEX_REGISTRY_CACHE_DISABLED', '1');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) => {
-        if (url.includes('@acme')) return { ok: false, status: 404 };
-        throw new Error('network error');
-      }),
-    );
+    vi.mocked(fetchPackageInfo).mockImplementation(async (name) => {
+      if (name.startsWith('@acme')) return null;
+      throw new Error('network error');
+    });
     const versions = {
       react: '18.0.0',
       moment: '2.29.0',
