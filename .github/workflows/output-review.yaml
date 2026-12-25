@@ -178,7 +178,9 @@ jobs:
 
       # One directory per PR, overwritten on each run rather than one per
       # run: a reviewer wants the current state of this PR, and a directory
-      # per run would grow the branch without bound.
+      # per run would grow the branch without bound. Directories of old closed
+      # PRs are deleted here too, because Jekyll renders every page on the
+      # branch on every publish (#289).
       #
       # TARGET has to be the path *under the Pages root* that
       # OUTPUT_REVIEW_SITE resolves to, or every link in the comment 404s.
@@ -224,12 +226,28 @@ jobs:
           cp -R "$site/." "$pages/$TARGET/"
 
           cd "$pages"
+          shopt -s nullglob
+
+          # Keep every open PR, plus the 20 newest so the links on a freshly
+          # merged one still work. If the open PRs can't be listed, delete
+          # nothing: the next publish cleans up instead.
+          if open="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number')"; then
+            newest="$(printf '%s\n' output-review/pr-*/ | tr -dc '0-9\n' | sort -rn | head -n 20)"
+            for dir in output-review/pr-*/; do
+              number="${dir#output-review/pr-}"
+              number="${number%/}"
+              if ! grep -qxF "$number" <<< "$open"$'\n'"$newest"; then
+                rm -rf "$dir"
+              fi
+            done
+          else
+            echo "::warning::Could not list the open pull requests; kept every published page."
+          fi
 
           # A landing page at the site root. The theme's header title links
           # there, so without it every case page has a 404 in its corner.
           # Rebuilt from what is actually on the branch rather than appended
           # to, so a removed directory does not leave a dead row behind.
-          shopt -s nullglob
           {
             echo '---'
             echo 'layout: default'
