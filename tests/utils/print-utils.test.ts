@@ -1681,6 +1681,50 @@ describe('printVersus', () => {
     expect(output).toContain('react');
   });
 
+  it('labels a named side with its name and aligns the bars to it (#274)', () => {
+    const aggregated = makeAggregated({
+      versusResults: [
+        {
+          name: 'ui-kits',
+          packages: ['@acme/new-ui, @acme/new-ui-*', '@acme/old-ui'],
+          entries: [
+            {
+              packageName: '@acme/new-ui, @acme/new-ui-*',
+              name: 'New UI',
+              count: 1,
+              usageCount: 0,
+              renderCount: 0,
+              callCount: 0,
+              otherCount: 0,
+              percentage: 50,
+              present: true,
+            },
+            {
+              packageName: '@acme/old-ui',
+              count: 1,
+              usageCount: 0,
+              renderCount: 0,
+              callCount: 0,
+              otherCount: 0,
+              percentage: 50,
+              present: true,
+            },
+          ],
+          totalCount: 2,
+        },
+      ],
+    });
+    printVersus(aggregated);
+    const lines = consoleSpy.mock.calls.map((call) =>
+      stripAnsi(call.join(' ')),
+    );
+    expect(lines.join('\n')).not.toContain('@acme/new-ui-*');
+    expect(lines).toContainEqual(expect.stringMatching(/^ {2}New UI {8}█/));
+    expect(lines).toContainEqual(
+      expect.stringMatching(/^ {2}@acme\/old-ui {2}█/),
+    );
+  });
+
   it('does not print the components list — Versus is a package-vs-package comparison, not a component breakdown', () => {
     const aggregated = makeAggregated({
       versusResults: [

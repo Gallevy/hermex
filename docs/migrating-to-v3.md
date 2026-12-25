@@ -265,6 +265,6 @@ Nothing here is needed to upgrade:
 
 - [`max-file-size`](./examples.md#file-size-limits) limits the size of files that match a pattern.
 - [Plugins](./plugins.md) add another tool's findings to the hermex verdict.
-- [Versus sides](./examples.md#versus--migration-tracking) can group several packages.
+- [Versus sides](./examples.md#versus--migration-tracking) can group several packages and have a name.
 - `target: 'latest-patch'` [recommends the newest patch](./examples.md#choosing-the-target-oldest-or-latest-patch)
   of the version line to upgrade to.

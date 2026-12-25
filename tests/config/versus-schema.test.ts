@@ -22,4 +22,25 @@ describe('versus schema', () => {
   it('rejects an empty pooled side', () => {
     expect(parseVersus([[], '@new/ds']).success).toBe(false);
   });
+
+  // #274: `{ name, packages }` labels a side.
+  it('accepts a named side next to the string and array forms', () => {
+    expect(
+      parseVersus([
+        '@acme/old-ui',
+        ['@acme/ui', '@acme/core'],
+        { name: 'New UI', packages: ['@acme/new-ui', '@acme/new-ui-*'] },
+      ]).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['no name', { packages: ['@new/ds'] }],
+    ['an empty name', { name: '', packages: ['@new/ds'] }],
+    ['no packages', { name: 'New UI' }],
+    ['empty packages', { name: 'New UI', packages: [] }],
+    ['an unknown key', { name: 'New UI', packages: ['@new/ds'], color: 'red' }],
+  ])('rejects a named side with %s', (_, side) => {
+    expect(parseVersus(['@acme/ui', side]).success).toBe(false);
+  });
 });

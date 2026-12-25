@@ -234,6 +234,8 @@ export const HermexConfigSchema = z
      * array of names/globs pooled into a single side
      * (`['@acme/ui', '@acme/core']`, negations allowed) — so a migration away
      * from a family of packages reads as the family vs its replacement (#206).
+     * `{ name, packages }` pools the same way and labels the side with `name`,
+     * so the label survives a change to the pool (#274).
      */
     versus: z
       .array(
@@ -241,7 +243,18 @@ export const HermexConfigSchema = z
           .object({
             name: z.string(),
             packages: z
-              .array(z.union([z.string(), z.array(z.string()).min(1)]))
+              .array(
+                z.union([
+                  z.string(),
+                  z.array(z.string()).min(1),
+                  z
+                    .object({
+                      name: z.string().min(1),
+                      packages: z.array(z.string()).min(1),
+                    })
+                    .strict(),
+                ]),
+              )
               .min(2),
           })
           .strict(),
