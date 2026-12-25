@@ -14,7 +14,7 @@ _unchanged_
 
 **Ran** `hermex comply --format json` in `fixtures/repos/corrupt-lockfile` → exit 2, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases/comply-corrupt-lockfile-json.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/cases/comply-corrupt-lockfile-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-corrupt-lockfile-json`</sub>
 
@@ -32,7 +32,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/6a20f26f7522c46275a5c7aaaf44f392a042106f/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
 
 </details>
 

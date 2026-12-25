@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-39 cases · 0 changed · 0 invariant breach(es)
+40 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `d9d9159` — reused from cache.
+Reference: `2852675` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (39)
+## Unchanged (40)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -50,7 +50,8 @@ Every case matches the target branch.
 | [`lockfile-yarn`](./lockfile-yarn.html) | unchanged | yarn.lock produces the same inventory as its siblings. |
 | [`lockfile-pnpm`](./lockfile-pnpm.html) | unchanged | pnpm-lock.yaml produces the same inventory as its siblings. |
 | [`lockfile-pnpm-boot`](./lockfile-pnpm-boot.html) | unchanged | pnpm 12's two-document pnpm-lock.yaml (a boot document for pnpm itself, then the project lockfile) produces the same inventory as its siblings, with pnpm's own binaries left out (#142). |
-| [`versus-pooled`](./versus-pooled.html) | unchanged | A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group. |
+| [`versus-pooled`](./versus-pooled.html) | unchanged | A versus side can pool a family of packages (#206): the old @acme family as an array and as a glob reads the same 2 files — legacy-page imports two @acme packages and counts once — with one row per matched package under the bar (their counts overlap, so they add up to more than the side); a negation drops @acme/icons from the third group. The fourth group is the third with named sides (#274): same numbers, labelled Old UI and New UI. |
+| [`versus-pooled-json`](./versus-pooled-json.html) | unchanged | The JSON for pooled and named versus sides: members[] on each pooled side, and name on the two named ones (#274). packageName stays the joined patterns whether or not a side has a name. |
 | [`comply-plugins`](./comply-plugins.html) | unchanged | Plugin findings are first-class (#102, #166): the linter plugin's error sorts to the top of the Rules table, above hermex's own warning, and fails the run. The second plugin prints the findings it was given, and that list must be in the same order as the table: errors, then warnings, then info. |
 | [`parse-errors`](./parse-errors.html) | unchanged | The parse-error report, scoped to a repo of nothing but an unparseable file so the block is not buried (#13). |
 | [`comply-color`](./comply-color.html) | unchanged | The coloured path a developer actually sees in a terminal. Captured raw, so escape sequences are part of the diff. |
