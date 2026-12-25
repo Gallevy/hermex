@@ -40,10 +40,11 @@ jobs:
 
   # Reports this PR's coverage, compared against the target branch's.
   #
-  # The suite runs once here, for the PR, and never for the target branch:
+  # The suite normally runs once here, for the PR only:
   # `.github/workflows/coverage-baseline.yaml` measures main/beta once per
   # push and publishes the summary as an artifact, and this job downloads the
-  # newest one. Re-deriving that number per PR is what #34 is about.
+  # newest one. Re-deriving that number per PR is what #34 is about, so this
+  # job measures the target branch itself only when there is no artifact.
   coverage:
     runs-on: ubuntu-latest
     permissions:
@@ -69,9 +70,8 @@ jobs:
       # as it stands right now" is the question being asked, and the run that
       # answers it is the last one that finished.
       #
-      # Tolerates finding nothing. The workflow it names does not exist on
-      # the target branch until this change merges, and `gh` treats an
-      # unknown workflow as an error rather than an empty list.
+      # Tolerates finding nothing, or `gh` failing: the target branch is then
+      # measured below.
       - name: Find the target branch's coverage baseline
         id: baseline
         env:
@@ -89,9 +89,9 @@ jobs:
           echo "run-id=${run_id}" >> "$GITHUB_OUTPUT"
 
       # `continue-on-error`: a baseline is a nicety, not a gate. If the
-      # artifact has aged out or the run that held it was deleted, the answer
-      # is to report this PR's coverage without a comparison — never to fail
-      # a PR over the state of the branch it is aimed at.
+      # artifact has aged out or the run that held it was deleted, the target
+      # branch is measured below — never fail a PR over the state of the
+      # branch it is aimed at.
       - name: Download the target branch's coverage baseline
         if: steps.baseline.outputs.run-id != ''
         continue-on-error: true
@@ -102,9 +102,25 @@ jobs:
           run-id: ${{ steps.baseline.outputs.run-id }}
           github-token: ${{ github.token }}
 
+      # Artifacts expire after 90 days, so a quiet spell on the target branch
+      # leaves nothing to download (#144). The report matches files by absolute
+      # path, hence the `sed` from the worktree's path to this checkout's.
+      - name: Measure the target branch when there is no baseline
+        if: hashFiles('.coverage-baseline/coverage-summary.json') == ''
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/coverage-base"
+          git fetch --depth 1 origin "$GITHUB_BASE_REF"
+          git worktree add --detach "$base" FETCH_HEAD
+          (cd "$base" && pnpm install --frozen-lockfile && pnpm run test:coverage)
+          mkdir -p .coverage-baseline
+          sed "s#$base/#$GITHUB_WORKSPACE/#g" "$base/coverage/coverage-summary.json" \
+            > .coverage-baseline/coverage-summary.json
+
       - name: Note a missing baseline
         if: hashFiles('.coverage-baseline/coverage-summary.json') == ''
-        run: echo "::warning::No coverage baseline published for ${GITHUB_BASE_REF}; reporting without a comparison."
+        run: echo "::warning::No coverage baseline for ${GITHUB_BASE_REF}, and measuring it failed; reporting without a comparison."
 
       - name: Report coverage
         uses: davelosert/vitest-coverage-report-action@v2
