@@ -28,6 +28,7 @@ export function printJson(
       filesFailed: aggregated.coverage.filesFailed,
       lockfileFailed: aggregated.coverage.lockfileFailed,
       registryLookupsFailed: aggregated.coverage.registryLookupsFailed,
+      registryPackagesNotFound: aggregated.coverage.registryPackagesNotFound,
       ...counts,
     },
     ...(output.packages

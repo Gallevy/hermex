@@ -102,6 +102,7 @@ describe('CLI smoke tests', () => {
       'filesFailed',
       'lockfileFailed',
       'registryLookupsFailed',
+      'registryPackagesNotFound',
       'packages',
       'externalComponents',
       'totalUsages',

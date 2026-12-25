@@ -116,39 +116,42 @@ export async function runPipeline(
 
   // The rule layer reports progress through callbacks, so the spinner stays
   // here (#84).
-  const { violations, packages, lookupsFailed, enforcedLookupsFailed } =
-    await runRules({
-      repoPath: process.cwd(),
-      config: resolvedConfig,
-      files,
-      inventory: analysis.packageInventory,
-      packages: analysis.packageDistribution,
-      events: {
-        onRegistryStart: ({ forReleaseAge }) => {
-          if (spinner.isEnabled)
-            spinner.start(
-              forReleaseAge
-                ? 'Fetching release age from registry...'
-                : 'Checking the registry for deprecated packages...',
-            );
-        },
-        onRegistryFinish: ({ forReleaseAge, notFound, lookupsFailed }) => {
-          const notes = [
-            ...(notFound > 0 ? [`${notFound} not found in the registry`] : []),
-            ...(lookupsFailed > 0
-              ? [
-                  `${lookupsFailed} lookup${lookupsFailed > 1 ? 's' : ''} failed`,
-                ]
-              : []),
-          ];
-          spinner.succeed(
-            chalk.blue(
-              `${forReleaseAge ? 'Release age fetched' : 'Registry checked'}${notes.length > 0 ? chalk.gray(` (${notes.join(', ')})`) : ''}`,
-            ),
+  const {
+    violations,
+    packages,
+    notFound,
+    lookupsFailed,
+    enforcedLookupsFailed,
+  } = await runRules({
+    repoPath: process.cwd(),
+    config: resolvedConfig,
+    files,
+    inventory: analysis.packageInventory,
+    packages: analysis.packageDistribution,
+    events: {
+      onRegistryStart: ({ forReleaseAge }) => {
+        if (spinner.isEnabled)
+          spinner.start(
+            forReleaseAge
+              ? 'Fetching release age from registry...'
+              : 'Checking the registry for deprecated packages...',
           );
-        },
       },
-    });
+      onRegistryFinish: ({ forReleaseAge, notFound, lookupsFailed }) => {
+        const notes = [
+          ...(notFound > 0 ? [`${notFound} not found in the registry`] : []),
+          ...(lookupsFailed > 0
+            ? [`${lookupsFailed} lookup${lookupsFailed > 1 ? 's' : ''} failed`]
+            : []),
+        ];
+        spinner.succeed(
+          chalk.blue(
+            `${forReleaseAge ? 'Release age fetched' : 'Registry checked'}${notes.length > 0 ? chalk.gray(` (${notes.join(', ')})`) : ''}`,
+          ),
+        );
+      },
+    },
+  });
 
   const facts: AnalysisFacts = { ...analysis, packageDistribution: packages };
 
@@ -176,6 +179,7 @@ export async function runPipeline(
         filesFailed: parseErrors.length,
         lockfileFailed: lockfileResult.parseFailed,
         registryLookupsFailed: lookupsFailed,
+        registryPackagesNotFound: notFound,
         enforcedLookupsFailed,
       },
     },

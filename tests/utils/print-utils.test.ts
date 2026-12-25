@@ -2420,6 +2420,20 @@ describe('printJson', () => {
     expect(parsed.compliance.compliant).toBe(false);
   });
 
+  it('reports packages the registry does not have without changing the verdict (#276)', () => {
+    printJson(
+      makeAggregated({
+        coverage: { ...FULL_COVERAGE, registryPackagesNotFound: 2 },
+      }),
+      makeOutput(),
+    );
+
+    const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
+    expect(parsed.summary.registryPackagesNotFound).toBe(2);
+    expect(parsed.summary.registryLookupsFailed).toBe(0);
+    expect(parsed.compliance.status).toBe('compliant');
+  });
+
   it('serializes component file sets as arrays', () => {
     const aggregated = makeAggregated({
       topComponents: [
