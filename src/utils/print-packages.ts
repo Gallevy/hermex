@@ -6,6 +6,7 @@ import {
   assessPackage,
   resolveReleaseAgeRule,
 } from '../rules/no-outdated-packages';
+import { drawBar } from './chart-renderer';
 import { formatDaysOverdue, formatDaysRemaining } from './format-utils';
 import { formatSeverityTally, severityIcon } from './severity-format';
 import type { PackageFlag } from './package-flags';
@@ -14,12 +15,7 @@ import {
   describeFlagDetails,
   formatPackageFlags,
 } from './package-flags';
-import type {
-  PackageColumnContext,
-  PackageColumnContributor,
-} from './package-columns';
 import type { ResolvedReleaseAgeRuleConfig } from '../config/types';
-import { DEFAULT_VERSION_COLUMNS } from './package-columns';
 import type { NoOutdatedPackagesViolation } from '../rules/shared';
 import { isPluginViolation } from '../rules/shared';
 import { createReportTable } from './print-table';
@@ -173,32 +169,16 @@ export function formatMinimumTargetCell(
 }
 
 /**
- * `no-outdated-packages`'s Installed and Minimum target columns. Declared here
- * rather than in `./package-columns.ts` to avoid an import cycle. `applies`
- * checks the data, not the config, so a run where the registry answered for
- * nothing keeps the plain table.
+ * Whether the table shows Installed and Minimum target instead of a plain
+ * Version. Needs both the rule configured and data to show: registry facts
+ * also exist for a `no-deprecated-packages`-only run (#189).
  */
-const outdatedPackagesColumns: PackageColumnContributor = {
-  ruleId: 'no-outdated-packages',
-  // "Minimum": the cell names the most conservative fix, never the latest
-  // release (#24, #26).
-  headers: ['Installed', 'Minimum target'],
-  applies: (packages, { rules }) =>
-    rules.length > 0 && packages.some((p) => p.releases !== undefined),
-  cells: (pkg, { violations, rules }) => {
-    const assessment = assessmentFor(pkg, rules);
-    return [
-      resolveInstalledVersion(pkg, assessment),
-      formatMinimumTargetCell(pkg, violations, assessment),
-    ];
-  },
-};
-
-/** Rules that contribute version columns, in table order. When none
- * applies, the table shows `DEFAULT_VERSION_COLUMNS`. */
-const PACKAGE_COLUMN_CONTRIBUTORS: readonly PackageColumnContributor[] = [
-  outdatedPackagesColumns,
-];
+function showsUpgradeTargets(
+  packages: PackageDistribution[],
+  rules: ResolvedReleaseAgeRuleConfig[],
+): boolean {
+  return rules.length > 0 && packages.some((p) => p.releases !== undefined);
+}
 
 /** `rules` is the repo's resolved `no-outdated-packages` entries, which a
  * row's recommendation is derived from. */
@@ -214,7 +194,7 @@ export function printPackages(
   if (packages.length === 0) return;
 
   if (mode === 'table') {
-    printPackagesTable(packages, { violations, rules });
+    printPackagesTable(packages, violations, rules);
   } else if (mode === 'chart') {
     printPackagesChart(packages, violations);
   }
@@ -223,26 +203,31 @@ export function printPackages(
 // `packages` is non-empty: printPackages returns early otherwise.
 function printPackagesTable(
   packages: PackageDistribution[],
-  ctx: PackageColumnContext,
+  violations: RuleViolation[],
+  rules: ResolvedReleaseAgeRuleConfig[],
 ) {
-  const { violations } = ctx;
   printHeader();
 
   const flags = packages.map((pkg) => collectPackageFlags(pkg, violations));
   // No column of blanks when no package has a flag.
   const hasFlags = flags.some((rowFlags) => rowFlags.length > 0);
 
-  const versionColumns =
-    PACKAGE_COLUMN_CONTRIBUTORS.find((c) => c.applies(packages, ctx)) ??
-    DEFAULT_VERSION_COLUMNS;
-
-  const head = ['Package', ...versionColumns.headers];
+  // "Minimum": the cell names the most conservative fix, never the latest
+  // release (#24, #26).
+  const hasTargets = showsUpgradeTargets(packages, rules);
+  const head = hasTargets
+    ? ['Package', 'Installed', 'Minimum target']
+    : ['Package', 'Version'];
   if (hasFlags) head.push('Flags');
 
   const table = createReportTable(head);
 
   packages.forEach((pkg, index) => {
-    const row = [pkg.packageName, ...versionColumns.cells(pkg, ctx)];
+    const assessment = assessmentFor(pkg, rules);
+    const row = [pkg.packageName, resolveInstalledVersion(pkg, assessment)];
+    if (hasTargets) {
+      row.push(formatMinimumTargetCell(pkg, violations, assessment));
+    }
     if (hasFlags) row.push(formatPackageFlags(flags[index]));
     table.push(row);
   });
@@ -253,11 +238,7 @@ function printPackagesTable(
   const notes = packages
     .map((pkg, index) => ({
       pkg,
-      note: describePackageNotes(
-        pkg,
-        flags[index],
-        assessmentFor(pkg, ctx.rules),
-      ),
+      note: describePackageNotes(pkg, flags[index], assessmentFor(pkg, rules)),
     }))
     .filter(
       (entry): entry is { pkg: PackageDistribution; note: PackageNote } =>
@@ -301,15 +282,10 @@ function printPackagesChart(
   const maxLabelLength = Math.max(...charted.map((p) => p.packageName.length));
 
   charted.forEach((pkg) => {
-    const barLength = Math.round(
-      (pkg.percentage / maxPercentage) * maxBarWidth,
-    );
-    const emptyLength = maxBarWidth - barLength;
     // Badges go at the end: as a prefix, their ANSI codes broke the padding (#86).
     const label = pkg.packageName.padEnd(maxLabelLength, ' ');
 
-    const bar =
-      chalk.green('█'.repeat(barLength)) + chalk.gray('░'.repeat(emptyLength));
+    const bar = drawBar(pkg.percentage / maxPercentage, maxBarWidth);
 
     const badges = formatPackageFlags(collectPackageFlags(pkg, violations));
 
