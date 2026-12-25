@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-38 cases · 0 changed · 0 invariant breach(es)
+39 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `3919c0a` — reused from cache.
+Reference: `d9d9159` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (38)
+## Unchanged (39)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -37,8 +37,9 @@ Every case matches the target branch.
 | [`comply-all-rule-types-json`](./comply-all-rule-types-json.html) | unchanged | The machine-readable shape of every rule type: fieldPath and actualValue on package-field hits, maxSizeBytes/oversizeFile on max-file-size, installedRange/requiredRange on require-engine-version, matchedFile on codeowners, packageName/worstLevel/scope on release-age. Also where the #95 fix is visible — the two codeowners entries now differ by `reason` ('unowned' vs 'wrong-owner'), not just matchedFile. |
 | [`comply-summary-title`](./comply-summary-title.html) | unchanged | --summary-title replaces the default heading, so a consumer embedding the markdown can name it after the policy rather than the tool. |
 | [`comply-summary-embedded`](./comply-summary-embedded.html) | unchanged | --no-summary-title and --no-summary-verdict, for a consumer that wraps the markdown in its own heading and pass/fail badge (#197): no heading, no Compliant / Not compliant line, but the violation count stays so the file still says how much failed. |
-| [`comply-exit-2`](./comply-exit-2.html) | unchanged | A pipeline failure (nothing matched `includes`) exits 2, not 1 — a consumer must be able to tell "could not run" from "not compliant". |
-| [`scan-no-files`](./scan-no-files.html) | unchanged | The same pipeline failure under `scan` reports the problem and exits 0 — the deliberate asymmetry with comply-exit-2, kept visible so it cannot drift unnoticed. |
+| [`comply-exit-2`](./comply-exit-2.html) | unchanged | Nothing matched `includes`, in a repo that breaks no rule: "Could not verify" and exit 2, never "Compliant" (#272). |
+| [`scan-no-files`](./scan-no-files.html) | unchanged | `scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272). |
+| [`comply-no-files-json`](./comply-no-files-json.html) | unchanged | Nothing matched `includes`, in a repo that breaks its rules: the JSON is complete, with `filesAnalyzed: 0`, and the violations that need no source file still exit 1 (#272). |
 | [`comply-could-not-verify`](./comply-could-not-verify.html) | unchanged | A file that does not parse and a registry that is down end as "Could not verify", exit 2, never as "Compliant" (#129). The repo really does break both rules; hermex cannot see it, and the summary file says so too. |
 | [`comply-corrupt-lockfile-json`](./comply-corrupt-lockfile-json.html) | unchanged | A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129). |
 | [`release-age-root-scope`](./release-age-root-scope.html) | unchanged | scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219). |

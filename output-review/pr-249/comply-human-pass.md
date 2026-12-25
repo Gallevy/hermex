@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply` in `fixtures/repos/compliant` → exit 0, as asserted
 
-**Config** [`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/repos/compliant/hermex.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/repos/compliant/README.md)) · **Case** [`comply-human-pass`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases/comply-human-pass.md))
+**Config** [`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant/hermex.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant/README.md)) · **Case** [`comply-human-pass`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases/comply-human-pass.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-human-pass`</sub>
 
 ## Config
 
-[`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/repos/compliant/hermex.config.ts) — resolved, as the loader sees it
+[`fixtures/repos/compliant/hermex.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant/hermex.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -105,7 +105,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant/src/app.tsx#L4) | <code>const &#91;count, setCount&#93; = useState(0);</code> |
 
 </details>
 

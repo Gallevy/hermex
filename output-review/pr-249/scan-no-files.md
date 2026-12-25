@@ -10,17 +10,17 @@ title: "scan-no-files — Output Review"
 
 _unchanged_
 
-**Asserts** — The same pipeline failure under `scan` reports the problem and exits 0 — the deliberate asymmetry with comply-exit-2, kept visible so it cannot drift unnoticed.
+**Asserts** — `scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272).
 
 **Ran** `hermex scan --config configs/no-files.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases/scan-no-files.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases/scan-no-files.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-no-files`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -132,6 +132,75 @@ hermex v<version>
 - Parsing lockfile...
 ✔ Found pnpm lockfile (supports: v5, v6, v9) - 7 packages
 ✖ No files found matching includes: no-such-directory/**/*.{tsx,jsx,ts,js}
+
+📦 Packages
+
+┌───────────────────────────┬─────────┬──────────────┐
+│ Package                   │ Version │ Flags        │
+├───────────────────────────┼─────────┼──────────────┤
+│ @design-system/foundation │ 2.5.3   │              │
+├───────────────────────────┼─────────┼──────────────┤
+│ es-toolkit                │ 1.39.10 │              │
+├───────────────────────────┼─────────┼──────────────┤
+│ lodash                    │ 4.17.21 │              │
+├───────────────────────────┼─────────┼──────────────┤
+│ react                     │ 18.3.1  │              │
+├───────────────────────────┼─────────┼──────────────┤
+│ eslint                    │ N/A     │              │
+├───────────────────────────┼─────────┼──────────────┤
+│ moment                    │ 2.29.4  │ 🔴 forbidden │
+├───────────────────────────┼─────────┼──────────────┤
+│ react-dom                 │ 18.3.1  │              │
+└───────────────────────────┴─────────┴──────────────┘
+
+⚖️ Versus
+
+  Design System Migration
+  ──────────────────────────────────────────────────
+  @design-system/foundation  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (0 files)
+  @new-system/arc            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (not found in this repo)
+  No imports detected for any package in this group.
+
+  Utility Library Migration
+  ──────────────────────────────────────────────────
+  lodash      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (0 files)
+  es-toolkit  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (0 files)
+  No imports detected for any package in this group.
+
+
+🔍 Rules
+
+┌──────────────────┬──────────────────────────────────────────────────────┐
+│ Rule             │ Description                                          │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│ no-packages      │ 🔴 moment is forbidden — Use date-fns or dayjs       │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│ require-packages │ 🔴 typescript not installed — TypeScript is required │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│ require-files    │ 🔴 .nvmrc not found                                  │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│ require-files    │ 🟡 .editorconfig not found                           │
+└──────────────────┴──────────────────────────────────────────────────────┘
+
+3 errors, 1 warning
+
+⚛️ Components
+
+  No external components found
+
+📊 Summary
+
+┌─────────────────────┬───────┐
+│ Metric              │ Count │
+├─────────────────────┼───────┤
+│ Files Analyzed      │ 0     │
+├─────────────────────┼───────┤
+│ Packages            │ 7     │
+├─────────────────────┼───────┤
+│ External Components │ 0     │
+├─────────────────────┼───────┤
+│ Total Usages        │ 0     │
+└─────────────────────┴───────┘
 ```
 
 </details>

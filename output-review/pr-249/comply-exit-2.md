@@ -10,17 +10,17 @@ title: "comply-exit-2 — Output Review"
 
 _unchanged_
 
-**Asserts** — A pipeline failure (nothing matched `includes`) exits 2, not 1 — a consumer must be able to tell "could not run" from "not compliant".
+**Asserts** — Nothing matched `includes`, in a repo that breaks no rule: "Could not verify" and exit 2, never "Compliant" (#272).
 
-**Ran** `hermex comply --config configs/no-files.config.ts` in `fixtures/` → exit 2, as asserted
+**Ran** `hermex comply --config ../../configs/no-files.config.ts` in `fixtures/repos/compliant` → exit 2, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/cases/comply-exit-2.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures/repos/compliant`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant) ([overview](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/repos/compliant/README.md)) · **Case** [`comply-exit-2`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/cases/comply-exit-2.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-exit-2`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dd0b35c570ad81a018b6f24c71379bd5f9b802fb/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/75b4ccd1bd4c584b96e775593be345fc7535e265/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -130,8 +130,26 @@ _unchanged_
 ```text
 hermex v<version>
 - Parsing lockfile...
-✔ Found pnpm lockfile (supports: v5, v6, v9) - 7 packages
+✔ Found pnpm lockfile (supports: v5, v6, v9) - 2 packages
 ✖ No files found matching includes: no-such-directory/**/*.{tsx,jsx,ts,js}
+
+⚖️ Versus
+
+  Design System Migration
+  ──────────────────────────────────────────────────
+  @design-system/foundation  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (not found in this repo)
+  @new-system/arc            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (not found in this repo)
+  None of these packages was found in this repo.
+
+  Utility Library Migration
+  ──────────────────────────────────────────────────
+  lodash      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (not found in this repo)
+  es-toolkit  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (not found in this repo)
+  None of these packages was found in this repo.
+
+
+🟡 Could not verify
+  No files matched `includes`
 ```
 
 </details>
