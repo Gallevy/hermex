@@ -218,8 +218,9 @@ The pages are generated on every run regardless, and uploaded as the
    `https://gallevy.github.io/hermex/output-review`.
 
 The workflow then publishes each PR's pages to `gh-pages` under
-`output-review/pr-<number>/`, overwritten on each run so the branch does not
-grow without bound. Leave the variable unset and nothing publishes — the
+`output-review/pr-<number>/`, overwritten on each run. Each publish also
+deletes the pages of closed PRs, except the 20 newest PRs, so the branch does
+not grow without bound. Leave the variable unset and nothing publishes — the
 comment links the job summary instead. Hosting is a repository setting, not
 a code change.
 
