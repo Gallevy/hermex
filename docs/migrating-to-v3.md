@@ -165,6 +165,10 @@ and exits `2` when it finds no mandatory violation but:
 - a registry lookup fails for a package under an `error` entry of `no-outdated-packages` or
   `no-deprecated-packages`.
 
+In 2.x, `comply` also exited `2` when no files matched `includes`, but both commands stopped there and
+printed no JSON. Now they carry on and print the full report. `comply` exits `1` if a rule that doesn't
+need source files, such as `no-packages`, finds a mandatory violation, and `2` otherwise. `scan` still exits `0`.
+
 Exit codes `0` (passed) and `1` (mandatory violation) mean the same as before.
 
 ## 5. Expect different usage and versus numbers

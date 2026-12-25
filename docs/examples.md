@@ -775,12 +775,13 @@ hermex comply
 
 - **Exit `0`** — compliant: no `error`-severity rule violations (banned packages included), no `error`-severity outdated-package threshold breaches (minor/patch or major).
 - **Exit `1`** — not compliant: at least one mandatory violation found.
-- **Exit `2`** — hermex can't say either way. Either it couldn't run the check at all (no files matched, or an internal error), or it finished without finding a mandatory violation but couldn't read everything. The verdict is then "Could not verify".
+- **Exit `2`** — hermex can't say either way. Either it couldn't run the check at all (an internal error), or it finished without finding a mandatory violation but couldn't read everything. The verdict is then "Could not verify".
 
 A run is "Could not verify" when any of these could be hiding a violation:
 
 | What failed | How to fix it |
 |---|---|
+| No files match `includes` | Fix `includes`, or run hermex from the folder it is relative to |
 | A file matched by `includes` doesn't parse | Fix the file, or add it to `excludes` if it isn't meant to parse |
 | The lockfile doesn't parse | Regenerate it |
 | A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `registry.url` and `registry.authToken` |
@@ -805,7 +806,7 @@ Both `hermex scan --format json` and `hermex comply --format json` emit a top-le
 ```
 
 - **`non-compliant`** — at least one mandatory (`error`) violation. The condition `comply` exits `1` on.
-- **`incomplete`** — no mandatory violation was found, but part of the repo couldn't be read; the condition a finished `comply` run exits `2` on. `compliant` is `false`. The `summary` counters say what failed.
+- **`incomplete`** — no mandatory violation was found, but part of the repo couldn't be read; the condition a finished `comply` run exits `2` on. `compliant` is `false`. The `summary` counters say what failed; `filesAnalyzed: 0` with `filesFailed: 0` means no files matched `includes`.
 - **`warning`** — passes `comply` (exit `0`), but a `warn`-severity violation is present, no-outdated-packages included: a non-enforced (`severity: 'warn'`) overdue package counts toward `warningRuleViolations` the same way a `warn`-severity `no-packages` hit does. A not-yet-due `pendingUpgrade` is still pure advisory display data (Packages-table only) — it never becomes a violation at any severity, so it can't affect this on its own.
 - **`compliant`** — no mandatory violations and nothing flagged at `warn`.
 

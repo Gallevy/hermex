@@ -31,8 +31,10 @@ export interface ComplianceResult {
 
 /** Only gaps that could hide an error-severity violation. */
 function describeUnverified(coverage: RunCoverage): string[] {
-  const { filesFailed, lockfileFailed, enforcedLookupsFailed } = coverage;
+  const { noFilesMatched, filesFailed, lockfileFailed, enforcedLookupsFailed } =
+    coverage;
   const reasons: string[] = [];
+  if (noFilesMatched) reasons.push('No files matched `includes`');
   if (lockfileFailed) reasons.push('The lockfile could not be parsed');
   if (filesFailed > 0) {
     reasons.push(

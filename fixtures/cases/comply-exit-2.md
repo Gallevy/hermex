@@ -3,16 +3,16 @@
 
 # `comply-exit-2`
 
-A pipeline failure (nothing matched `includes`) exits 2, not 1 — a consumer must be able to tell "could not run" from "not compliant".
+Nothing matched `includes`, in a repo that breaks no rule: "Could not verify" and exit 2, never "Compliant" (#272).
 
 ## What runs
 
 | | |
 | --- | --- |
-| **Command** | `hermex comply --config configs/no-files.config.ts` |
-| **Working directory** | `fixtures/` |
+| **Command** | `hermex comply --config ../../configs/no-files.config.ts` |
+| **Working directory** | `fixtures/repos/compliant` |
 | **Config** | [`fixtures/configs/no-files.config.ts`](../configs/no-files.config.ts) |
-| **Fixture** | [`fixtures`](..) — [overview](../README.md) |
+| **Fixture** | [`fixtures/repos/compliant`](../repos/compliant) — [overview](../repos/compliant/README.md) |
 | **Asserted exit code** | `2` |
 
 ## Recorded output

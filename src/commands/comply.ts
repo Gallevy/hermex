@@ -97,12 +97,11 @@ export async function executeComply(
   try {
     // Runs the full pipeline to completion regardless of violations found —
     // comply must report everything in one pass, not fail on the first issue.
-    const result = await runPipeline(config, spinner, isJson);
-    if (!result) {
-      process.exitCode = 2;
-      return;
-    }
-    const { aggregated, resolvedConfig } = result;
+    const { aggregated, resolvedConfig } = await runPipeline(
+      config,
+      spinner,
+      isJson,
+    );
     const rules = resolvedConfig.rules['no-outdated-packages'];
 
     const compliance = computeCompliance(aggregated);

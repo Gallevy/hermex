@@ -53,9 +53,11 @@ export async function executeScan(
   const { isJson, spinner } = createCommandContext(config, contextOptions);
 
   try {
-    const result = await runPipeline(config, spinner, isJson);
-    if (!result) return;
-    const { aggregated, resolvedConfig } = result;
+    const { aggregated, resolvedConfig } = await runPipeline(
+      config,
+      spinner,
+      isJson,
+    );
 
     if (isJson) {
       printJson(aggregated, config.output);
