@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { UsageReport } from '../analyzer/types';
 import { createState } from '../analyzer/core/state';
-import { visitNode } from '../analyzer/core/visitor';
+import { visitProgram } from '../analyzer/core/visitor';
 import { collectImportUses } from '../analyzer/patterns/uses';
 import { generateReport } from '../analyzer/core/report';
 
@@ -48,7 +48,7 @@ export function parseCode(code: string, filePath = 'file.tsx'): UsageReport {
     );
   }
 
-  visitNode(result.program, state);
+  visitProgram(result.program, state);
   return generateReport(state, filePath, collectImportUses(result.program));
 }
 

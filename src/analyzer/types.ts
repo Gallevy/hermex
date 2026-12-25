@@ -65,14 +65,6 @@ export interface ParserState {
   allIdentifiers: Set<string>;
 }
 
-// Visitor context
-export interface VisitorContext {
-  parent?: { type: string };
-  inJSX?: boolean;
-  inArray?: boolean;
-  inObject?: boolean;
-}
-
 // Report types
 export interface UsageReport {
   filePath: string;
