@@ -1,0 +1,203 @@
+---
+layout: default
+title: "lockfile-pnpm — Output Review"
+---
+
+{% raw %}
+[← all cases](./index.html)
+
+# `lockfile-pnpm`
+
+_unchanged_
+
+**Asserts** — pnpm-lock.yaml produces the same inventory as its siblings.
+
+**Ran** `hermex scan --format json` in `fixtures/repos/lockfile-pnpm` → exit 0, as asserted
+
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm) ([overview](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm/README.md)) · **Case** [`lockfile-pnpm`](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/cases/lockfile-pnpm.md))
+
+<sub>Reproduce locally: `pnpm run test:output -- --filter lockfile-pnpm`</sub>
+
+## Config
+
+None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directory and does not walk up, so this case runs on the built-in schema defaults.
+
+## Counted uses
+
+Both branches count the same uses.
+
+Every use this branch counts:
+
+<details markdown="1"><summary><code>react</code>, call: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:11](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm/src/usage.tsx#L11) | <code>const &#91;open, setOpen&#93; = useState(false);</code> |
+
+</details>
+
+<details markdown="1"><summary><code>@design-system/foundation</code>, render: 2</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:13](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm/src/usage.tsx#L13) | <code>&#60;Card&#62;</code> |
+| [src/usage.tsx:15](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm/src/usage.tsx#L15) | <code>&#60;Button onClick=&#123;() =&#62; setOpen(!open)&#125;&#62;toggle&#60;/Button&#62;</code> |
+
+</details>
+
+<details markdown="1"><summary><code>@old-system/ui</code>, render: 1</summary>
+
+| Where | Code |
+| --- | --- |
+| [src/usage.tsx:14](https://github.com/Gallevy/hermex/blob/3608cd2930f2488c79150f17fab00375279304bb/fixtures/repos/lockfile-pnpm/src/usage.tsx#L14) | <code>&#60;LegacyBanner /&#62;</code> |
+
+</details>
+
+## Full output
+
+<details markdown="1"><summary><code>stdout.json</code></summary>
+
+```json
+{
+  "version": "<version>",
+  "summary": {
+    "filesAnalyzed": 1,
+    "filesFailed": 0,
+    "lockfileFailed": false,
+    "registryLookupsFailed": 0,
+    "packages": 4,
+    "externalComponents": 3,
+    "totalUsages": 4
+  },
+  "packages": [
+    {
+      "packageName": "@design-system/foundation",
+      "version": "2.5.0",
+      "rootVersion": "2.5.0",
+      "declaredIn": [
+        "dependencies"
+      ],
+      "componentCount": 2,
+      "usageCount": 2,
+      "renderCount": 2,
+      "callCount": 0,
+      "otherCount": 0,
+      "importingFileCount": 1,
+      "percentage": 50,
+      "hasVersionConflict": false,
+      "allVersions": [
+        "2.5.0"
+      ]
+    },
+    {
+      "packageName": "@old-system/ui",
+      "version": "1.2.3",
+      "rootVersion": "1.2.3",
+      "declaredIn": [
+        "dependencies"
+      ],
+      "componentCount": 1,
+      "usageCount": 1,
+      "renderCount": 1,
+      "callCount": 0,
+      "otherCount": 0,
+      "importingFileCount": 1,
+      "percentage": 25,
+      "hasVersionConflict": false,
+      "allVersions": [
+        "1.2.3"
+      ]
+    },
+    {
+      "packageName": "react",
+      "version": "18.2.0",
+      "rootVersion": "18.2.0",
+      "declaredIn": [
+        "dependencies"
+      ],
+      "componentCount": 0,
+      "usageCount": 1,
+      "renderCount": 0,
+      "callCount": 1,
+      "otherCount": 0,
+      "importingFileCount": 1,
+      "percentage": 25,
+      "hasVersionConflict": false,
+      "allVersions": [
+        "18.2.0"
+      ]
+    },
+    {
+      "packageName": "react-dom",
+      "version": "18.2.0",
+      "rootVersion": "18.2.0",
+      "declaredIn": [
+        "dependencies"
+      ],
+      "componentCount": 0,
+      "usageCount": 0,
+      "renderCount": 0,
+      "callCount": 0,
+      "otherCount": 0,
+      "importingFileCount": 0,
+      "percentage": 0,
+      "hasVersionConflict": false,
+      "allVersions": [
+        "18.2.0"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Card",
+      "source": "@design-system/foundation",
+      "count": 1,
+      "files": [
+        "src/usage.tsx"
+      ]
+    },
+    {
+      "name": "LegacyBanner",
+      "source": "@old-system/ui",
+      "count": 1,
+      "files": [
+        "src/usage.tsx"
+      ]
+    },
+    {
+      "name": "Button",
+      "source": "@design-system/foundation",
+      "count": 1,
+      "files": [
+        "src/usage.tsx"
+      ]
+    }
+  ],
+  "versus": [],
+  "ruleViolations": [],
+  "compliance": {
+    "status": "compliant",
+    "compliant": true,
+    "counts": {
+      "errorRuleViolations": 0,
+      "warningRuleViolations": 0
+    }
+  }
+}
+```
+
+</details>
+
+<details markdown="1"><summary><code>stderr.txt</code></summary>
+
+```text
+hermex v<version>
+- Parsing lockfile...
+✔ Found pnpm lockfile (supports: v5, v6, v9) - 7 packages
+✔ Found 1 files
+✔ Analysis complete! Analyzed 1/1 files
+```
+
+</details>
+
+{% endraw %}
