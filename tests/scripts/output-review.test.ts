@@ -1,5 +1,8 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import {
   buildComment,
   buildSite,
@@ -835,5 +838,129 @@ describe('runBaseline', () => {
     } as CaseResult;
 
     expect(hasNoBaseline(result)).toBe(true);
+  });
+});
+
+describe('config changes between the two sides', () => {
+  let root: string;
+
+  /** Writes a config into the stand-in target checkout. */
+  function targetConfig(path: string, source: string): void {
+    const file = join(root, 'fixtures', path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, source);
+  }
+
+  async function report(fixture: FixtureCase) {
+    recordReference({
+      sha: 'abc1234def',
+      cli: 'unused',
+      root,
+      reused: true,
+      ref: 'main',
+    });
+    await resolveConfigs([fixture]);
+    await resolveConfigs([fixture], root);
+    const changed = caseResult(fixture, {}, '-a\n+b');
+    return {
+      page:
+        buildSite([caseResult(fixture)], [], null).get(`${fixture.name}.md`) ??
+        '',
+      index: buildSite([caseResult(fixture)], [], null).get('index.md') ?? '',
+      comment: buildComment([changed], []),
+    };
+  }
+
+  const pooled = fixtureCase({ name: 'pooled', cwd: 'repos/versus-pooled' });
+  const pooledUrl = pathToFileURL(
+    resolve('fixtures/repos/versus-pooled/hermex.config.ts'),
+  ).href;
+  const bare = fixtureCase({ name: 'bare', cwd: 'repos/lockfile-npm' });
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'hermex-target-'));
+  });
+
+  afterEach(() => {
+    recordReference(null);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('diffs the two configs when they differ', async () => {
+    targetConfig(
+      'repos/versus-pooled/hermex.config.ts',
+      `import current from '${pooledUrl}';\nexport default { ...current, onlyOnTarget: true };`,
+    );
+    const { page, comment } = await report(pooled);
+    expect(page).toContain('--- target/config.json');
+    expect(page).toContain('-  "onlyOnTarget": true');
+    expect(page).toContain('<summary>Full config</summary>');
+    expect(comment).toContain('· config changed |');
+  });
+
+  it('does not count a config change alone as a changed case', async () => {
+    targetConfig(
+      'repos/versus-pooled/hermex.config.ts',
+      'export default { onlyOnTarget: true };',
+    );
+    const { index } = await report(pooled);
+    expect(index).toContain('1 cases · 0 changed');
+  });
+
+  it('inlines the one config when both sides resolve to the same value', async () => {
+    targetConfig(
+      'repos/versus-pooled/hermex.config.ts',
+      `// Written differently, same value.\nexport { default } from '${pooledUrl}';`,
+    );
+    const { page, comment } = await report(pooled);
+    expect(page).toContain('resolved, as the loader sees it\n\n```json');
+    expect(page).not.toContain('Config changed');
+    expect(comment).not.toContain('config changed');
+  });
+
+  it('says a case is new rather than showing its config as added', async () => {
+    const { page } = await report(pooled);
+    expect(page).toContain('This case is new in this branch');
+    expect(page).not.toContain('target/config.json');
+  });
+
+  it('reports a config the target branch does not load', async () => {
+    mkdirSync(join(root, 'fixtures', pooled.cwd), { recursive: true });
+    const { page, comment } = await report(pooled);
+    expect(page).toContain('loads no config and runs on schema defaults');
+    expect(comment).toContain('config changed');
+  });
+
+  it('reports a config only the target branch loads', async () => {
+    targetConfig(
+      'repos/lockfile-npm/hermex.config.ts',
+      'export default { onlyOnTarget: true };',
+    );
+    const { page } = await report(bare);
+    expect(page).toContain('On the target branch this case loads');
+    expect(page).toContain('"onlyOnTarget": true');
+  });
+
+  it('reports a named config file the target branch does not have', async () => {
+    mkdirSync(join(root, 'fixtures'));
+    const { page } = await report(
+      fixtureCase({
+        name: 'named',
+        args: ['scan', '--config', 'configs/minimal.config.ts'],
+      }),
+    );
+    expect(page).toContain(
+      '`fixtures/configs/minimal.config.ts` does not exist on the target branch',
+    );
+  });
+
+  it('says so when the target config cannot be read', async () => {
+    targetConfig(
+      'repos/versus-pooled/hermex.config.ts',
+      "throw new Error('unreadable');",
+    );
+    const { page, comment } = await report(pooled);
+    expect(page).toContain("so the two can't be compared");
+    expect(comment).not.toContain('config changed');
   });
 });
