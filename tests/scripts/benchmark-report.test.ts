@@ -125,6 +125,22 @@ describe('comparing two benchmark artifacts', () => {
     expect(html).not.toMatch(/<details[^>]* open/);
   });
 
+  it('says when a slower first run looked up more packages', () => {
+    const firstRun = (label: string, wallSeconds: number, lookups: number) => {
+      const a = artifact(label, 1, 1);
+      const run = { ...a.results[0], scenario: 'release-age' as const };
+      const samples = [{ ...run.samples[0], wallSeconds }];
+      a.results.push(
+        { ...run, cache: 'cold', samples },
+        { ...run, cache: 'warm', cacheFiles: lookups },
+      );
+      return a;
+    };
+    expect(
+      renderComparison(firstRun('2.11.1', 1, 7), firstRun('3.0.0', 2, 100)),
+    ).toContain('first run, looks up 100 packages instead of 7');
+  });
+
   it('does not judge times from different machines', () => {
     const html = renderComparison(
       old,

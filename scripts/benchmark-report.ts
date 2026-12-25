@@ -587,6 +587,25 @@ function tally(rows: NamedRow[], basis: Comparability): string {
   );
 }
 
+/**
+ * `, looks up 100 packages instead of 7`: a first run that checks more packages
+ * does more work, so a regression there says so.
+ */
+function extraLookups(sections: Section[], { row }: NamedRow): string {
+  const of = (id: string) => sections.find((s) => s.id === id);
+  const group = [of('time'), of('memory')]
+    .flatMap((s) => s?.groups ?? [])
+    .find((g) => g.rows.includes(row));
+  if (!group?.title.endsWith(', first run')) return '';
+  const [before, after] =
+    of('lookups')
+      ?.groups.find((g) => group.title === `${g.title}, first run`)
+      ?.rows.find((r) => r.label === row.label)?.values ?? [];
+  return before && after && after.amount > before.amount
+    ? `, looks up ${count(after.amount)} packages instead of ${count(before.amount)}`
+    : '';
+}
+
 /** The biggest regression of each kind of measurement. */
 function regressions(sections: Section[], basis: Comparability): NamedRow[] {
   return sections
@@ -604,7 +623,7 @@ function regressions(sections: Section[], basis: Comparability): NamedRow[] {
         ? [
             {
               ...worst.named,
-              label: `${section.title}: ${worst.named.label[0].toLowerCase()}${worst.named.label.slice(1)}`,
+              label: `${section.title}: ${worst.named.label[0].toLowerCase()}${worst.named.label.slice(1)}${extraLookups(sections, worst.named)}`,
             },
           ]
         : [];
@@ -840,6 +859,7 @@ header, section { max-width: 1040px; margin: auto; padding: clamp(28px, 4vw, 52p
 section { border-top: 1px solid var(--line); }
 h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; margin: 0 0 12px; overflow-wrap: anywhere; }
 h2 { font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
 p { max-width: 70ch; margin: 0 0 14px; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--y); outline-offset: 2px; }

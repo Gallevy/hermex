@@ -81,13 +81,41 @@ document.getElementById('swap').addEventListener('click', () => {
 void show();
 `;
 
+const isRelease = (a: BenchmarkArtifact): boolean =>
+  !a.install.label.includes('+');
+
+const renderVersionList = (artifacts: BenchmarkArtifact[]): string =>
+  `<div class="pane list" tabindex="0"><table>
+<thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Machine</th><th scope="col">Benchmark script</th></tr></thead>
+<tbody>${[...artifacts]
+    .reverse()
+    .map((a) => {
+      const dir = `versions/${encodeURIComponent(a.install.label)}`;
+      return `<tr><th scope="row"><a href="${dir}/index.html">${escapeHtml(a.install.label)}</a></th><td>${a.date.slice(0, 10)}</td><td>${escapeHtml(describeMachine(a))}</td><td title="${escapeHtml(a.generatorSha256)}">${escapeHtml(a.generatorSha256.slice(0, 12))}</td></tr>`;
+    })
+    .join('\n')}</tbody>
+</table></div>`;
+
+/** `artifacts` is oldest first, and the lists show the newest first. */
 function renderIndex(artifacts: BenchmarkArtifact[]): string {
-  const labels = artifacts.map((a) => a.install.label);
-  const options = (selected: string | undefined) =>
-    labels
+  const groups = [
+    { title: 'Releases', of: artifacts.filter(isRelease) },
+    {
+      title: 'Unreleased commits',
+      of: artifacts.filter((a) => !isRelease(a)),
+    },
+  ].filter((group) => group.of.length > 0);
+  const options = (selected: BenchmarkArtifact | undefined) =>
+    groups
       .map(
-        (label) =>
-          `<option${label === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`,
+        ({ title, of }) =>
+          `<optgroup label="${title}">${[...of]
+            .reverse()
+            .map(
+              (a) =>
+                `<option${a === selected ? ' selected' : ''}>${escapeHtml(a.install.label)}</option>`,
+            )
+            .join('')}</optgroup>`,
       )
       .join('');
   const renderer = stripTypeScriptTypes(
@@ -97,23 +125,15 @@ function renderIndex(artifacts: BenchmarkArtifact[]): string {
   return renderPage(
     'hermex benchmarks',
     `<div class="picker">
-<label>Compare <select id="from">${options(labels[0])}</select></label>
-<label>with <select id="to">${options(labels.at(-1))}</select></label>
+<label>Compare <select id="from">${options(artifacts[0])}</select></label>
+<label>with <select id="to">${options(artifacts.at(-1))}</select></label>
 <button id="swap" type="button">Swap</button>
 </div>
 <div id="report"><header><p>Loading the results.</p></header></div>
 <section>
-<h2>Every measured version</h2>
-<div class="pane list" tabindex="0"><table>
-<thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Machine</th><th scope="col">Benchmark script</th></tr></thead>
-<tbody>${[...artifacts]
-      .reverse()
-      .map((a) => {
-        const dir = `versions/${encodeURIComponent(a.install.label)}`;
-        return `<tr><th scope="row"><a href="${dir}/index.html">${escapeHtml(a.install.label)}</a></th><td>${a.date.slice(0, 10)}</td><td>${escapeHtml(describeMachine(a))}</td><td title="${escapeHtml(a.generatorSha256)}">${escapeHtml(a.generatorSha256.slice(0, 12))}</td></tr>`;
-      })
-      .join('\n')}</tbody>
-</table></div>
+<h2>Stored benchmarks</h2>
+<p>Every version that was measured and can be picked above.</p>
+${groups.map(({ title, of }) => `<h3>${title}</h3>\n${renderVersionList(of)}`).join('\n')}
 </section>
 <script type="module">
 ${renderer}
@@ -130,8 +150,7 @@ function writeSite(dir: string): void {
     .sort(
       (a, b) =>
         semver.compare(a.install.version, b.install.version) ||
-        Number(a.install.label.includes('+')) -
-          Number(b.install.label.includes('+')) ||
+        Number(!isRelease(a)) - Number(!isRelease(b)) ||
         a.date.localeCompare(b.date),
     );
   for (const artifact of artifacts) {
