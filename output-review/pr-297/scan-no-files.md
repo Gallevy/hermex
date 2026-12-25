@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/no-files.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures/cases/scan-no-files.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures/cases/scan-no-files.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-no-files`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/00d8a2515149c512fe4709c17ac374ff3033d380/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/dff3ba379c59cd84df03f91b6cb232d95891f88a/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
