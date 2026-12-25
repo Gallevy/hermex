@@ -89,14 +89,10 @@ const SEVERITY_RANK: Record<RuleViolation['severity'], number> = {
 export function sortViolationsBySeverity<T extends RuleViolation>(
   violations: T[],
 ): T[] {
-  return violations
-    .map((v, index) => ({ v, index }))
-    .sort((a, b) => {
-      const rankDiff =
-        SEVERITY_RANK[a.v.severity] - SEVERITY_RANK[b.v.severity];
-      return rankDiff !== 0 ? rankDiff : a.index - b.index;
-    })
-    .map(({ v }) => v);
+  // `sort` is stable, which is what keeps detection order.
+  return [...violations].sort(
+    (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity],
+  );
 }
 
 /**
