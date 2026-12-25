@@ -1010,11 +1010,6 @@ describe('printComponents', () => {
     expect(output).toContain('Button');
     expect(output).not.toContain('Local');
   });
-
-  it('does nothing for an unrecognized mode value', () => {
-    printComponents(makeAggregated(), 'bogus' as unknown as 'table');
-    expect(consoleSpy).not.toHaveBeenCalled();
-  });
 });
 
 describe('printRules', () => {

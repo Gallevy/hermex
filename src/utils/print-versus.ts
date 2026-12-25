@@ -1,5 +1,6 @@
 import chalk from 'chalk';
 import type { AggregatedReport, VersusEntry, VersusResult } from './aggregator';
+import { drawBar } from './chart-renderer';
 
 /** The versus bars. Each bar counts the files importing a side (#174). */
 const BAR_WIDTH = 30;
@@ -40,12 +41,6 @@ function printMembers(entry: VersusEntry): void {
   }
 }
 
-function renderBar(percentage: number): string {
-  const filled = Math.round((percentage / 100) * BAR_WIDTH);
-  const empty = BAR_WIDTH - filled;
-  return chalk.cyan('█'.repeat(filled)) + chalk.gray('░'.repeat(empty));
-}
-
 function printVersusResult(result: VersusResult) {
   console.log(chalk.bold(`  ${result.name}`));
   console.log(chalk.gray(`  ${'─'.repeat(50)}`));
@@ -55,7 +50,7 @@ function printVersusResult(result: VersusResult) {
 
   for (const entry of result.entries) {
     const label = labelOf(entry).padEnd(maxLabelLen);
-    const bar = renderBar(entry.percentage);
+    const bar = drawBar(entry.percentage / 100, BAR_WIDTH, chalk.cyan);
     const pct = chalk.bold(`${entry.percentage.toFixed(1)}%`);
     // Named per entry: when the other side is non-zero the footer never
     // fires, and a typo would read as "0% migrated" (#174).
