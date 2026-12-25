@@ -2,12 +2,10 @@ import semver from 'semver';
 import { resolveReleaseAgeRule } from '../config/overrides';
 import type {
   ResolvedReleaseAgeRuleConfig,
-  RegistryConfig,
   ReleaseAgeThresholds,
 } from '../config/types';
 import type { PackageDistribution } from '../utils/aggregator';
 import { classifyBump } from '../npm-registry/semver-bump';
-import type { RegistryConnection } from '../npm-registry/enricher';
 import type {
   OverdueTier,
   PackageReleases,
@@ -18,17 +16,6 @@ import type {
 import type { RuleViolation } from './shared';
 
 export { resolveReleaseAgeRule };
-
-/** The connection fields of the `registry` block, for the registry layer. */
-export function registryConnection(config: RegistryConfig): RegistryConnection {
-  return {
-    url: config.url,
-    authToken: config.authToken,
-    cacheTtlMs: config.cacheTtlMs,
-    cacheDisabled: config.cacheDisabled,
-    concurrency: config.concurrency,
-  };
-}
 
 /** A bump tier whose longest-waiting release has aged past its threshold. */
 export interface BreachedTier {

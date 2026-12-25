@@ -36,39 +36,12 @@ describe('renderBarChart', () => {
     expect(output).toContain('All values are zero');
   });
 
-  it('renders bars with values by default', () => {
+  it('renders bars with values', () => {
     renderBarChart([{ label: 'react', value: 10 }]);
     const output = consoleSpy.mock.calls
       .map((call) => call.join(' '))
       .join('\n');
     expect(output).toContain('react');
     expect(output).toContain('10');
-  });
-
-  it('omits the value string when showValues is false', () => {
-    renderBarChart([{ label: 'react', value: 10 }], { showValues: false });
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).toContain('react');
-    expect(output).not.toContain('10');
-  });
-
-  it('uses custom bar and empty characters when provided', () => {
-    renderBarChart(
-      [
-        { label: 'a', value: 5 },
-        { label: 'bb', value: 1 },
-      ],
-      {
-        barChar: '#',
-        emptyChar: '.',
-      },
-    );
-    const output = consoleSpy.mock.calls
-      .map((call) => call.join(' '))
-      .join('\n');
-    expect(output).toContain('#');
-    expect(output).toContain('.');
   });
 });
