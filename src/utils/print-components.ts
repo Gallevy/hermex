@@ -2,40 +2,30 @@ import chalk from 'chalk';
 import type { AggregatedReport, ComponentUsage } from './aggregator';
 import { renderBarChart } from './chart-renderer';
 import { createReportTable } from './print-table';
-
-function printHeader() {
-  console.log(chalk.magenta.bold('\n⚛️ Components\n'));
-}
+import { isPackageSource } from './package-inventory';
 
 export function printComponents(
   aggregated: AggregatedReport,
   mode: 'table' | 'chart',
 ) {
-  const components = aggregated.topComponents;
+  console.log(chalk.magenta.bold('\n⚛️ Components\n'));
 
-  if (mode === 'table') {
-    printComponentsTable(components);
-  } else if (mode === 'chart') {
-    printComponentsChart(components);
-  }
-}
-
-function printComponentsTable(components: ComponentUsage[]) {
-  printHeader();
-
-  // Filter out unknown and local components - only show external packages
-  const externalComponents = components.filter(
-    (comp) => comp.source !== 'unknown' && comp.source !== 'local',
+  const components = aggregated.topComponents.filter((comp) =>
+    isPackageSource(comp.source),
   );
-
-  if (externalComponents.length === 0) {
+  if (components.length === 0) {
     console.log(chalk.gray('  No external components found'));
     return;
   }
 
+  if (mode === 'table') printComponentsTable(components);
+  else printComponentsChart(components);
+}
+
+function printComponentsTable(components: ComponentUsage[]) {
   const table = createReportTable(['Component', 'Package', 'Count']);
 
-  externalComponents.forEach((comp) => {
+  components.forEach((comp) => {
     table.push([comp.name, comp.source, comp.renderCount.toString()]);
   });
 
@@ -43,19 +33,7 @@ function printComponentsTable(components: ComponentUsage[]) {
 }
 
 function printComponentsChart(components: ComponentUsage[]) {
-  printHeader();
-
-  // Filter out unknown and local components - only show external packages
-  const externalComponents = components.filter(
-    (comp) => comp.source !== 'unknown' && comp.source !== 'local',
-  );
-
-  if (externalComponents.length === 0) {
-    console.log(chalk.gray('  No external components found'));
-    return;
-  }
-
-  const data = externalComponents.map((comp) => ({
+  const data = components.map((comp) => ({
     label: comp.name,
     value: comp.renderCount,
   }));
