@@ -12,7 +12,7 @@ import {
 } from '../utils/write-summary-file';
 import type { SummaryFileOptions } from '../utils/write-summary-file';
 import { loadConfig } from '../config/loader';
-import { runPipeline } from './pipeline';
+import { buildReport } from './pipeline';
 import { createCommandContext } from './command-context';
 import type { CommandContextOptions } from './command-context';
 import type { HermexConfig } from '../config/types';
@@ -32,6 +32,10 @@ export function registerComplyCommand(program: Command) {
         '--format <format>',
         'Output format, overrides output.format in the config file',
       ).choices(['human', 'json']),
+    )
+    .option(
+      '--from <report>',
+      'Use a saved --format json report instead of scanning the repo, and check the registry rules again',
     )
     .option('--no-color', 'Disable colored output (see also NO_COLOR env var)')
     .option(
@@ -57,6 +61,7 @@ export function registerComplyCommand(program: Command) {
         config?: string;
         format?: 'human' | 'json';
         color?: boolean;
+        from?: string;
         summaryFile?: string;
         summaryTitle: string | false;
         summaryVerdict: boolean;
@@ -67,6 +72,7 @@ export function registerComplyCommand(program: Command) {
           {
             format: options.format,
             color: options.color,
+            from: options.from,
           },
           options.summaryFile,
           { title: options.summaryTitle, verdict: options.summaryVerdict },
@@ -97,10 +103,11 @@ export async function executeComply(
   try {
     // Runs the full pipeline to completion regardless of violations found —
     // comply must report everything in one pass, not fail on the first issue.
-    const { aggregated, resolvedConfig } = await runPipeline(
+    const { aggregated, resolvedConfig } = await buildReport(
       config,
       spinner,
       isJson,
+      contextOptions.from,
     );
     const rules = resolvedConfig.rules['no-outdated-packages'];
 

@@ -1010,6 +1010,50 @@ Before v3, `usageCount` counted components once per file, and `packages[]` held 
 
 Component **names** are not on these rows — they live in `components[]`, keyed by `source`. To list one package's components: `components.filter(c => c.source === pkg.packageName)`.
 
+### Reusing a scan when the commit hasn't changed
+
+A package can become overdue or deprecated without a commit, so a repo needs checking again even when its code is the same. `--from` does that from a saved report, with no clone:
+
+```bash
+hermex scan --format json > scan.json   # in the repo, once per commit
+hermex comply --from scan.json          # anywhere, as often as you like
+```
+
+It works on `scan` and `comply`, with every other option, and gives the result a full run would give now:
+
+| Checked again | Kept from the saved report |
+|---|---|
+| `no-outdated-packages`, `no-deprecated-packages`, release data, pending upgrades, the verdict | Every other rule, plugin findings, packages and their usage, components, versus, and what the scan couldn't read |
+
+`commit` still names the commit that was scanned. Plugins don't run, so a plugin that reads something outside the repo shows its old findings until the next scan.
+
+hermex refuses a saved report, and `comply` exits `2`, when it can't stand in for a new scan:
+
+- It was made by another version of hermex.
+- It was made with a different config. The `output` and `registry` blocks may differ. A change inside a plugin's code isn't noticed.
+- It was made with `output.packages: false`, or without a section this run would show.
+
+hermex doesn't check that the report is from the commit you mean, because there may be no repo to compare with. Keep the commit in the file name. For example, to check many repos every night and clone only the ones that changed:
+
+```bash
+config=$PWD/hermex.config.ts
+key=$(cat "$config" <(hermex --version) | sha256sum | cut -c1-12)
+mkdir -p scans reports
+
+while read -r repo; do
+  sha=$(git ls-remote "https://github.com/acme/$repo" HEAD | cut -f1)
+  scan=$PWD/scans/$repo-$sha-$key.json
+  if [ ! -f "$scan" ]; then
+    git clone --depth 1 "https://github.com/acme/$repo" work
+    (cd work && hermex scan --config "$config" --format json > scan.tmp) && mv work/scan.tmp "$scan"
+    rm -rf work
+  fi
+  hermex comply --config "$config" --from "$scan" --format json > "reports/$repo.json"
+done < repos.txt
+```
+
+Keep `~/.hermex` between runs too, so packages the repos share are downloaded once. hermex doesn't use that cache when a registry token is set.
+
 ### CI Job Summary / PR Comment
 
 `--summary-file <path>` writes a concise, ANSI-free markdown summary (title, verdict, rules, flagged packages) to `<path>`, suitable for posting as a GitHub Actions job summary or a PR comment — the same file can be reused verbatim for both surfaces, no need to generate it twice. The verdict comes first, since a reader of a comment can't see the exit code:

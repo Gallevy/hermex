@@ -29,6 +29,8 @@ export interface AnalysisFacts {
   filesAnalyzed: number;
   componentUsage: Map<string, ComponentUsage>;
   topComponents: ComponentUsage[];
+  /** The saved count, for a report whose components weren't saved. */
+  externalComponents?: number;
   /** Every package known to this run, on all three axes — the list every rule and view below is derived from. */
   packageInventory: PackageInventoryEntry[];
   packageDistribution: PackageDistribution[];

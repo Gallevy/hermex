@@ -147,21 +147,30 @@ export function applyOverrides(
   config: HermexConfig,
   repoPath: string,
 ): ResolvedHermexConfig {
+  // Read only when needed: most configs have no overrides.
+  const name =
+    config.overrides.length > 0 ? readPackageJson(repoPath)?.name : undefined;
+  return applyOverridesByName(config, name);
+}
+
+/** `applyOverrides` for a repo that isn't on disk. */
+export function applyOverridesByName(
+  config: HermexConfig,
+  name: unknown,
+): ResolvedHermexConfig {
   return {
     ...config,
     rules: resolveRules([
       config.rules,
-      ...matchingOverrides(config, repoPath).map((override) => override.rules),
+      ...matchingOverrides(config, name).map((override) => override.rules),
     ]),
   };
 }
 
 function matchingOverrides(
   { overrides }: HermexConfig,
-  repoPath: string,
+  name: unknown,
 ): HermexConfig['overrides'] {
-  if (overrides.length === 0) return [];
-  const name = readPackageJson(repoPath)?.name;
   if (typeof name !== 'string' || name === '') return [];
   return overrides.filter(({ match }) => micromatch.isMatch(name, match));
 }

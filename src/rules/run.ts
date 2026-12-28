@@ -33,7 +33,7 @@ export interface RunRulesOptions {
 }
 
 export interface RuleRunResult {
-  /** Every violation hermex itself computes. Complete — plugins append to it, they are not part of it. */
+  /** Only hermex's own: plugins append theirs later. */
   violations: RuleViolation[];
   /** Upgrades coming due under `no-outdated-packages`; empty when it didn't run. */
   pendingUpgrades: PendingUpgradeEntry[];
@@ -48,10 +48,10 @@ export interface RuleRunResult {
 }
 
 /**
- * Evaluates every rule hermex ships against one set of facts: the only place
- * that lists the rule families (#84). The order here is the tiebreak within
- * each severity after the pipeline's stable sort (#147), so changing it
- * changes output.
+ * Evaluates every rule hermex ships against one set of facts. This file is
+ * the only place that lists the rule families (#84). The order here is the
+ * tiebreak within each severity after the pipeline's stable sort (#147), so
+ * changing it changes output.
  */
 export async function runRules({
   repoPath,
@@ -66,13 +66,27 @@ export async function runRules({
     ...detectRequiredPackages(inventory, config),
     ...evaluateRules(repoPath, config.rules, config.excludes, files),
   ];
+  const live = await runLiveRules(packages, config, events);
 
+  return { ...live, violations: [...violations, ...live.violations] };
+}
+
+/**
+ * The rules whose result can change without a commit (`CHANGES_WITHOUT_COMMIT`).
+ * They read the package list and never the repo, so `--from` can run them on a
+ * saved report.
+ */
+export async function runLiveRules(
+  packages: PackageDistribution[],
+  config: ResolvedHermexConfig,
+  events?: RuleRunEvents,
+): Promise<RuleRunResult> {
   // A non-empty rule list is what enables a rule. Both registry-backed
   // families share one enrichment pass, so the gate is whether either needs
   // the registry (#107).
   if (!needsRegistry(config.rules)) {
     return {
-      violations,
+      violations: [],
       pendingUpgrades: [],
       packages,
       notFound: 0,
@@ -84,23 +98,10 @@ export async function runRules({
   const forReleaseAge = config.rules['no-outdated-packages'].length > 0;
   events?.onRegistryStart?.({ forReleaseAge });
 
-  const {
-    enriched,
-    violations: registryViolations,
-    pendingUpgrades,
-    notFound,
-    lookupsFailed,
-    enforcedLookupsFailed,
-  } = await evaluateRegistryRules(packages, config);
+  const { enriched, notFound, lookupsFailed, ...result } =
+    await evaluateRegistryRules(packages, config);
 
   events?.onRegistryFinish?.({ forReleaseAge, notFound, lookupsFailed });
 
-  return {
-    violations: [...violations, ...registryViolations],
-    pendingUpgrades,
-    packages: enriched,
-    notFound,
-    lookupsFailed,
-    enforcedLookupsFailed,
-  };
+  return { ...result, packages: enriched, notFound, lookupsFailed };
 }

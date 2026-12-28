@@ -35,4 +35,15 @@ describe('countSummary', () => {
       totalUsages: 7,
     });
   });
+
+  it('uses the saved component count when the components were not saved', () => {
+    expect(
+      countSummary({
+        filesAnalyzed: 4,
+        packageDistribution: [],
+        topComponents: [],
+        externalComponents: 9,
+      }).externalComponents,
+    ).toBe(9);
+  });
 });
