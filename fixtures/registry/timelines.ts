@@ -48,7 +48,9 @@ export interface FixtureTimeline {
  * - `es-toolkit` — also coming due, but under the implicit `['**']`
  *   baseline rather than an authored entry: a second countdown with its own
  *   severity and threshold, so the JSON's `pendingUpgrades` shows both
- *   come from the governing entry (#232).
+ *   come from the governing entry (#232). Its age equals the baseline's
+ *   45-day minor threshold, so it is due today: still pending, not overdue
+ *   and not up to date (#324).
  * - `@hermex/legacy-widget` — overdue, and owned by `repos/version-conflict/`
  *   without ever being imported. Its only reason to exist is #171: a
  *   package with no measured usage is still a release-age target once
@@ -92,7 +94,7 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
     latest: '1.40.0',
     releases: {
       '1.39.10': { daysAgo: 120 },
-      '1.40.0': { daysAgo: 40 },
+      '1.40.0': { daysAgo: 45 },
     },
   },
   // Only reachable from `repos/version-conflict/`, which declares it and

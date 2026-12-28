@@ -516,6 +516,26 @@ describe('assessOutdatedPackages — pending upgrades (#232)', () => {
     ]);
   });
 
+  it.each([
+    { day: 'the day before', age: 44, pending: [1], overdue: [] },
+    { day: 'on the due date', age: 45, pending: [0], overdue: [] },
+    { day: 'the day after', age: 46, pending: [], overdue: [1] },
+  ])(
+    'is either pending or overdue $day (#324)',
+    ({ age, pending, overdue }) => {
+      const result = assessOutdatedPackages(
+        [comingDue('acme', age)],
+        [rule('error')],
+      );
+      expect(result.pendingUpgrades.map((p) => p.daysRemaining)).toEqual(
+        pending,
+      );
+      expect(result.violations).toMatchObject(
+        overdue.map((daysOverdue) => ({ daysOverdue })),
+      );
+    },
+  );
+
   // The use case from #232: one package, two entries, two countdowns. The
   // facts alone can't tell them apart.
   it('takes the threshold and severity from the governing entry', () => {

@@ -35,6 +35,7 @@ export interface PendingUpgrade {
   semverBump: SemverBump;
   releasedDaysAgo: number;
   thresholdDays: number;
+  /** 0 on the due date itself; the upgrade is overdue from the day after. */
   daysRemaining: number;
 }
 
@@ -113,7 +114,7 @@ function pendingFor(tiers: EnforcedTier[]): PendingUpgrade | undefined {
   let pending: PendingUpgrade | undefined;
   for (const { bump, threshold, oldestDaysAgo, newest } of tiers) {
     const daysRemaining = threshold - oldestDaysAgo;
-    if (daysRemaining <= 0) continue;
+    if (daysRemaining < 0) continue;
     if (pending && daysRemaining >= pending.daysRemaining) continue;
 
     pending = {
@@ -384,7 +385,8 @@ export interface PendingUpgradeEntry {
   semverBump: SemverBump;
   /** The governing entry's threshold for that tier. */
   thresholdDays: number;
-  /** Days until the tier's oldest release passes `thresholdDays`. */
+  /** `thresholdDays` minus the age of the tier's oldest release. 0 means due
+   * today; it is overdue from the day after. */
   daysRemaining: number;
 }
 
