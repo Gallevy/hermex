@@ -31,6 +31,10 @@ describe('formatDaysRemaining', () => {
   it('uses the singular "day" when the remaining count is exactly 1', () => {
     expect(formatDaysRemaining(1)).toBe('due in 1 day');
   });
+
+  it('says "due today" on the due date', () => {
+    expect(formatDaysRemaining(0)).toBe('due today');
+  });
 });
 
 describe('formatNoun', () => {

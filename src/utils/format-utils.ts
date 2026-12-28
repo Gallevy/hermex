@@ -32,9 +32,10 @@ export function formatDaysOverdue(daysOverdue: number): string {
 
 /**
  * Format how long until an upgrade candidate breaches its age threshold
- * @returns Formatted string (e.g., "due in 12 days", "due in 1 day")
+ * @returns Formatted string (e.g., "due in 12 days", "due in 1 day", "due today")
  */
 export function formatDaysRemaining(daysRemaining: number): string {
+  if (daysRemaining === 0) return 'due today';
   return `due in ${formatNoun(daysRemaining, DAY)}`;
 }
 

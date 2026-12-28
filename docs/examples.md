@@ -935,7 +935,7 @@ Every resolved copy is listed, direct and nested alike, flagged but unranked. `i
 }
 ```
 
-`severity` is what the package will be reported at once it is due, `thresholdDays` is the governing entry's threshold for that tier, and `version` is the tier's newest release. An overdue package is in `ruleViolations` instead, and an entry at `severity: 'off'` gets neither. Pending upgrades never count toward `compliance`.
+`daysRemaining` is `0` on the due date itself, which the table prints as "due today"; the package is overdue from the day after. `severity` is what the package will be reported at once it is overdue, `thresholdDays` is the governing entry's threshold for that tier, and `version` is the tier's newest release. An overdue package is in `ruleViolations` instead, and an entry at `severity: 'off'` gets neither. Pending upgrades never count toward `compliance`.
 
 So "does this package fail `comply`?" is whether a violation exists for it. A package with newer releases and no violation is either compliant under your thresholds, or governed by an entry at `severity: 'off'` — and if you need to tell those apart, apply your own thresholds to `releases`, which is exactly what hermex does.
 
