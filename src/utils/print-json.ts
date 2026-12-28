@@ -24,6 +24,7 @@ export function printJson(
   const { filesAnalyzed, ...counts } = countSummary(aggregated);
   const result = {
     version: getVersion(),
+    ...aggregated.origin,
     summary: {
       filesAnalyzed,
       filesFailed: aggregated.coverage.filesFailed,
@@ -35,7 +36,7 @@ export function printJson(
     ...(output.packages
       ? {
           packages: aggregated.packageDistribution.map(
-            ({ releases, directVersions: _directVersions, ...pkg }) => ({
+            ({ releases, ...pkg }) => ({
               ...pkg,
               ...(releases
                 ? { releases: toReleasesReport(releases, output.releases) }

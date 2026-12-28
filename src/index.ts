@@ -77,7 +77,7 @@ export interface HermexScanComponent extends Omit<
  */
 export interface HermexScanPackage extends Omit<
   import('./utils/package-distribution').PackageDistribution,
-  'releases' | 'directVersions'
+  'releases'
 > {
   releases?: import('./npm-registry/types').PackageReleasesReport;
 }
@@ -89,6 +89,18 @@ export interface HermexScanPackage extends Omit<
  */
 export interface HermexScanResult {
   version: string;
+  /** The `name` in the root `package.json`, which `overrides` match on. Absent when it has none. */
+  name?: string;
+  /** When the repo was read (ISO 8601, UTC). */
+  scannedAt: string;
+  /** When the registry was asked (ISO 8601, UTC). Absent when no rule needed it. */
+  registryCheckedAt?: string;
+  /**
+   * Identifies the config, without its `output` and `registry` blocks. Two
+   * reports with the same hash were judged by the same settings; the code of
+   * inline plugins isn't covered.
+   */
+  configHash: string;
   summary: {
     filesAnalyzed: number;
     /** Files that couldn't be parsed. Nothing in them is in this report. */

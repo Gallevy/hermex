@@ -25,6 +25,7 @@ import {
   createMockNoOutdatedPackagesViolation,
   createMockDeprecatedViolation,
   FULL_COVERAGE,
+  MOCK_ORIGIN,
 } from '../helpers/mock-reports';
 
 /** A no-packages hit, the shape `detectForbiddenPackages` emits (#77). */
@@ -46,6 +47,7 @@ function makeAggregated(
   overrides: Partial<AggregatedReport> = {},
 ): AggregatedReport {
   return {
+    origin: MOCK_ORIGIN,
     filesAnalyzed: 1,
     componentUsage: new Map(),
     topComponents: [],

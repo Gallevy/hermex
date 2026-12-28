@@ -40,6 +40,7 @@ import {
   createMockNoOutdatedPackagesViolation,
   createMockDeprecatedViolation,
   FULL_COVERAGE,
+  MOCK_ORIGIN,
 } from '../helpers/mock-reports';
 
 import type { ResolvedReleaseAgeRuleConfig } from '../../src/config/types';
@@ -107,6 +108,7 @@ function makeAggregated(
   overrides: Partial<AggregatedReport> = {},
 ): AggregatedReport {
   return {
+    origin: MOCK_ORIGIN,
     filesAnalyzed: 5,
     componentUsage: new Map(),
     topComponents: [],
@@ -2216,6 +2218,8 @@ describe('printJson', () => {
 
     expect(Object.keys(parsed)).toEqual([
       'version',
+      'scannedAt',
+      'configHash',
       'summary',
       'packages',
       'components',
@@ -2340,6 +2344,29 @@ describe('printJson', () => {
     // Deprecation is an inventory fact of its own; the release timeline
     // never carried it and now structurally cannot (#107).
     expect(parsed.packages[0].releases.deprecated).toBeUndefined();
+  });
+
+  it('says which repo and config the report is for, and when it was measured (#325)', () => {
+    const origin = {
+      name: '@acme/checkout',
+      scannedAt: '2026-01-01T00:00:00.000Z',
+      registryCheckedAt: '2026-01-07T00:00:00.000Z',
+      configHash: 'c86439bb1a83',
+    };
+    printJson(makeAggregated({ origin }), makeOutput());
+
+    const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
+    expect(parsed).toMatchObject(origin);
+  });
+
+  it('lists the versions workspaces depend on directly, even with no release data (#325)', () => {
+    const react = createMockPackage('react', {
+      directVersions: ['17.0.2', '18.3.1'],
+    });
+    printJson(makeAggregated({ packageDistribution: [react] }), makeOutput());
+
+    const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
+    expect(parsed.packages[0].directVersions).toEqual(['17.0.2', '18.3.1']);
   });
 
   it("summarizes releases per tier, listing every release only under output.releases: 'full' (#216)", () => {
@@ -2523,6 +2550,8 @@ describe('printJson', () => {
       const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
       expect(Object.keys(parsed)).toEqual([
         'version',
+        'scannedAt',
+        'configHash',
         'summary',
         'ruleViolations',
         'pendingUpgrades',
@@ -2560,6 +2589,8 @@ describe('printJson', () => {
       const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
       expect(Object.keys(parsed)).toEqual([
         'version',
+        'scannedAt',
+        'configHash',
         'summary',
         'packages',
         'components',

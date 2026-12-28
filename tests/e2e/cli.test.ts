@@ -92,6 +92,12 @@ describe('CLI smoke tests', () => {
     expect(result.status).toBe(0);
     const parsed = JSON.parse(result.stdout);
     expect(parsed.version).toBe(packageJson.version);
+    expect(parsed.name).toBe(
+      JSON.parse(readFileSync(join(FIXTURES, 'package.json'), 'utf8')).name,
+    );
+    expect(Date.parse(parsed.scannedAt)).toBeLessThanOrEqual(Date.now());
+    // No registry rule in this config, so nothing was asked.
+    expect(parsed).not.toHaveProperty('registryCheckedAt');
     expect(parsed).toHaveProperty('summary');
     expect(parsed).toHaveProperty('packages');
     expect(parsed).toHaveProperty('components');
@@ -738,6 +744,9 @@ describe('package inventory axes (end to end)', () => {
     expect(parsed).not.toHaveProperty('bannedPackageViolations');
     expect(Object.keys(parsed)).toEqual([
       'version',
+      'name',
+      'scannedAt',
+      'configHash',
       'summary',
       'packages',
       'components',

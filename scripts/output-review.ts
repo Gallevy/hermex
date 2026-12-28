@@ -228,6 +228,11 @@ export function scrub(text: string): string {
       // JSON rule matches only the top-level key, at indent two.
       .replace(/hermex v\d+\.\d+\.\d+[^\s]*/g, 'hermex v<version>')
       .replace(/^ {2}"version": "[^"]*"/m, '  "version": "<version>"')
+      // When the case ran.
+      .replace(
+        /^ {2}"(scannedAt|registryCheckedAt)": "[^"]*"/gm,
+        '  "$1": "<time>"',
+      )
       // A Node warning would otherwise carry the process id.
       .replace(/\(node:\d+\)/g, '(node:<pid>)')
   );
@@ -1080,6 +1085,11 @@ function payloadOf(result: CaseResult): string {
   );
 }
 
+/** The payload without the repo's own name, which differs per lockfile fixture. */
+function payloadWithoutName(result: CaseResult): string {
+  return payloadOf(result).replace(/^ {2}"name": .*\n/m, '');
+}
+
 function isJsonCase(result: CaseResult): boolean {
   return result.fixture.args.includes('json');
 }
@@ -1134,7 +1144,7 @@ export const INVARIANTS: Invariant[] = [
       const reference = present[0];
       return present
         .slice(1)
-        .filter((r) => payloadOf(r) !== payloadOf(reference))
+        .filter((r) => payloadWithoutName(r) !== payloadWithoutName(reference))
         .map(
           (r) =>
             `${r.fixture.name} disagrees with ${reference.fixture.name} on the same tree`,
@@ -1239,7 +1249,7 @@ export const INVARIANTS: Invariant[] = [
   {
     name: 'no-unscrubbed-volatiles',
     guarantees:
-      'no case records an absolute path, a process id or a released version — any of which would make the next run differ for reasons that are not code changes',
+      'no case records an absolute path, a process id, a released version or the time it ran — any of which would make the next run differ for reasons that are not code changes',
     blocking: true,
     check({ results }) {
       // Each pattern requires a non-letter before the path so a URL scheme
@@ -1250,6 +1260,7 @@ export const INVARIANTS: Invariant[] = [
         [/(?:^|[^\w-])\/(?:home|Users)\//, 'an absolute POSIX path'],
         [/hermex v\d+\.\d+\.\d+/, "hermex's own version"],
         [/\(node:\d+\)/, 'a process id'],
+        [/"\d{4}-\d\d-\d\dT[\d:.]+Z"/, 'the time it ran'],
       ];
       const breaches: string[] = [];
       for (const result of results) {

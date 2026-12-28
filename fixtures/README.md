@@ -92,7 +92,7 @@ per-case diffs:
 | `ansi-purity` | Nothing but a deliberately coloured case emits escape sequences — and a file written with `--summary-file` never does, whatever the colour settings. |
 | `exit-code-agrees-with-verdict` | A script reading the exit code and a human reading the verdict reach the same conclusion. Covers both the human wording and `compliance.compliant` in JSON. |
 | `json-stdout-is-only-json` | `--format json` puts nothing but the payload on stdout, so it can be piped straight into a parser — progress chrome belongs on stderr (#55). |
-| `no-unscrubbed-volatiles` | No case's output records an absolute path, a process id or a released version, any of which would make the next run differ for reasons that are not code changes. |
+| `no-unscrubbed-volatiles` | No case's output records an absolute path, a process id, a released version or the time it ran, any of which would make the next run differ for reasons that are not code changes. |
 | `suppressed-sections-stay-absent` | A section switched off in config leaves no trace (#63). Driven by each case's `absent` list, because an absence nobody states is an absence nobody notices. |
 | `counts-match-listed-uses` | Each package's `usageCount` equals the number of uses listed for it on the case page, so the list explains the count. |
 | `no-orphaned-case-docs` | Every dossier at `cases/<name>.md` belongs to a live case, so a renamed case cannot leave a page nobody reads behind. |

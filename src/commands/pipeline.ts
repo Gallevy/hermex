@@ -9,9 +9,10 @@ import { sortViolationsBySeverity } from '../utils/severity-format';
 import { writeUsageTrace } from '../utils/usage-trace';
 import { findFiles } from '../utils/file-utils';
 import { findAndParseLockfile } from '../lock-parser';
-import { collectDeclaredPackages } from '../rules/shared';
+import { collectDeclaredPackages, readPackageJson } from '../rules/shared';
 import type { RuleViolation } from '../rules/shared';
 import { runRules } from '../rules/run';
+import { hashConfig } from '../config/config-hash';
 import { applyOverrides } from '../config/overrides';
 import { runPlugins } from '../plugins';
 import type { HermexConfig, ResolvedHermexConfig } from '../config/types';
@@ -42,6 +43,8 @@ export async function runPipeline(
   spinner: Ora,
   isJson: boolean,
 ): Promise<PipelineResult> {
+  const scannedAt = new Date().toISOString();
+
   // Overrides resolve against the repo being analyzed (cwd), not the config
   // file's location, which `--config` can point elsewhere.
   const resolvedConfig = applyOverrides(config, process.cwd());
@@ -114,6 +117,8 @@ export async function runPipeline(
   const tracePath = process.env['HERMEX_FIXTURE_USAGE_TRACE'];
   if (tracePath) writeUsageTrace(tracePath, reports, lockfileResult.versions);
 
+  let registryCheckedAt: string | undefined;
+
   // The rule layer reports progress through callbacks, so the spinner stays
   // here (#84).
   const {
@@ -131,6 +136,7 @@ export async function runPipeline(
     packages: analysis.packageDistribution,
     events: {
       onRegistryStart: ({ forReleaseAge }) => {
+        registryCheckedAt = new Date().toISOString();
         if (spinner.isEnabled)
           spinner.start(
             forReleaseAge
@@ -165,12 +171,20 @@ export async function runPipeline(
     isJson,
   );
 
+  const name = readPackageJson(process.cwd())?.name;
+
   // Built once and never mutated, so no caller sees a partial violation list
   // (#84). Sorted once here (#147), with plugin findings included, so they
   // interleave by severity.
   return {
     aggregated: {
       ...facts,
+      origin: {
+        ...(typeof name === 'string' && name !== '' ? { name } : {}),
+        scannedAt,
+        ...(registryCheckedAt ? { registryCheckedAt } : {}),
+        configHash: hashConfig(config),
+      },
       ruleViolations: sortViolationsBySeverity([
         ...violations,
         ...pluginViolations,
