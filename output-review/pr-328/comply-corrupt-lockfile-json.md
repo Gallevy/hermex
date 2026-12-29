@@ -14,7 +14,7 @@ _changed_
 
 **Ran** `hermex comply --format json` in `fixtures/repos/corrupt-lockfile` → exit 2, as asserted
 
-**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/1123400cde50b85736197429de6b0fc42349eaff/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/1123400cde50b85736197429de6b0fc42349eaff/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/1123400cde50b85736197429de6b0fc42349eaff/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/1123400cde50b85736197429de6b0fc42349eaff/fixtures/cases/comply-corrupt-lockfile-json.md))
+**Config** _none — the loader found no `hermex.config.ts` in the cwd, so this ran on schema defaults_ · **Fixture** [`fixtures/repos/corrupt-lockfile`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/repos/corrupt-lockfile) ([overview](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/repos/corrupt-lockfile/README.md)) · **Case** [`comply-corrupt-lockfile-json`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/cases/comply-corrupt-lockfile-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-corrupt-lockfile-json`</sub>
 
@@ -33,7 +33,7 @@ None. `src/config/loader.ts` looks for `hermex.config.ts` in the working directo
  {
    "version": "<version>",
 +  "name": "hermex-fixture-corrupt-lockfile",
-+  "scannedAt": "<time>",
++  "commit": "6b37406fff0cca368468a237c60d4ee76e086730",
 +  "configHash": "6719ab58ad9f",
    "summary": {
      "filesAnalyzed": 1,
@@ -50,7 +50,7 @@ Every use this branch counts:
 
 | Where | Code |
 | --- | --- |
-| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/1123400cde50b85736197429de6b0fc42349eaff/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
+| [src/app.tsx:4](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/repos/corrupt-lockfile/src/app.tsx#L4) | <code>const &#91;count&#93; = useState(0);</code> |
 
 </details>
 
@@ -62,7 +62,7 @@ Every use this branch counts:
 {
   "version": "<version>",
   "name": "hermex-fixture-corrupt-lockfile",
-  "scannedAt": "<time>",
+  "commit": "6b37406fff0cca368468a237c60d4ee76e086730",
   "configHash": "6719ab58ad9f",
   "summary": {
     "filesAnalyzed": 1,
