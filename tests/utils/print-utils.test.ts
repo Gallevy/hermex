@@ -2218,7 +2218,6 @@ describe('printJson', () => {
 
     expect(Object.keys(parsed)).toEqual([
       'version',
-      'scannedAt',
       'configHash',
       'summary',
       'packages',
@@ -2346,11 +2345,10 @@ describe('printJson', () => {
     expect(parsed.packages[0].releases.deprecated).toBeUndefined();
   });
 
-  it('says which repo and config the report is for, and when it was measured (#325)', () => {
+  it('says which repo, commit and config the report is for (#325)', () => {
     const origin = {
       name: '@acme/checkout',
-      scannedAt: '2026-01-01T00:00:00.000Z',
-      registryCheckedAt: '2026-01-07T00:00:00.000Z',
+      commit: '65d0ecd9010eb5aaba3e504ca7c5bf851e36489e',
       configHash: 'c86439bb1a83',
     };
     printJson(makeAggregated({ origin }), makeOutput());
@@ -2550,7 +2548,6 @@ describe('printJson', () => {
       const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
       expect(Object.keys(parsed)).toEqual([
         'version',
-        'scannedAt',
         'configHash',
         'summary',
         'ruleViolations',
@@ -2589,7 +2586,6 @@ describe('printJson', () => {
       const parsed = JSON.parse(stdoutSpy.mock.calls[0][0] as string);
       expect(Object.keys(parsed)).toEqual([
         'version',
-        'scannedAt',
         'configHash',
         'summary',
         'packages',

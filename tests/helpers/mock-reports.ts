@@ -18,7 +18,6 @@ import type {
 } from '../../src/rules/shared';
 
 export const MOCK_ORIGIN: ReportOrigin = {
-  scannedAt: '2026-01-01T00:00:00.000Z',
   configHash: '000000000000',
 };
 

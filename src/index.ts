@@ -91,10 +91,11 @@ export interface HermexScanResult {
   version: string;
   /** The `name` in the root `package.json`, which `overrides` match on. Absent when it has none. */
   name?: string;
-  /** When the repo was read (ISO 8601, UTC). */
-  scannedAt: string;
-  /** When the registry was asked (ISO 8601, UTC). Absent when no rule needed it. */
-  registryCheckedAt?: string;
+  /**
+   * The git commit the repo was at. Absent when tracked files had uncommitted
+   * changes or git couldn't tell.
+   */
+  commit?: string;
   /**
    * Identifies the config, without its `output` and `registry` blocks. Two
    * reports with the same hash were judged by the same settings; the code of

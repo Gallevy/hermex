@@ -51,14 +51,12 @@ export interface RunCoverage {
   enforcedLookupsFailed: number;
 }
 
-/** Which repo and config a report describes, and when it was measured. */
+/** Which repo, commit and config a report describes. */
 export interface ReportOrigin {
   /** The root `package.json` name; absent when it has none. */
   name?: string;
-  /** ISO time the repo was read. */
-  scannedAt: string;
-  /** ISO time the registry was asked; absent when no rule needed it. */
-  registryCheckedAt?: string;
+  /** See `readCommit`; only looked up for JSON, the one place it is shown. */
+  commit?: string;
   configHash: string;
 }
 

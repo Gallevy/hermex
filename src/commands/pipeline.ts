@@ -7,6 +7,7 @@ import type { AggregatedReport, AnalysisFacts } from '../utils/aggregator';
 import { printErrors } from '../utils/print-errors';
 import { sortViolationsBySeverity } from '../utils/severity-format';
 import { writeUsageTrace } from '../utils/usage-trace';
+import { readCommit } from '../utils/git-commit';
 import { findFiles } from '../utils/file-utils';
 import { findAndParseLockfile } from '../lock-parser';
 import { collectDeclaredPackages, readPackageJson } from '../rules/shared';
@@ -43,7 +44,8 @@ export async function runPipeline(
   spinner: Ora,
   isJson: boolean,
 ): Promise<PipelineResult> {
-  const scannedAt = new Date().toISOString();
+  // Git runs while the files are analyzed, so it costs almost no time.
+  const commitLookup = isJson ? readCommit(process.cwd()) : undefined;
 
   // Overrides resolve against the repo being analyzed (cwd), not the config
   // file's location, which `--config` can point elsewhere.
@@ -117,8 +119,6 @@ export async function runPipeline(
   const tracePath = process.env['HERMEX_FIXTURE_USAGE_TRACE'];
   if (tracePath) writeUsageTrace(tracePath, reports, lockfileResult.versions);
 
-  let registryCheckedAt: string | undefined;
-
   // The rule layer reports progress through callbacks, so the spinner stays
   // here (#84).
   const {
@@ -136,7 +136,6 @@ export async function runPipeline(
     packages: analysis.packageDistribution,
     events: {
       onRegistryStart: ({ forReleaseAge }) => {
-        registryCheckedAt = new Date().toISOString();
         if (spinner.isEnabled)
           spinner.start(
             forReleaseAge
@@ -172,6 +171,7 @@ export async function runPipeline(
   );
 
   const name = readPackageJson(process.cwd())?.name;
+  const commit = await commitLookup;
 
   // Built once and never mutated, so no caller sees a partial violation list
   // (#84). Sorted once here (#147), with plugin findings included, so they
@@ -181,8 +181,7 @@ export async function runPipeline(
       ...facts,
       origin: {
         ...(typeof name === 'string' && name !== '' ? { name } : {}),
-        scannedAt,
-        ...(registryCheckedAt ? { registryCheckedAt } : {}),
+        ...(commit ? { commit } : {}),
         configHash: hashConfig(config),
       },
       ruleViolations: sortViolationsBySeverity([

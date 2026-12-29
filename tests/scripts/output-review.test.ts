@@ -67,14 +67,6 @@ describe('scrub', () => {
     expect(scrubbed).toContain('      "version": "18.3.1"');
   });
 
-  it('replaces the times a JSON report carries', () => {
-    expect(
-      scrub(
-        '{\n  "scannedAt": "2026-12-28T22:36:17.570Z",\n  "registryCheckedAt": "2026-12-28T22:36:18.474Z"\n}',
-      ),
-    ).toBe('{\n  "scannedAt": "<time>",\n  "registryCheckedAt": "<time>"\n}');
-  });
-
   it('makes absolute repo paths relative and normalizes separators', () => {
     expect(scrub(`${ROOT}/fixtures/broken/unparseable.tsx`)).toBe(
       '<repo>/fixtures/broken/unparseable.tsx',

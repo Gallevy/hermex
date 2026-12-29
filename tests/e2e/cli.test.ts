@@ -95,9 +95,6 @@ describe('CLI smoke tests', () => {
     expect(parsed.name).toBe(
       JSON.parse(readFileSync(join(FIXTURES, 'package.json'), 'utf8')).name,
     );
-    expect(Date.parse(parsed.scannedAt)).toBeLessThanOrEqual(Date.now());
-    // No registry rule in this config, so nothing was asked.
-    expect(parsed).not.toHaveProperty('registryCheckedAt');
     expect(parsed).toHaveProperty('summary');
     expect(parsed).toHaveProperty('packages');
     expect(parsed).toHaveProperty('components');
@@ -742,10 +739,11 @@ describe('package inventory axes (end to end)', () => {
     const result = run(['comply', '--config', inventoryConfig('declared')]);
     const parsed = JSON.parse(result.stdout);
     expect(parsed).not.toHaveProperty('bannedPackageViolations');
+    // Depends on whether this checkout has changes; git-commit.test.ts covers it.
+    delete parsed.commit;
     expect(Object.keys(parsed)).toEqual([
       'version',
       'name',
-      'scannedAt',
       'configHash',
       'summary',
       'packages',

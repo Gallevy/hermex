@@ -154,6 +154,47 @@ const REFERENCE_DIR = join(REPORT_DIR, 'reference');
  * previous run left in `~/.hermex`, and a stray `HERMEX_*` variable changes
  * the verdict. Pin all of it, and let a case opt out explicitly.
  */
+let pinnedGit: Record<string, string> | undefined;
+
+/**
+ * Points git at an empty repo whose only commit always has the same hash.
+ * `commit` in the JSON would otherwise change with every commit to this repo,
+ * and disappear whenever the working tree has changes.
+ */
+function pinGit(): Record<string, string> {
+  if (pinnedGit) return pinnedGit;
+
+  const root = mkdtempSync(join(tmpdir(), 'hermex-output-git-'));
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }));
+  const date = '2000-01-01T00:00:00Z';
+  const identity = { name: 'fixture', email: 'fixture@example.com' };
+  const env = { GIT_DIR: join(root, '.git'), GIT_WORK_TREE: root };
+  for (const args of [
+    ['init', '-q'],
+    ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'x', '--allow-empty'],
+  ]) {
+    const result = spawnSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        ...env,
+        GIT_AUTHOR_NAME: identity.name,
+        GIT_AUTHOR_EMAIL: identity.email,
+        GIT_AUTHOR_DATE: date,
+        GIT_COMMITTER_NAME: identity.name,
+        GIT_COMMITTER_EMAIL: identity.email,
+        GIT_COMMITTER_DATE: date,
+      },
+    });
+    if (result.status !== 0) {
+      throw new Error(`Could not create the pinned git repo: ${result.stderr}`);
+    }
+  }
+  pinnedGit = env;
+  return env;
+}
+
 function baseEnv(): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -164,6 +205,7 @@ function baseEnv(): Record<string, string> {
   }
   return {
     ...env,
+    ...pinGit(),
     NO_COLOR: '1',
     FORCE_COLOR: '0',
     CI: '1',
@@ -228,11 +270,6 @@ export function scrub(text: string): string {
       // JSON rule matches only the top-level key, at indent two.
       .replace(/hermex v\d+\.\d+\.\d+[^\s]*/g, 'hermex v<version>')
       .replace(/^ {2}"version": "[^"]*"/m, '  "version": "<version>"')
-      // When the case ran.
-      .replace(
-        /^ {2}"(scannedAt|registryCheckedAt)": "[^"]*"/gm,
-        '  "$1": "<time>"',
-      )
       // A Node warning would otherwise carry the process id.
       .replace(/\(node:\d+\)/g, '(node:<pid>)')
   );
@@ -1249,7 +1286,7 @@ export const INVARIANTS: Invariant[] = [
   {
     name: 'no-unscrubbed-volatiles',
     guarantees:
-      'no case records an absolute path, a process id, a released version or the time it ran — any of which would make the next run differ for reasons that are not code changes',
+      'no case records an absolute path, a process id or a released version — any of which would make the next run differ for reasons that are not code changes',
     blocking: true,
     check({ results }) {
       // Each pattern requires a non-letter before the path so a URL scheme
@@ -1260,7 +1297,6 @@ export const INVARIANTS: Invariant[] = [
         [/(?:^|[^\w-])\/(?:home|Users)\//, 'an absolute POSIX path'],
         [/hermex v\d+\.\d+\.\d+/, "hermex's own version"],
         [/\(node:\d+\)/, 'a process id'],
-        [/"\d{4}-\d\d-\d\dT[\d:.]+Z"/, 'the time it ran'],
       ];
       const breaches: string[] = [];
       for (const result of results) {
