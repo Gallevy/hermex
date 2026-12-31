@@ -14,13 +14,13 @@ _changed_
 
 **Ran** `hermex comply --format json --config configs/no-files.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/cases/comply-no-files-json.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures/cases/comply-no-files-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-no-files-json`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/1390707ced4163acb459b0666a881f0317f684e6/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/bb4d1ebb3b58e02335a31cd2930353577416c1e6/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -133,7 +133,7 @@ _changed_
 @@ -1,5 +1,8 @@
  {
    "version": "<version>",
-+  "name": "hermex-fixtures",
++  "packageName": "hermex-fixtures",
 +  "commit": "6b37406fff0cca368468a237c60d4ee76e086730",
 +  "configHash": "531144282574",
    "summary": {
@@ -148,7 +148,7 @@ _changed_
 ```json
 {
   "version": "<version>",
-  "name": "hermex-fixtures",
+  "packageName": "hermex-fixtures",
   "commit": "6b37406fff0cca368468a237c60d4ee76e086730",
   "configHash": "531144282574",
   "summary": {
