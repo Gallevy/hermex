@@ -218,6 +218,24 @@ describe('runFromSavedReport', () => {
     });
   });
 
+  it('restores the components, with their files', async () => {
+    const { topComponents } = await refresh(
+      savedReport(releaseAge, {
+        components: [
+          { name: 'Button', source: 'ui', renderCount: 2, files: ['a.tsx'] },
+        ],
+      }),
+    );
+    expect(topComponents).toEqual([
+      {
+        name: 'Button',
+        source: 'ui',
+        renderCount: 2,
+        files: new Set(['a.tsx']),
+      },
+    ]);
+  });
+
   it('says which commit it is still about', async () => {
     const { origin } = await refresh(savedReport());
     expect(origin).toMatchObject({
