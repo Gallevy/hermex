@@ -243,7 +243,7 @@ describe('runRules — failed registry lookups (#129)', () => {
       const result = await runWithRegistryDown({
         [ruleId]: [{ severity: 'error', patterns: ['react', '@acme/*'] }],
       });
-      expect(result.lookupsFailed).toBe(2);
+      expect(result.failedLookups).toEqual(['moment', 'react']);
       expect(result.enforcedLookupsFailed).toBe(1);
     },
   );
@@ -255,7 +255,7 @@ describe('runRules — failed registry lookups (#129)', () => {
         'no-outdated-packages': [{ severity, patterns: ['@acme/*'] }],
       });
       expect(result.notFound).toBe(1);
-      expect(result.lookupsFailed).toBe(2);
+      expect(result.failedLookups).toEqual(['moment', 'react']);
     },
   );
 
@@ -263,7 +263,7 @@ describe('runRules — failed registry lookups (#129)', () => {
     const result = await runWithRegistryDown({
       'no-outdated-packages': [{ severity: 'warn', patterns: ['**'] }],
     });
-    expect(result.lookupsFailed).toBe(2);
+    expect(result.failedLookups).toEqual(['moment', 'react']);
     expect(result.enforcedLookupsFailed).toBe(0);
   });
 });

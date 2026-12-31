@@ -143,7 +143,7 @@ async function runPipeline(
     pendingUpgrades,
     packages,
     notFound,
-    lookupsFailed,
+    failedLookups,
     enforcedLookupsFailed,
   } = await runRules({
     repoPath: process.cwd(),
@@ -190,7 +190,7 @@ async function runPipeline(
         noFilesMatched: files.length === 0,
         filesFailed: parseErrors.length,
         lockfileFailed: lockfileResult.parseFailed,
-        registryLookupsFailed: lookupsFailed,
+        failedLookups,
         registryPackagesNotFound: notFound,
         enforcedLookupsFailed,
       },

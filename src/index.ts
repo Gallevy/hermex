@@ -154,6 +154,13 @@ export interface HermexScanResult {
    */
   pendingUpgrades: import('./rules/no-outdated-packages').PendingUpgradeEntry[];
   /**
+   * Names of the packages whose registry lookup failed on every try, sorted.
+   * `no-outdated-packages` and `no-deprecated-packages` couldn't check them,
+   * so one with no violation isn't known to be fine.
+   * `summary.registryLookupsFailed` is how many there are.
+   */
+  failedRegistryLookups: string[];
+  /**
    * The compliance verdict; read `status` rather than re-deriving it (#55).
    * `compliant` is true exactly when `comply` exits 0; `status: 'warning'`
    * doesn't change that. `'incomplete'` is exit 2: no error was found, but

@@ -190,7 +190,8 @@ The numbers move without any change to your code, so don't compare them with one
 | `totalImports`, `totalUsagePatterns`, `patternCounts` | removed |
 
 New fields: `packages`, `totalUsages`, `filesFailed`, `lockfileFailed`, `registryLookupsFailed` and
-`registryPackagesNotFound`.
+`registryPackagesNotFound`. The top-level `failedRegistryLookups` names the packages that
+`registryLookupsFailed` counts.
 
 ### `ruleViolations[]`
 

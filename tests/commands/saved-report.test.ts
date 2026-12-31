@@ -105,6 +105,7 @@ function savedReport(
     versus: [],
     ruleViolations: [],
     pendingUpgrades: [],
+    failedRegistryLookups: [],
     compliance: {
       status: 'compliant',
       compliant: true,
@@ -216,9 +217,17 @@ describe('runFromSavedReport', () => {
     expect(packageDistribution[0]).not.toHaveProperty('deprecated');
     expect(packageDistribution[0]).not.toHaveProperty('releases');
     expect(coverage).toMatchObject({
-      registryLookupsFailed: 1,
+      failedLookups: ['react'],
       enforcedLookupsFailed: 1,
     });
+  });
+
+  it('drops a saved lookup failure once the registry answers', async () => {
+    stubRegistry();
+    const { coverage } = await refresh(
+      savedReport(releaseAge, { failedRegistryLookups: ['react'] }),
+    );
+    expect(coverage.failedLookups).toEqual([]);
   });
 
   it('restores the components, with their files', async () => {

@@ -45,11 +45,11 @@ export interface RunCoverage {
   filesFailed: number;
   /** The lockfile exists but couldn't be parsed. */
   lockfileFailed: boolean;
-  /** Registry lookups that failed. A 404 isn't one: the registry answered. */
-  registryLookupsFailed: number;
+  /** Packages whose registry lookup failed. A 404 isn't one: the registry answered. */
+  failedLookups: string[];
   /** Packages the registry doesn't have (404). Never changes the verdict. */
   registryPackagesNotFound: number;
-  /** Those of `registryLookupsFailed` that an `error` rule entry governs. */
+  /** How many of `failedLookups` an `error` rule entry governs. */
   enforcedLookupsFailed: number;
 }
 

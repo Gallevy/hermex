@@ -285,6 +285,15 @@ export const cases: FixtureCase[] = [
     expectExit: 2,
   },
   {
+    name: 'comply-could-not-verify-json',
+    proves:
+      'The same run as JSON: `failedRegistryLookups` names the package the registry gave no answer for, so a script can tell "not checked" from "fixed" (#330).',
+    cwd: 'repos/unreadable',
+    args: ['comply', '--format', 'json'],
+    env: { HERMEX_FIXTURE_REGISTRY: 'http://127.0.0.1:9' },
+    expectExit: 2,
+  },
+  {
     name: 'comply-corrupt-lockfile-json',
     proves:
       'A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129).',

@@ -41,9 +41,9 @@ export interface RuleRunResult {
   packages: PackageDistribution[];
   /** Packages the registry doesn't have; 0 when no rule needed the registry. */
   notFound: number;
-  /** Registry lookups that failed; 0 when no rule needed the registry. */
-  lookupsFailed: number;
-  /** Those of `lookupsFailed` that could have failed `comply` (#129). */
+  /** Packages whose registry lookup failed; empty when no rule needed the registry. */
+  failedLookups: string[];
+  /** How many of `failedLookups` could have failed `comply` (#129). */
   enforcedLookupsFailed: number;
 }
 
@@ -90,7 +90,7 @@ export async function runLiveRules(
       pendingUpgrades: [],
       packages,
       notFound: 0,
-      lookupsFailed: 0,
+      failedLookups: [],
       enforcedLookupsFailed: 0,
     };
   }
@@ -98,10 +98,13 @@ export async function runLiveRules(
   const forReleaseAge = config.rules['no-outdated-packages'].length > 0;
   events?.onRegistryStart?.({ forReleaseAge });
 
-  const { enriched, notFound, lookupsFailed, ...result } =
-    await evaluateRegistryRules(packages, config);
+  const { enriched, ...result } = await evaluateRegistryRules(packages, config);
 
-  events?.onRegistryFinish?.({ forReleaseAge, notFound, lookupsFailed });
+  events?.onRegistryFinish?.({
+    forReleaseAge,
+    notFound: result.notFound,
+    lookupsFailed: result.failedLookups.length,
+  });
 
-  return { ...result, packages: enriched, notFound, lookupsFailed };
+  return { ...result, packages: enriched };
 }

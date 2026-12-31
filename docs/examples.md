@@ -863,6 +863,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `versus` | Head-to-head comparisons configured under `versus`. |
 | `ruleViolations` | **Every rule hit, in one list** — `no-files`, `require-files`, `max-file-size`, `require-packages`, `no-packages`, `no-deprecated-packages`, `require-scripts`, `require-package-fields`, `no-package-fields`, `require-engine-version`, `require-codeowners`, `no-outdated-packages`. Filter on `ruleId`. |
 | `pendingUpgrades` | `no-outdated-packages` upgrades coming due, with `daysRemaining`. Never part of the verdict. |
+| `failedRegistryLookups` | The names of the packages whose registry lookup failed, as many as `summary.registryLookupsFailed` counts. `no-outdated-packages` and `no-deprecated-packages` couldn't check them, so a package listed here with no violation is not checked, rather than fixed. |
 | `compliance` | The canonical verdict — see above. |
 
 `ruleViolations` is the single source of truth for rule hits. Entries share a common shape (`ruleId`, `severity`, `patterns`, `message?`, `matchedFiles`) and add per-type fields where they apply: `packageName` for `no-packages`, `packageName`/`deprecated` for `no-deprecated-packages`, `fieldPath`/`actualValue` for the package-field rules, `maxSizeBytes`/`oversizeFiles` for `max-file-size`, `installedRange`/`requiredRange` for `require-engine-version`, `measuredVersion`/`overdueTier`/`scope` for `no-outdated-packages`.
