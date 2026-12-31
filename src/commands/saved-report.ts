@@ -112,7 +112,7 @@ export async function runFromSavedReport(
         noFilesMatched: summary.filesAnalyzed + summary.filesFailed === 0,
         filesFailed: summary.filesFailed,
         lockfileFailed: summary.lockfileFailed,
-        registryLookupsFailed: live.lookupsFailed,
+        failedLookups: live.failedLookups,
         registryPackagesNotFound: live.notFound,
         enforcedLookupsFailed: live.enforcedLookupsFailed,
       },

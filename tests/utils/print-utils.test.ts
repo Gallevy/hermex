@@ -2225,6 +2225,7 @@ describe('printJson', () => {
       'versus',
       'ruleViolations',
       'pendingUpgrades',
+      'failedRegistryLookups',
       'compliance',
     ]);
     expect(parsed.summary.filesAnalyzed).toBe(5);
@@ -2436,7 +2437,7 @@ describe('printJson', () => {
           ...FULL_COVERAGE,
           filesFailed: 2,
           lockfileFailed: true,
-          registryLookupsFailed: 3,
+          failedLookups: ['moment', 'react'],
         },
       }),
       makeOutput(),
@@ -2446,8 +2447,9 @@ describe('printJson', () => {
     expect(parsed.summary).toMatchObject({
       filesFailed: 2,
       lockfileFailed: true,
-      registryLookupsFailed: 3,
+      registryLookupsFailed: 2,
     });
+    expect(parsed.failedRegistryLookups).toEqual(['moment', 'react']);
     expect(parsed.compliance.status).toBe('incomplete');
     expect(parsed.compliance.compliant).toBe(false);
   });
@@ -2552,6 +2554,7 @@ describe('printJson', () => {
         'summary',
         'ruleViolations',
         'pendingUpgrades',
+        'failedRegistryLookups',
         'compliance',
       ]);
     });
@@ -2593,6 +2596,7 @@ describe('printJson', () => {
         'versus',
         'ruleViolations',
         'pendingUpgrades',
+        'failedRegistryLookups',
         'compliance',
       ]);
     });

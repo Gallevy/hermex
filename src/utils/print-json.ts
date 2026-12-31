@@ -12,8 +12,8 @@ import { toReleasesReport } from '../npm-registry/release-report';
  * `ruleViolations` is the single list of every rule hit (#77).
  *
  * `output.*` toggles omit datasets as they do in the terminal (#63, #91).
- * `version`, `summary`, `ruleViolations`, `pendingUpgrades` and `compliance`
- * are never gated: they are the rules' results, and honouring `output.rules`
+ * `version`, `summary`, `ruleViolations`, `pendingUpgrades`,
+ * `failedRegistryLookups` and `compliance` are never gated: they are the rules' results, and honouring `output.rules`
  * would let a config blind CI.
  */
 export function printJson(
@@ -29,7 +29,7 @@ export function printJson(
       filesAnalyzed,
       filesFailed: aggregated.coverage.filesFailed,
       lockfileFailed: aggregated.coverage.lockfileFailed,
-      registryLookupsFailed: aggregated.coverage.registryLookupsFailed,
+      registryLookupsFailed: aggregated.coverage.failedLookups.length,
       registryPackagesNotFound: aggregated.coverage.registryPackagesNotFound,
       ...counts,
     },
@@ -56,6 +56,7 @@ export function printJson(
     ...(output.versus ? { versus: aggregated.versusResults } : {}),
     ruleViolations: aggregated.ruleViolations,
     pendingUpgrades: aggregated.pendingUpgrades,
+    failedRegistryLookups: aggregated.coverage.failedLookups,
     compliance: {
       status: compliance.status,
       compliant: compliance.compliant,

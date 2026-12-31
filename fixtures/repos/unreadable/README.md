@@ -20,3 +20,4 @@ compliant", exit 1.
 | Case | Command | Expects |
 | --- | --- | --- |
 | `comply-could-not-verify` | `hermex comply --summary-file` | exit 2, "Could not verify" with both reasons |
+| `comply-could-not-verify-json` | `hermex comply --format json` | exit 2, `incomplete`, `react` in `failedRegistryLookups` |

@@ -375,7 +375,7 @@ describe('computeCompliance — what could not be read (#129)', () => {
     [{ filesFailed: 2 }, '2 files could not be parsed'],
     [{ lockfileFailed: true }, 'The lockfile could not be parsed'],
     [
-      { registryLookupsFailed: 5, enforcedLookupsFailed: 2 },
+      { failedLookups: ['a', 'b', 'c'], enforcedLookupsFailed: 2 },
       '2 packages could not be checked against the registry',
     ],
   ])('%o is incomplete and exits 2', (gap, reason) => {
@@ -391,7 +391,7 @@ describe('computeCompliance — what could not be read (#129)', () => {
   it('a failed lookup no error entry governs does not change the verdict', () => {
     const result = computeCompliance(
       makeAggregated({
-        coverage: { ...FULL_COVERAGE, registryLookupsFailed: 5 },
+        coverage: { ...FULL_COVERAGE, failedLookups: ['a'] },
       }),
     );
     expect(result.status).toBe('compliant');

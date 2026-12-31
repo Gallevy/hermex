@@ -45,9 +45,9 @@ export interface RegistryRulesResult {
   pendingUpgrades: PendingUpgradeEntry[];
   /** Packages the registry doesn't have. */
   notFound: number;
-  /** Packages whose lookup failed. */
-  lookupsFailed: number;
-  /** Those of `lookupsFailed` that an `error` entry governs. */
+  /** Names of the packages whose lookup failed, sorted. */
+  failedLookups: string[];
+  /** How many of `failedLookups` an `error` entry governs. */
   enforcedLookupsFailed: number;
 }
 
@@ -80,7 +80,7 @@ export async function evaluateRegistryRules(
     ],
     pendingUpgrades: outdated.pendingUpgrades,
     notFound,
-    lookupsFailed: failed.length,
+    failedLookups: [...failed].sort(),
     enforcedLookupsFailed: failed.filter((name) =>
       isEnforced(name, config.rules),
     ).length,
