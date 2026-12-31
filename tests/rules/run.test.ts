@@ -221,7 +221,7 @@ describe('runRules — failed registry lookups (#129)', () => {
       'fetch',
       vi.fn(async (url: string) => {
         if (url.includes('@acme')) return { ok: false, status: 404 };
-        throw new Error('network error');
+        return { ok: false, status: 401 };
       }),
     );
     const versions = {
