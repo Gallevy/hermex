@@ -6,13 +6,13 @@ title: "Output Review"
 {% raw %}
 # Output Review
 
-41 cases · 0 changed · 0 invariant breach(es)
+42 cases · 0 changed · 0 invariant breach(es)
 
-Reference: `9282c3f` — reused from cache.
+Reference: `fdc7ffd` — reused from cache.
 
 Every case matches the target branch.
 
-## Unchanged (41)
+## Unchanged (42)
 
 | Case | Status | Proves |
 | --- | --- | --- |
@@ -42,6 +42,7 @@ Every case matches the target branch.
 | [`scan-no-files`](./scan-no-files.html) | unchanged | `scan` with nothing matched by `includes` says so, then still reports the packages and the rules that need no source file, and exits 0 (#272). |
 | [`comply-no-files-json`](./comply-no-files-json.html) | unchanged | Nothing matched `includes`, in a repo that breaks its rules: the JSON is complete, with `filesAnalyzed: 0`, and the violations that need no source file still exit 1 (#272). |
 | [`comply-could-not-verify`](./comply-could-not-verify.html) | unchanged | A file that does not parse and a registry that is down end as "Could not verify", exit 2, never as "Compliant" (#129). The repo really does break both rules; hermex cannot see it, and the summary file says so too. |
+| [`comply-could-not-verify-json`](./comply-could-not-verify-json.html) | unchanged | The same run as JSON: `failedRegistryLookups` names the package the registry gave no answer for, so a script can tell "not checked" from "fixed" (#330). |
 | [`comply-corrupt-lockfile-json`](./comply-corrupt-lockfile-json.html) | unchanged | A lockfile that does not parse is not a repo with no packages: `status` is `incomplete`, `compliant` is false, and `summary.lockfileFailed` says why (#129). |
 | [`release-age-root-scope`](./release-age-root-scope.html) | unchanged | scope: root enforces only the direct copy, and still surfaces the overdue nested copy as an advisory breach rather than hiding it. The `error` entry also names @hermex/widget-runtime, which is purely transitive: under root it cannot fail, so it is neither looked up nor listed (#219). |
 | [`release-age-tree-scope`](./release-age-tree-scope.html) | unchanged | scope: tree enforces every resolved copy, so the nested version becomes the mandatory failure and the reported installed version follows it. The purely transitive @hermex/widget-runtime is pulled in and fails too (#219). |

@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex comply --format json --config configs/no-files.config.ts` in `fixtures/` → exit 1, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures/cases/comply-no-files-json.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures/README.md)) · **Case** [`comply-no-files-json`](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures/cases/comply-no-files-json.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter comply-no-files-json`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/50d64f6ed31e2366dd2dd21e18ab63726493ed1a/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/cfdb816c183b340308d83fc7397fcaa0b0ebfe7b/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -371,6 +371,7 @@ _unchanged_
     }
   ],
   "pendingUpgrades": [],
+  "failedRegistryLookups": [],
   "compliance": {
     "status": "non-compliant",
     "compliant": false,
