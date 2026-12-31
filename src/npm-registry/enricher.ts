@@ -27,7 +27,7 @@ export function resolveRegistryUrl(connection: RegistryConnection): string {
 }
 
 /** Requests in flight when `registry.concurrency` is not set. */
-export const DEFAULT_REGISTRY_CONCURRENCY = 16;
+export const DEFAULT_REGISTRY_CONCURRENCY = 8;
 
 function daysSince(dateStr: string): number {
   const ms = Date.now() - new Date(dateStr).getTime();

@@ -346,7 +346,7 @@ export const HermexConfigSchema = z
      * `no-deprecated-packages`. Whether they run is decided by `rules`.
      * `url` points lookups at an npm-compatible mirror. hermex doesn't
      * read `NPM_CONFIG_REGISTRY` itself; pass it here from the config (#205).
-     * `concurrency` caps requests in flight (default 16); lower it for a
+     * `concurrency` caps requests in flight (default 8); lower it for a
      * registry that rate-limits.
      */
     registry: z
