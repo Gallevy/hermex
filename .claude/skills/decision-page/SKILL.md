@@ -32,8 +32,9 @@ the same way. It has one section per decision:
   new name: for a renamed config key, everything inside it. Show the terminal and
   the JSON when both matter, and the script or config a user would write when that
   is the point. Add a pane for the alternative when it is a real contender.
-- **Pick:** the answer in the bold first line, then its reason, who it breaks, and
-  the size of the PR. For a close call, also say what happens if nothing is done.
+- **Pick:** one large word (yes, no or later) with the size of the PR under it.
+  Beside it, what to do, the reason, and who it breaks. For a close call, also
+  say what happens if nothing is done.
 
 The header says where the outputs came from and what was written by hand. With two
 or more decisions it also lists each question with its pick, so that the page can
