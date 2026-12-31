@@ -48,8 +48,7 @@ export interface PackageDistribution {
   rootVersion?: string | null;
   /**
    * Every version the root and workspace packages depend on directly, when
-   * they differ; `scope: 'root'` checks each one. Not in the JSON, where
-   * `releases.resolved[].isRoot` marks them.
+   * they differ; `scope: 'root'` checks each one.
    */
   directVersions?: string[];
   /**

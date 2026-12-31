@@ -92,6 +92,9 @@ describe('CLI smoke tests', () => {
     expect(result.status).toBe(0);
     const parsed = JSON.parse(result.stdout);
     expect(parsed.version).toBe(packageJson.version);
+    expect(parsed.packageName).toBe(
+      JSON.parse(readFileSync(join(FIXTURES, 'package.json'), 'utf8')).name,
+    );
     expect(parsed).toHaveProperty('summary');
     expect(parsed).toHaveProperty('packages');
     expect(parsed).toHaveProperty('components');
@@ -736,8 +739,12 @@ describe('package inventory axes (end to end)', () => {
     const result = run(['comply', '--config', inventoryConfig('declared')]);
     const parsed = JSON.parse(result.stdout);
     expect(parsed).not.toHaveProperty('bannedPackageViolations');
+    // Depends on whether this checkout has changes; git-commit.test.ts covers it.
+    delete parsed.commit;
     expect(Object.keys(parsed)).toEqual([
       'version',
+      'packageName',
+      'configHash',
       'summary',
       'packages',
       'components',

@@ -13,12 +13,14 @@ import {
   createMockRelease,
   createMockNoOutdatedPackagesViolation,
   FULL_COVERAGE,
+  MOCK_ORIGIN,
 } from '../helpers/mock-reports';
 
 function makeAggregated(
   overrides: Partial<AggregatedReport> = {},
 ): AggregatedReport {
   return {
+    origin: MOCK_ORIGIN,
     filesAnalyzed: 1,
     componentUsage: new Map(),
     topComponents: [],

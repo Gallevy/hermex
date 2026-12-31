@@ -7,11 +7,13 @@ import type { AggregatedReport, AnalysisFacts } from '../utils/aggregator';
 import { printErrors } from '../utils/print-errors';
 import { sortViolationsBySeverity } from '../utils/severity-format';
 import { writeUsageTrace } from '../utils/usage-trace';
+import { readCommit } from '../utils/git-commit';
 import { findFiles } from '../utils/file-utils';
 import { findAndParseLockfile } from '../lock-parser';
-import { collectDeclaredPackages } from '../rules/shared';
+import { collectDeclaredPackages, readPackageJson } from '../rules/shared';
 import type { RuleViolation } from '../rules/shared';
 import { runRules } from '../rules/run';
+import { hashConfig } from '../config/config-hash';
 import { applyOverrides } from '../config/overrides';
 import { runPlugins } from '../plugins';
 import type { HermexConfig, ResolvedHermexConfig } from '../config/types';
@@ -42,6 +44,9 @@ export async function runPipeline(
   spinner: Ora,
   isJson: boolean,
 ): Promise<PipelineResult> {
+  // Git runs while the files are analyzed, so it costs almost no time.
+  const commitLookup = isJson ? readCommit(process.cwd()) : undefined;
+
   // Overrides resolve against the repo being analyzed (cwd), not the config
   // file's location, which `--config` can point elsewhere.
   const resolvedConfig = applyOverrides(config, process.cwd());
@@ -165,12 +170,22 @@ export async function runPipeline(
     isJson,
   );
 
+  const packageName = readPackageJson(process.cwd())?.name;
+  const commit = await commitLookup;
+
   // Built once and never mutated, so no caller sees a partial violation list
   // (#84). Sorted once here (#147), with plugin findings included, so they
   // interleave by severity.
   return {
     aggregated: {
       ...facts,
+      origin: {
+        ...(typeof packageName === 'string' && packageName !== ''
+          ? { packageName }
+          : {}),
+        ...(commit ? { commit } : {}),
+        configHash: hashConfig(config),
+      },
       ruleViolations: sortViolationsBySeverity([
         ...violations,
         ...pluginViolations,

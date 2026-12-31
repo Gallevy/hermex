@@ -51,8 +51,18 @@ export interface RunCoverage {
   enforcedLookupsFailed: number;
 }
 
+/** Which repo, commit and config a report describes. */
+export interface ReportOrigin {
+  /** The root `package.json` name; absent when it has none. */
+  packageName?: string;
+  /** See `readCommit`; only looked up for JSON, the one place it is shown. */
+  commit?: string;
+  configHash: string;
+}
+
 /** Facts plus every verdict. Built once at the end of `runPipeline` (#84). */
 export interface AggregatedReport extends AnalysisFacts {
+  origin: ReportOrigin;
   /** Every rule hit, `no-packages` and plugin findings included (#77). */
   ruleViolations: RuleViolation[];
   /** Upgrades coming due, soonest first. Never part of the verdict (#232). */

@@ -154,6 +154,47 @@ const REFERENCE_DIR = join(REPORT_DIR, 'reference');
  * previous run left in `~/.hermex`, and a stray `HERMEX_*` variable changes
  * the verdict. Pin all of it, and let a case opt out explicitly.
  */
+let pinnedGit: Record<string, string> | undefined;
+
+/**
+ * Points git at an empty repo whose only commit always has the same hash.
+ * `commit` in the JSON would otherwise change with every commit to this repo,
+ * and disappear whenever the working tree has changes.
+ */
+function pinGit(): Record<string, string> {
+  if (pinnedGit) return pinnedGit;
+
+  const root = mkdtempSync(join(tmpdir(), 'hermex-output-git-'));
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }));
+  const date = '2000-01-01T00:00:00Z';
+  const identity = { name: 'fixture', email: 'fixture@example.com' };
+  const env = { GIT_DIR: join(root, '.git'), GIT_WORK_TREE: root };
+  for (const args of [
+    ['init', '-q'],
+    ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'x', '--allow-empty'],
+  ]) {
+    const result = spawnSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        ...env,
+        GIT_AUTHOR_NAME: identity.name,
+        GIT_AUTHOR_EMAIL: identity.email,
+        GIT_AUTHOR_DATE: date,
+        GIT_COMMITTER_NAME: identity.name,
+        GIT_COMMITTER_EMAIL: identity.email,
+        GIT_COMMITTER_DATE: date,
+      },
+    });
+    if (result.status !== 0) {
+      throw new Error(`Could not create the pinned git repo: ${result.stderr}`);
+    }
+  }
+  pinnedGit = env;
+  return env;
+}
+
 function baseEnv(): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -164,6 +205,7 @@ function baseEnv(): Record<string, string> {
   }
   return {
     ...env,
+    ...pinGit(),
     NO_COLOR: '1',
     FORCE_COLOR: '0',
     CI: '1',
@@ -1080,6 +1122,11 @@ function payloadOf(result: CaseResult): string {
   );
 }
 
+/** The payload without the repo's own name, which differs per lockfile fixture. */
+function payloadWithoutPackageName(result: CaseResult): string {
+  return payloadOf(result).replace(/^ {2}"packageName": .*\n/m, '');
+}
+
 function isJsonCase(result: CaseResult): boolean {
   return result.fixture.args.includes('json');
 }
@@ -1134,7 +1181,11 @@ export const INVARIANTS: Invariant[] = [
       const reference = present[0];
       return present
         .slice(1)
-        .filter((r) => payloadOf(r) !== payloadOf(reference))
+        .filter(
+          (r) =>
+            payloadWithoutPackageName(r) !==
+            payloadWithoutPackageName(reference),
+        )
         .map(
           (r) =>
             `${r.fixture.name} disagrees with ${reference.fixture.name} on the same tree`,

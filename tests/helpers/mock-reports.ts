@@ -2,6 +2,7 @@ import type { UsageReport } from '../../src/analyzer/types';
 import type {
   PackageDistribution,
   PackageInventoryEntry,
+  ReportOrigin,
   RunCoverage,
 } from '../../src/utils/aggregator';
 import type {
@@ -15,6 +16,10 @@ import type {
   NoDeprecatedPackagesViolation,
   NoOutdatedPackagesViolation,
 } from '../../src/rules/shared';
+
+export const MOCK_ORIGIN: ReportOrigin = {
+  configHash: '000000000000',
+};
 
 /** A run that read everything it was asked to. */
 export const FULL_COVERAGE: RunCoverage = {
