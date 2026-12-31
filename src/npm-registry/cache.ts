@@ -15,6 +15,8 @@ export interface CacheOptions {
   cacheDir?: string;
   /** Fully disable cache reads and writes (falls straight through to a live fetch). */
   disabled?: boolean;
+  /** Entries fetched with a token are only used with that token. */
+  authToken?: string;
 }
 
 /** Bump when the shape of `data` changes, so older entries are refetched. */
@@ -34,6 +36,9 @@ interface CacheEntry {
  * The folder is the host plus a short hash of the full URL, so two
  * registries on one host don't overwrite each other (#210). The URL itself
  * can't be a folder name: Windows rejects `/`, `:` and `?`.
+ *
+ * A token is part of the hash, because what a registry shows depends on who
+ * asks. The token itself is never written.
  */
 export function cachePathFor(
   registryUrl: string,
@@ -42,12 +47,12 @@ export function cachePathFor(
 ): string {
   const root = options?.cacheDir ?? DEFAULT_CACHE_DIR;
   const host = new URL(registryUrl).host.replace(/:/g, '_');
-  const urlHash = createHash('sha256')
-    .update(registryUrl)
-    .digest('hex')
-    .slice(0, 12);
+  const key = options?.authToken
+    ? `${registryUrl}\n${options.authToken}`
+    : registryUrl;
+  const keyHash = createHash('sha256').update(key).digest('hex').slice(0, 12);
   const fileName = `${encodeURIComponent(packageName)}.json`;
-  return join(root, `${host}-${urlHash}`, fileName);
+  return join(root, `${host}-${keyHash}`, fileName);
 }
 
 /** The entry whatever its age, or `null` when there is no usable one. */
@@ -90,9 +95,14 @@ export async function writeCache(
 ): Promise<void> {
   const finalPath = cachePathFor(registryUrl, packageName, options);
   const tmpPath = `${finalPath}.tmp-${randomUUID()}`;
+  // What a token gives access to is for this user only. Windows ignores modes.
+  const isPrivate = Boolean(options?.authToken);
 
   try {
-    await mkdir(dirname(finalPath), { recursive: true });
+    await mkdir(dirname(finalPath), {
+      recursive: true,
+      ...(isPrivate && { mode: 0o700 }),
+    });
     const entry: CacheEntry = {
       format: CACHE_FORMAT,
       cachedAt: Date.now(),
@@ -100,7 +110,10 @@ export async function writeCache(
       packageName,
       data,
     };
-    await writeFile(tmpPath, JSON.stringify(entry), 'utf8');
+    await writeFile(tmpPath, JSON.stringify(entry), {
+      encoding: 'utf8',
+      ...(isPrivate && { mode: 0o600 }),
+    });
     await rename(tmpPath, finalPath);
   } catch {
     try {
@@ -116,12 +129,13 @@ export async function getPackageInfo(
   packageName: string,
   registryUrl: string,
   authToken?: string,
-  options?: CacheOptions,
+  options?: Omit<CacheOptions, 'authToken'>,
 ): Promise<RegistryPackageInfo | null> {
-  const cacheEnabled = !authToken && !options?.disabled;
+  const cacheEnabled = !options?.disabled;
+  const scoped = { ...options, authToken };
 
   const entry = cacheEnabled
-    ? await readEntry(registryUrl, packageName, options)
+    ? await readEntry(registryUrl, packageName, scoped)
     : null;
   if (entry && isFresh(entry, options)) return entry.data;
 
@@ -133,7 +147,7 @@ export async function getPackageInfo(
     entry?.data,
   );
   if (info && cacheEnabled) {
-    await writeCache(registryUrl, packageName, info, options);
+    await writeCache(registryUrl, packageName, info, scoped);
   }
   return info;
 }

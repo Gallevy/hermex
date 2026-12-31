@@ -118,6 +118,22 @@ export default {
 } satisfies HermexConfigInput;
 ```
 
+### Registry cache
+
+Registry responses are kept in `~/.hermex/cache/npm` for an hour. After that,
+hermex asks the registry whether the package changed, and a registry that
+supports ETags, as npm does, only sends it again if it did. To share the cache
+between CI jobs, keep that folder.
+
+Each registry URL has its own entries, and so does each token. An entry fetched
+with a token is only used with the same token, and only your user can read it. A
+token that is new in every job, such as a short-lived CI token, therefore starts
+with an empty cache. The token itself is never written to disk.
+
+Change the hour with `registry.cacheTtlMs`, or turn the cache off with
+`registry.cacheDisabled: true`, for example if private package data may not be
+stored on the machine.
+
 ## Example Output
 
 Running a basic scan (uses default pattern `**/*.{tsx,jsx,ts,js}`):

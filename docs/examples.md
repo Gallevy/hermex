@@ -1053,7 +1053,7 @@ while read -r repo; do
 done < repos.txt
 ```
 
-Keep `~/.hermex` between runs too, so packages the repos share are downloaded once. hermex doesn't use that cache when a registry token is set.
+Keep `~/.hermex` between runs too, so packages the repos share are downloaded once. With a registry token, use the same token for every repo: [what one token fetched is never used for another](../README.md#registry-cache).
 
 ### CI Job Summary / PR Comment
 

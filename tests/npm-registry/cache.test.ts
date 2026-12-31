@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import type { RegistryPackageInfo } from '../../src/npm-registry/types';
@@ -211,18 +212,62 @@ describe('getPackageInfo', () => {
     expect(await readCache(REGISTRY, 'react', { cacheDir })).toEqual(info);
   });
 
-  it('bypasses the cache entirely when an authToken is present', async () => {
-    const info = makeInfo('react');
-    await writeCache(REGISTRY, 'react', info, { cacheDir });
-    mockFetchPackageInfo.mockResolvedValueOnce(makeInfo('react-fresh'));
+  it('reuses an entry fetched with the same token', async () => {
+    mockFetchPackageInfo.mockResolvedValueOnce(makeInfo('react'));
+    const options = { cacheDir };
 
-    const result = await getPackageInfo('react', REGISTRY, 'secret-token', {
+    await getPackageInfo('react', REGISTRY, 'token-a', options);
+    const again = await getPackageInfo('react', REGISTRY, 'token-a', options);
+
+    expect(again?.name).toBe('react');
+    expect(mockFetchPackageInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['another token', 'token-a', 'token-b'],
+    ['no token', 'token-a', undefined],
+    ['a token, when it was fetched without one', undefined, 'token-a'],
+  ])('never serves an entry to %s', async (_, writer, reader) => {
+    mockFetchPackageInfo.mockResolvedValueOnce(makeInfo('theirs'));
+    mockFetchPackageInfo.mockResolvedValueOnce(makeInfo('ours'));
+
+    await getPackageInfo('react', REGISTRY, writer, { cacheDir });
+    const result = await getPackageInfo('react', REGISTRY, reader, {
       cacheDir,
     });
 
-    expect(result?.name).toBe('react-fresh');
-    expect(mockFetchPackageInfo).toHaveBeenCalledTimes(1);
+    expect(result?.name).toBe('ours');
+    // Not offered as a base for a 304 either.
+    expect(mockFetchPackageInfo.mock.lastCall?.[3]).toBeUndefined();
   });
+
+  it('writes neither the token nor its own hash to disk', async () => {
+    const token = 'npm_secret';
+    mockFetchPackageInfo.mockResolvedValueOnce(makeInfo('react'));
+    await getPackageInfo('react', REGISTRY, token, { cacheDir });
+
+    const path = cachePathFor(REGISTRY, 'react', {
+      cacheDir,
+      authToken: token,
+    });
+    const written = path + (await readFile(path, 'utf8'));
+    expect(written).not.toContain(token);
+    expect(written).not.toContain(
+      createHash('sha256').update(token).digest('hex').slice(0, 12),
+    );
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'lets only this user read what a token fetched',
+    async () => {
+      const options = { cacheDir, authToken: 'token-a' };
+      await writeCache(REGISTRY, '@acme/ui', makeInfo('@acme/ui'), options);
+
+      const path = cachePathFor(REGISTRY, '@acme/ui', options);
+      expect((await stat(path)).mode & 0o777).toBe(0o600);
+      expect((await stat(dirname(path))).mode & 0o777).toBe(0o700);
+    },
+  );
 
   it('bypasses the cache entirely when disabled is set', async () => {
     const info = makeInfo('react');
