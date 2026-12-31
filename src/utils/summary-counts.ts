@@ -15,15 +15,19 @@ export interface SummaryCounts {
 export function countSummary(
   facts: Pick<
     AnalysisFacts,
-    'filesAnalyzed' | 'packageDistribution' | 'topComponents'
+    | 'filesAnalyzed'
+    | 'packageDistribution'
+    | 'topComponents'
+    | 'externalComponents'
   >,
 ): SummaryCounts {
   return {
     filesAnalyzed: facts.filesAnalyzed,
     packages: facts.packageDistribution.length,
-    externalComponents: facts.topComponents.filter(({ source }) =>
-      isPackageSource(source),
-    ).length,
+    externalComponents:
+      facts.externalComponents ??
+      facts.topComponents.filter(({ source }) => isPackageSource(source))
+        .length,
     totalUsages: facts.packageDistribution.reduce(
       (sum, pkg) => sum + pkg.usageCount,
       0,

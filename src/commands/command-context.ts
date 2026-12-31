@@ -15,6 +15,8 @@ export interface CommandContextOptions {
   format?: 'human' | 'json';
   /** Set to false when --no-color is passed. */
   color?: boolean;
+  /** The saved report to read in place of the repo (--from). */
+  from?: string;
 }
 
 /**
@@ -35,6 +37,9 @@ export function createCommandContext(
   const isJson = (options.format ?? config.output.format) === 'json';
   const stream = isJson ? process.stderr : process.stdout;
   stream.write(chalk.gray(`hermex v${getVersion()}\n`));
-  const spinner = ora({ text: 'Parsing lockfile...', stream }).start();
+  const spinner = ora({
+    text: options.from ? 'Reading the saved report...' : 'Parsing lockfile...',
+    stream,
+  }).start();
   return { isJson, spinner };
 }

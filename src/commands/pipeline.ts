@@ -9,6 +9,8 @@ import { sortViolationsBySeverity } from '../utils/severity-format';
 import { writeUsageTrace } from '../utils/usage-trace';
 import { readCommit } from '../utils/git-commit';
 import { findFiles } from '../utils/file-utils';
+import { registryProgress } from './registry-progress';
+import { runFromSavedReport } from './saved-report';
 import { findAndParseLockfile } from '../lock-parser';
 import { collectDeclaredPackages, readPackageJson } from '../rules/shared';
 import type { RuleViolation } from '../rules/shared';
@@ -35,11 +37,26 @@ export interface PipelineResult {
 }
 
 /**
+ * The report `scan` and `comply` print: from the repo in the current folder
+ * or, with `from`, from a report saved earlier.
+ */
+export function buildReport(
+  config: HermexConfig,
+  spinner: Ora,
+  isJson: boolean,
+  from?: string,
+): Promise<PipelineResult> {
+  return from === undefined
+    ? runPipeline(config, spinner, isJson)
+    : runFromSavedReport(config, from, spinner);
+}
+
+/**
  * Runs the shared parse → aggregate → rules → registry pipeline used by
  * both `scan` and `comply`. Throws on unexpected errors. Finding no files
  * isn't one: rules about packages and the repo don't need source files (#272).
  */
-export async function runPipeline(
+async function runPipeline(
   config: HermexConfig,
   spinner: Ora,
   isJson: boolean,
@@ -134,29 +151,7 @@ export async function runPipeline(
     files,
     inventory: analysis.packageInventory,
     packages: analysis.packageDistribution,
-    events: {
-      onRegistryStart: ({ forReleaseAge }) => {
-        if (spinner.isEnabled)
-          spinner.start(
-            forReleaseAge
-              ? 'Fetching release age from registry...'
-              : 'Checking the registry for deprecated packages...',
-          );
-      },
-      onRegistryFinish: ({ forReleaseAge, notFound, lookupsFailed }) => {
-        const notes = [
-          ...(notFound > 0 ? [`${notFound} not found in the registry`] : []),
-          ...(lookupsFailed > 0
-            ? [`${lookupsFailed} lookup${lookupsFailed > 1 ? 's' : ''} failed`]
-            : []),
-        ];
-        spinner.succeed(
-          chalk.blue(
-            `${forReleaseAge ? 'Release age fetched' : 'Registry checked'}${notes.length > 0 ? chalk.gray(` (${notes.join(', ')})`) : ''}`,
-          ),
-        );
-      },
-    },
+    events: registryProgress(spinner),
   });
 
   const facts: AnalysisFacts = { ...analysis, packageDistribution: packages };

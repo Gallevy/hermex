@@ -70,6 +70,7 @@ Both `scan` and `comply` share the same options:
 |---|---|
 | `--config <path>` | Path to a hermex config file, overriding CWD discovery |
 | `--format <human\|json>` | Overrides `output.format` from the config file |
+| `--from <report>` | Read a saved `--format json` report instead of the repo, and check the registry rules again. See [Reusing a scan](docs/examples.md#reusing-a-scan-when-the-commit-hasnt-changed) |
 | `--no-color` | Disable colored output (see also the `NO_COLOR` env var) |
 
 All scan behavior — which files to include/exclude, which output sections

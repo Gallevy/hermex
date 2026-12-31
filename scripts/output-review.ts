@@ -63,6 +63,11 @@ export interface FixtureCase {
    * removes a variable — that is how the colour cases escape `NO_COLOR`.
    */
   env?: Record<string, string | null>;
+  /**
+   * Arguments of a run in `fixtures/` whose stdout is saved to
+   * `{OUT}/scan.json` first, for a case that reads it with `--from`.
+   */
+  savedScan?: string[];
   /** Files the case writes into `{OUT}`, captured as artifacts. */
   writes?: string[];
   /** Serve `fixtures/registry/timelines.ts` instead of reaching the network. */
@@ -410,14 +415,22 @@ async function runCase(
       else env[key] = value;
     }
 
+    if (fixture.savedScan) {
+      const saved = await spawnCapture([cliPath, ...fixture.savedScan], {
+        cwd: fixturesRoot,
+        env,
+      });
+      writeFileSync(join(scratch, 'scan.json'), saved.stdout);
+    }
+
     const result = await spawnCapture([cliPath, ...args], {
       cwd: join(fixturesRoot, fixture.cwd),
       env,
     });
 
     const status = result.status;
-    const stdout = scrub(result.stdout);
-    const stderr = scrub(result.stderr);
+    const stdout = scrub(result.stdout.replaceAll(scratch, '$OUT'));
+    const stderr = scrub(result.stderr.replaceAll(scratch, '$OUT'));
     const artifacts: Artifacts = { 'exit-code.txt': `${status}\n` };
 
     // JSON stdout is kept exactly as the CLI emitted it rather than
@@ -724,6 +737,14 @@ export function caseDoc(fixture: FixtureCase): string {
   const rows: [string, string][] = [
     ['Command', `\`hermex ${command}\``],
     ['Working directory', `\`${cwd}\``],
+    ...(fixture.savedScan
+      ? [
+          [
+            'Saved scan',
+            `\`hermex ${fixture.savedScan.join(' ')} > $OUT/scan.json\`, run first in \`fixtures/\``,
+          ] as [string, string],
+        ]
+      : []),
     [
       'Config',
       sources.config
@@ -1647,6 +1668,12 @@ function caseContext(result: CaseResult, base: string | null): string[] {
       value === null ? `\`${key}\` unset` : `\`${key}=${value}\``,
     );
     lines.push(`**Environment** ${overrides.join(', ')}`, '');
+  }
+  if (fixture.savedScan) {
+    lines.push(
+      `**Before that** \`hermex ${fixture.savedScan.join(' ')}\` in \`fixtures/\`, saved to \`$OUT/scan.json\``,
+      '',
+    );
   }
   if (fixture.writes && fixture.writes.length > 0) {
     lines.push(

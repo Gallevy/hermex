@@ -8,7 +8,7 @@ import { printVersus } from '../utils/print-versus';
 import { printRules } from '../utils/print-rules';
 import { printJson } from '../utils/print-json';
 import { loadConfig } from '../config/loader';
-import { runPipeline } from './pipeline';
+import { buildReport } from './pipeline';
 import { createCommandContext } from './command-context';
 import type { CommandContextOptions } from './command-context';
 import type {
@@ -30,17 +30,23 @@ export function registerScanCommand(program: Command) {
         'Output format, overrides output.format in the config file',
       ).choices(['human', 'json']),
     )
+    .option(
+      '--from <report>',
+      'Use a saved --format json report instead of scanning the repo, and check the registry rules again',
+    )
     .option('--no-color', 'Disable colored output (see also NO_COLOR env var)')
     .action(
       async (options: {
         config?: string;
         format?: 'human' | 'json';
         color?: boolean;
+        from?: string;
       }) => {
         const config = await loadConfig(process.cwd(), options.config);
         await executeScan(config, {
           format: options.format,
           color: options.color,
+          from: options.from,
         });
       },
     );
@@ -53,10 +59,11 @@ export async function executeScan(
   const { isJson, spinner } = createCommandContext(config, contextOptions);
 
   try {
-    const { aggregated, resolvedConfig } = await runPipeline(
+    const { aggregated, resolvedConfig } = await buildReport(
       config,
       spinner,
       isJson,
+      contextOptions.from,
     );
 
     if (isJson) {
