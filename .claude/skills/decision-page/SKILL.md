@@ -32,8 +32,8 @@ the same way. It has one section per decision:
   new name: for a renamed config key, everything inside it. Show the terminal and
   the JSON when both matter, and the script or config a user would write when that
   is the point. Add a pane for the alternative when it is a real contender.
-- **Pick:** the recommendation, its reason, who it breaks, and the size of the
-  PR. For a close call, also say what happens if nothing is done.
+- **Pick:** the answer in the bold first line, then its reason, who it breaks, and
+  the size of the PR. For a close call, also say what happens if nothing is done.
 
 The header says where the outputs came from and what was written by hand. With two
 or more decisions it also lists each question with its pick, so that the page can
@@ -48,6 +48,9 @@ say so in the caption. Escape `&`, `<` and `>` inside panes.
   that folder is available, else in a temporary directory.
 - Look at it once in a browser, then publish it as an artifact. If this session
   can't publish one, give the user the HTML file.
+- Declare the artifact's `comments` capability as `{"composer_only": true}`. The
+  template's script needs it to open a comment box on right-click. Tell the user
+  that they can comment this way.
 - Reply with the link, one line per pick, and what you need back. Don't repeat the
   page in the reply.
 - Don't start on a change until the user has answered. Then record the decisions
