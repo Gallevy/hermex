@@ -71,8 +71,8 @@ describe('mapPoolWithRetries (#330)', () => {
     const items = Array.from({ length: 100 }, (_, i) => i);
     const results = await run(items, lookup, 1);
 
-    // 100 first tries, then 10 retries in a row that all fail.
-    expect(lookup).toHaveBeenCalledTimes(110);
+    // 100 first tries, then 3 retries in a row that all fail.
+    expect(lookup).toHaveBeenCalledTimes(103);
     expect(results.every((result) => !result.ok)).toBe(true);
   });
 
@@ -84,8 +84,8 @@ describe('mapPoolWithRetries (#330)', () => {
       async (item) => {
         const count = (tries.get(item) ?? 0) + 1;
         tries.set(item, count);
-        // Every fifth answers on its second try, the rest on their third.
-        if (count < (item % 5 === 0 ? 2 : 3)) throw down;
+        // Every third answers on its second try, the rest on their third.
+        if (count < (item % 3 === 0 ? 2 : 3)) throw down;
         return item;
       },
       1,

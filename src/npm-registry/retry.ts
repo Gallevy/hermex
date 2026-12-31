@@ -4,7 +4,7 @@ import { mapPool } from '../utils/pool';
 const RETRY_WAITS_MS = [1_000, 3_000];
 
 /** Failures in a row, with no answer between them, that mean the registry is down. */
-const GIVE_UP_AFTER = 10;
+const GIVE_UP_AFTER = 3;
 
 /** A failure that asking again won't change, such as a `401`. */
 export class PermanentLookupError extends Error {}
