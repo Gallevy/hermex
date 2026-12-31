@@ -54,7 +54,7 @@ export interface RunCoverage {
 /** Which repo, commit and config a report describes. */
 export interface ReportOrigin {
   /** The root `package.json` name; absent when it has none. */
-  name?: string;
+  packageName?: string;
   /** See `readCommit`; only looked up for JSON, the one place it is shown. */
   commit?: string;
   configHash: string;

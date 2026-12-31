@@ -2347,7 +2347,7 @@ describe('printJson', () => {
 
   it('says which repo, commit and config the report is for (#325)', () => {
     const origin = {
-      name: '@acme/checkout',
+      packageName: '@acme/checkout',
       commit: '65d0ecd9010eb5aaba3e504ca7c5bf851e36489e',
       configHash: 'c86439bb1a83',
     };

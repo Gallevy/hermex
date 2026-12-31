@@ -1123,8 +1123,8 @@ function payloadOf(result: CaseResult): string {
 }
 
 /** The payload without the repo's own name, which differs per lockfile fixture. */
-function payloadWithoutName(result: CaseResult): string {
-  return payloadOf(result).replace(/^ {2}"name": .*\n/m, '');
+function payloadWithoutPackageName(result: CaseResult): string {
+  return payloadOf(result).replace(/^ {2}"packageName": .*\n/m, '');
 }
 
 function isJsonCase(result: CaseResult): boolean {
@@ -1181,7 +1181,11 @@ export const INVARIANTS: Invariant[] = [
       const reference = present[0];
       return present
         .slice(1)
-        .filter((r) => payloadWithoutName(r) !== payloadWithoutName(reference))
+        .filter(
+          (r) =>
+            payloadWithoutPackageName(r) !==
+            payloadWithoutPackageName(reference),
+        )
         .map(
           (r) =>
             `${r.fixture.name} disagrees with ${reference.fixture.name} on the same tree`,

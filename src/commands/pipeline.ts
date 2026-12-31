@@ -170,7 +170,7 @@ export async function runPipeline(
     isJson,
   );
 
-  const name = readPackageJson(process.cwd())?.name;
+  const packageName = readPackageJson(process.cwd())?.name;
   const commit = await commitLookup;
 
   // Built once and never mutated, so no caller sees a partial violation list
@@ -180,7 +180,9 @@ export async function runPipeline(
     aggregated: {
       ...facts,
       origin: {
-        ...(typeof name === 'string' && name !== '' ? { name } : {}),
+        ...(typeof packageName === 'string' && packageName !== ''
+          ? { packageName }
+          : {}),
         ...(commit ? { commit } : {}),
         configHash: hashConfig(config),
       },

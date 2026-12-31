@@ -92,7 +92,7 @@ describe('CLI smoke tests', () => {
     expect(result.status).toBe(0);
     const parsed = JSON.parse(result.stdout);
     expect(parsed.version).toBe(packageJson.version);
-    expect(parsed.name).toBe(
+    expect(parsed.packageName).toBe(
       JSON.parse(readFileSync(join(FIXTURES, 'package.json'), 'utf8')).name,
     );
     expect(parsed).toHaveProperty('summary');
@@ -743,7 +743,7 @@ describe('package inventory axes (end to end)', () => {
     delete parsed.commit;
     expect(Object.keys(parsed)).toEqual([
       'version',
-      'name',
+      'packageName',
       'configHash',
       'summary',
       'packages',

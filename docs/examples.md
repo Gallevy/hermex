@@ -854,7 +854,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | Field | What it holds |
 |---|---|
 | `version` | The hermex version that produced the report. |
-| `name` | The `name` in the root `package.json`, which `overrides` match on. Absent when there is none. |
+| `packageName` | The `name` in the root `package.json`, which `overrides` match on. Absent when there is none. |
 | `commit` | The git commit the repo was at. Absent when tracked files have uncommitted changes, or when git can't tell. Untracked files don't count. |
 | `configHash` | Identifies the config the report was made with. It ignores the `output` and `registry` blocks, and doesn't notice a change inside a plugin's code. |
 | `summary` | The same numbers as the terminal Summary: `filesAnalyzed`, `packages` (how many), `externalComponents` (components traced to a package) and `totalUsages` (the sum of `usageCount`). What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every failed lookup, including ones that don't affect the verdict. `registryPackagesNotFound` counts the packages the registry doesn't have (`404`). It never affects the verdict, but if it isn't the number of private packages you expect, check `registry.url` and `registry.authToken`: npm also answers `404` for a private package when the token is missing or wrong. |
@@ -968,7 +968,7 @@ export default {
 | `output.releases: 'full'` | adds `newer[]`, every newer release, to each `packages[].releases.resolved[]` (JSON only; default `'summary'`) |
 | `output.rules`, `output.summary` | **no effect** — see below |
 
-`version`, `name`, `commit`, `configHash`, the `summary` counters, `ruleViolations` and `compliance` are always emitted. They are the machine-readable verdict, and `comply` prints rules in human mode regardless of `output.rules`, so gating them here would make the JSON lossier than the terminal output it mirrors — a silent way to blind CI. `output.summary` only hides the terminal Summary; the JSON `summary` has the same numbers and is always there.
+`version`, `packageName`, `commit`, `configHash`, the `summary` counters, `ruleViolations` and `compliance` are always emitted. They are the machine-readable verdict, and `comply` prints rules in human mode regardless of `output.rules`, so gating them here would make the JSON lossier than the terminal output it mirrors — a silent way to blind CI. `output.summary` only hides the terminal Summary; the JSON `summary` has the same numbers and is always there.
 
 Because a disabled section is absent rather than empty, narrow before reading it — `result.components ?? []` — and note that `TypeScript`'s `HermexScanResult` marks exactly these fields optional.
 

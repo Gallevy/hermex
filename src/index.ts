@@ -90,7 +90,7 @@ export interface HermexScanPackage extends Omit<
 export interface HermexScanResult {
   version: string;
   /** The `name` in the root `package.json`, which `overrides` match on. Absent when it has none. */
-  name?: string;
+  packageName?: string;
   /**
    * The git commit the repo was at. Absent when tracked files had uncommitted
    * changes or git couldn't tell.
