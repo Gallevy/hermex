@@ -1,5 +1,17 @@
 # hermex
 
+## 3.0.0-beta.5
+
+### Minor Changes
+
+- [#329](https://github.com/Gallevy/hermex/pull/329) [`2b9d580`](https://github.com/Gallevy/hermex/commit/2b9d580dd9682fc595a42b4dbef7b655f404f854) Thanks [@Gallevy](https://github.com/Gallevy)! - `scan` and `comply` can read a saved report instead of the repo: `hermex comply --from scan.json` ([#325](https://github.com/Gallevy/hermex/issues/325)). `no-outdated-packages` and `no-deprecated-packages` are checked against the registry again and everything else is kept, so an unchanged commit can be checked every day without cloning it. Save the report with `hermex scan --format json`. A report made with another config or another version of hermex is refused.
+
+- [#328](https://github.com/Gallevy/hermex/pull/328) [`d18e791`](https://github.com/Gallevy/hermex/commit/d18e791599c831f1bb94b87e9bbe1c914d401a08) Thanks [@Gallevy](https://github.com/Gallevy)! - The JSON report says which repo, commit and config it describes ([#325](https://github.com/Gallevy/hermex/issues/325)): `packageName` (the `name` in `package.json`), `commit` (absent when there are uncommitted changes) and `configHash`. An entry in `packages[]` also has `directVersions` when workspace packages depend on different versions of it.
+
+### Patch Changes
+
+- [#326](https://github.com/Gallevy/hermex/pull/326) [`f1647a2`](https://github.com/Gallevy/hermex/commit/f1647a2579572b5e5b42fd4283446b702cac31d3) Thanks [@Gallevy](https://github.com/Gallevy)! - `no-outdated-packages` no longer reports nothing on the exact day an upgrade is due ([#324](https://github.com/Gallevy/hermex/issues/324)). The Packages table says "due today" and the JSON lists it in `pendingUpgrades[]` with `daysRemaining: 0`. `comply` still passes on that day, and the upgrade is overdue from the day after.
+
 ## 3.0.0-beta.4
 
 ### Patch Changes
