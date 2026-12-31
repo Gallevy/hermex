@@ -1,11 +1,13 @@
 import { readPackument } from './packument-reader';
+import { PermanentLookupError } from './retry';
 import type { RegistryPackageInfo } from './types';
 
 /**
  * Fetches one packument. `null` means the registry answered that it doesn't
  * have the package (404), which is normal for a private one. Anything else
  * that yields no data throws, so a registry outage can't pass for a package
- * with nothing to report (#129).
+ * with nothing to report (#129). A failure that a retry won't change throws
+ * `PermanentLookupError` (#330).
  *
  * With `previous`, the registry is asked for the document only if it changed;
  * otherwise it answers 304 with no body and `previous` is returned.
@@ -38,11 +40,17 @@ export async function fetchPackageInfo(
     if (response.status === 304 && previous) return previous;
     if (response.status === 404) return null;
     if (!response.ok) {
-      throw new Error(`Registry responded with ${response.status}`);
+      const message = `Registry responded with ${response.status}`;
+      const temporary = response.status === 429 || response.status >= 500;
+      throw temporary ? new Error(message) : new PermanentLookupError(message);
     }
 
     const info = readPackument(new Uint8Array(await response.arrayBuffer()));
-    if (!info) throw new Error('Registry response is not a package document');
+    if (!info) {
+      throw new PermanentLookupError(
+        'Registry response is not a package document',
+      );
+    }
     const etag = response.headers.get('etag');
     return etag ? { ...info, etag } : info;
   } finally {

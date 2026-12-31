@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchPackageInfo } from '../../src/npm-registry/client';
+import { PermanentLookupError } from '../../src/npm-registry/retry';
 
 const REGISTRY = 'https://registry.npmjs.org';
 
@@ -76,6 +77,20 @@ describe('fetchPackageInfo', () => {
       );
     },
   );
+
+  it.each([
+    [401, true],
+    [403, true],
+    [429, false],
+    [500, false],
+    [503, false],
+  ])('marks a %i as permanent: %s (#330)', async (status, permanent) => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status });
+    const error = await fetchPackageInfo('react', REGISTRY).catch(
+      (e: unknown) => e,
+    );
+    expect(error instanceof PermanentLookupError).toBe(permanent);
+  });
 
   it('throws when the fetch throws', async () => {
     fetchMock.mockRejectedValueOnce(new Error('network error'));

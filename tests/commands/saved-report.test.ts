@@ -205,7 +205,10 @@ describe('runFromSavedReport', () => {
       version: '19.0.0',
       deprecated: 'An older notice.',
     });
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 401 }),
+    );
     const { packageDistribution, coverage } = await refresh(
       savedReport(releaseAge, { packages: [stale as HermexScanPackage] }),
     );
