@@ -108,7 +108,7 @@ export interface HermexScanResult {
     filesFailed: number;
     /** The lockfile couldn't be parsed, so installed versions are missing. */
     lockfileFailed: boolean;
-    /** Registry lookups that failed. A package the registry doesn't have isn't one. */
+    /** Registry lookups that failed on every try. A package the registry doesn't have isn't one. */
     registryLookupsFailed: number;
     /**
      * Packages the registry doesn't have (404): private ones, usually because

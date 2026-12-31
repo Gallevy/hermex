@@ -815,7 +815,7 @@ A run is "Could not verify" when any of these could be hiding a violation:
 | No files match `includes` | Fix `includes`, or run hermex from the folder it is relative to |
 | A file matched by `includes` doesn't parse | Fix the file, or add it to `excludes` if it isn't meant to parse |
 | The lockfile doesn't parse | Regenerate it |
-| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `registry.url` and `registry.authToken` |
+| A registry lookup fails (network error, timeout, `401`, `5xx`) for a package governed by an `error` entry of `no-outdated-packages` or `no-deprecated-packages` | Re-run, or check `registry.url` and `registry.authToken`. hermex has already retried a timeout, network error, `429` or `5xx` twice |
 
 A package the registry doesn't have (`404`, typically a private one) and a skipped `.d.ts` file don't affect the verdict. The JSON counts those packages in `summary.registryPackagesNotFound`. If hermex did find a mandatory violation, the exit code is `1` and the gaps are listed under the count.
 
@@ -857,7 +857,7 @@ Severity is the only thing that decides which bucket a rule violation lands in; 
 | `packageName` | The `name` in the root `package.json`, which `overrides` match on. Absent when there is none. |
 | `commit` | The git commit the repo was at. Absent when tracked files have uncommitted changes, or when git can't tell. Untracked files don't count. |
 | `configHash` | Identifies the config the report was made with. It ignores the `output` and `registry` blocks, and doesn't notice a change inside a plugin's code. |
-| `summary` | The same numbers as the terminal Summary: `filesAnalyzed`, `packages` (how many), `externalComponents` (components traced to a package) and `totalUsages` (the sum of `usageCount`). What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every failed lookup, including ones that don't affect the verdict. `registryPackagesNotFound` counts the packages the registry doesn't have (`404`). It never affects the verdict, but if it isn't the number of private packages you expect, check `registry.url` and `registry.authToken`: npm also answers `404` for a private package when the token is missing or wrong. |
+| `summary` | The same numbers as the terminal Summary: `filesAnalyzed`, `packages` (how many), `externalComponents` (components traced to a package) and `totalUsages` (the sum of `usageCount`). What couldn't be read: `filesFailed`, `lockfileFailed` and `registryLookupsFailed`, which counts every lookup that still failed after its retries, including ones that don't affect the verdict. `registryPackagesNotFound` counts the packages the registry doesn't have (`404`). It never affects the verdict, but if it isn't the number of private packages you expect, check `registry.url` and `registry.authToken`: npm also answers `404` for a private package when the token is missing or wrong. |
 | `packages` | Every package the repo owns — see below. Carries version, `declaredIn`, usage counts, `deprecated` (npm's notice, when the registry was consulted) and `releases` — the registry timeline — whenever the registry was consulted. |
 | `components` | Every component found, with its source package, `renderCount` and the files using it. The one place component names live. |
 | `versus` | Head-to-head comparisons configured under `versus`. |

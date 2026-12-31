@@ -1,14 +1,9 @@
 import semver from 'semver';
 import type { PackageDistribution } from '../utils/aggregator';
-import type {
-  PackageReleases,
-  RegistryPackageInfo,
-  ReleaseInfo,
-  ResolvedCopy,
-} from './types';
+import type { PackageReleases, ReleaseInfo, ResolvedCopy } from './types';
 import { getPackageInfo, type CacheOptions } from './cache';
 import { classifyBump } from './semver-bump';
-import { mapPool } from '../utils/pool';
+import { mapPoolWithRetries, PermanentLookupError } from './retry';
 
 /** Where lookups go when `registry.url` is not set. */
 export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org';
@@ -132,8 +127,7 @@ export interface RegistryConnection {
   concurrency?: number;
 }
 
-/** One package's lookup. `found` is whether the registry returned release
- * data; the reason it didn't is counted in `EnrichmentResult`. */
+/** One package's answer. `found` is false when the registry doesn't have it. */
 interface RegistryResult {
   pkg: PackageDistribution;
   found: boolean;
@@ -145,7 +139,7 @@ export interface EnrichmentResult {
   enriched: PackageDistribution[];
   /** Packages the registry doesn't have (404), usually private ones. */
   notFound: number;
-  /** Packages whose lookup failed, so their state is unknown (#129). */
+  /** Packages whose lookup failed on every try, so their state is unknown (#129). */
   failed: string[];
 }
 
@@ -168,7 +162,6 @@ export async function enrichFromRegistry(
       p.version && [p.version, ...p.allVersions].some((v) => semver.valid(v)),
   );
   const enriched = [...packages];
-  const failed: string[] = [];
   let notFound = 0;
 
   const envTtl = Number(process.env['HERMEX_REGISTRY_CACHE_TTL_MS']);
@@ -180,30 +173,25 @@ export async function enrichFromRegistry(
       connection.cacheDisabled === true,
   };
 
-  const results = await mapPool(
+  const lookups = await mapPoolWithRetries(
     targets,
     connection.concurrency ?? DEFAULT_REGISTRY_CONCURRENCY,
     async (pkg): Promise<RegistryResult> => {
-      let info: RegistryPackageInfo | null;
-      try {
-        info = await getPackageInfo(
-          pkg.packageName,
-          registryUrl,
-          authToken,
-          cacheOptions,
-        );
-      } catch {
-        failed.push(pkg.packageName);
-        return { pkg, found: false };
-      }
+      const info = await getPackageInfo(
+        pkg.packageName,
+        registryUrl,
+        authToken,
+        cacheOptions,
+      );
       if (!info) {
         notFound++;
         return { pkg, found: false };
       }
       // Some registries omit `time`. Without it no release has an age.
       if (!info.time) {
-        failed.push(pkg.packageName);
-        return { pkg, found: false };
+        throw new PermanentLookupError(
+          'Registry response has no release dates',
+        );
       }
 
       const deprecated =
@@ -227,6 +215,10 @@ export async function enrichFromRegistry(
     },
   );
 
+  const failed = targets
+    .filter((_, i) => !lookups[i]?.ok)
+    .map((pkg) => pkg.packageName);
+
   const indexByName = new Map<string, number>();
   packages.forEach((p, i) => {
     if (!indexByName.has(p.packageName)) indexByName.set(p.packageName, i);
@@ -234,8 +226,9 @@ export async function enrichFromRegistry(
 
   // A package the registry answered for records both facts, even if no
   // rule judges either (#107).
-  for (const result of results) {
-    if (!result.found) continue;
+  for (const lookup of lookups) {
+    if (!lookup.ok || !lookup.value.found) continue;
+    const result = lookup.value;
     const idx = indexByName.get(result.pkg.packageName);
     if (idx === undefined) continue;
     enriched[idx] = {

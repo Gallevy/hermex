@@ -5,6 +5,7 @@ import {
   enrichFromRegistry,
   type RegistryConnection,
 } from '../../src/npm-registry/enricher';
+import { PermanentLookupError } from '../../src/npm-registry/retry';
 import type { PackageDistribution } from '../../src/utils/aggregator';
 import type { ReleaseAgeThresholds } from '../../src/config/types';
 import { createMockPackage } from '../helpers/mock-reports';
@@ -259,7 +260,7 @@ describe('enrichFromRegistry â€” skipped packages', () => {
   });
 
   it('names each package whose lookup failed and still enriches the rest (#129)', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('network error'));
+    mockFetch.mockRejectedValueOnce(new PermanentLookupError('401'));
     mockFetch.mockResolvedValueOnce({
       name: 'lodash',
       time: { '1.0.0': daysAgo(10) },
@@ -275,6 +276,28 @@ describe('enrichFromRegistry â€” skipped packages', () => {
     expect(failed).toEqual(['react']);
     expect(notFound).toBe(0);
     expect(enriched[1].releases).toBeDefined();
+  });
+
+  it('keeps a package whose lookup only fails the first time (#330)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      mockFetch.mockRejectedValueOnce(new Error('network error'));
+      mockFetch.mockResolvedValueOnce({
+        name: 'react',
+        time: { '18.0.0': daysAgo(100), '19.0.0': daysAgo(90) },
+        versions: {},
+      });
+      const pending = callEnrich(
+        [createMockPackage('react', { version: '18.0.0' })],
+        BASE_CONFIG,
+      );
+      await vi.runAllTimersAsync();
+      const { failed, enriched } = await pending;
+      expect(failed).toEqual([]);
+      expect(enriched[0].releases).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('counts a package whose document has no time field as failed', async () => {
@@ -499,7 +522,7 @@ describe('enrichFromRegistry â€” upgrade detection', () => {
 
   it('records neither deprecation nor releaseAge when the fetch itself fails', async () => {
     const pkg = createMockPackage('old-pkg', { version: '1.0.0' });
-    mockFetch.mockRejectedValueOnce(new Error('network error'));
+    mockFetch.mockRejectedValueOnce(new PermanentLookupError('401'));
     const { enriched, failed } = await callEnrich([pkg], BASE_CONFIG);
     expect(failed).toEqual(['old-pkg']);
     expect(enriched[0].deprecated).toBeUndefined();
