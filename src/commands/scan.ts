@@ -87,6 +87,11 @@ function printScanResults(
   config: HermexConfig,
   rules: ResolvedReleaseAgeRuleConfig[],
 ) {
+  // Rules, Packages, Versus: the order `comply` prints them in.
+  if (config.output.rules) {
+    printRules(aggregated);
+  }
+
   if (config.output.packages) {
     // The table derives each row's recommendation from the rule entries (#189).
     printPackages(aggregated, config.output.packages, rules);
@@ -94,10 +99,6 @@ function printScanResults(
 
   if (config.output.versus) {
     printVersus(aggregated);
-  }
-
-  if (config.output.rules) {
-    printRules(aggregated);
   }
 
   if (config.output.components) {
