@@ -1,5 +1,23 @@
 # hermex
 
+## 3.0.0-beta.6
+
+### Minor Changes
+
+- [#333](https://github.com/Gallevy/hermex/pull/333) [`9282c3f`](https://github.com/Gallevy/hermex/commit/9282c3f6ad8d7a9417bd208ddc582ecf7494c58f) Thanks [@Gallevy](https://github.com/Gallevy)! - The registry cache also works when a registry token is set, with `registry.authToken` or `HERMEX_REGISTRY_AUTH_TOKEN`. Before, every run with a token downloaded everything again. Entries are kept apart by registry and token, only your user can read the ones fetched with a token, and the token is never written to disk. Set `registry.cacheDisabled: true` to store nothing.
+
+- [#335](https://github.com/Gallevy/hermex/pull/335) [`fdc7ffd`](https://github.com/Gallevy/hermex/commit/fdc7ffd9890deccce3611b09d6d896912facd72d) Thanks [@Gallevy](https://github.com/Gallevy)! - The JSON output has a new top-level `failedRegistryLookups`: the names of the packages whose registry lookup failed, which `summary.registryLookupsFailed` only counts. A script that compares two reports can now tell a package that was fixed from one that wasn't checked ([#330](https://github.com/Gallevy/hermex/issues/330)).
+
+### Patch Changes
+
+- [#341](https://github.com/Gallevy/hermex/pull/341) [`6427a7e`](https://github.com/Gallevy/hermex/commit/6427a7e452bb9c0b32d84cbda64f588b3dc5f06f) Thanks [@Gallevy](https://github.com/Gallevy)! - Read pnpm lockfile keys with `@pnpm/deps.path` 1101.0.11 in place of `@pnpm/dependency-path` 1001.1.10, pnpm's older package for the same job. Output doesn't change.
+
+- [#332](https://github.com/Gallevy/hermex/pull/332) [`e93f8bf`](https://github.com/Gallevy/hermex/commit/e93f8bf65dc2148022b9d7fd334441dd2deb5e95) Thanks [@Gallevy](https://github.com/Gallevy)! - A registry lookup that times out, or fails with a network error, `429` or `5xx`, is now tried up to two more times, after 1 and 3 seconds. Before, one failed request dropped the package from that run's results, so an overdue package could disappear from one report and be back in the next ([#330](https://github.com/Gallevy/hermex/issues/330)). `registryLookupsFailed` counts only the lookups that fail every time. When the whole registry is down, hermex stops retrying early.
+
+- [#339](https://github.com/Gallevy/hermex/pull/339) [`23e042d`](https://github.com/Gallevy/hermex/commit/23e042d2a7031a430af4173e3524a878143d6576) Thanks [@Gallevy](https://github.com/Gallevy)! - `scan` prints the Rules section first, then Packages and Versus, the same order `comply` uses. Only the order changes.
+
+- [#340](https://github.com/Gallevy/hermex/pull/340) [`63f4ba3`](https://github.com/Gallevy/hermex/commit/63f4ba30d3514c45bd7610c9fe317c13b31943df) Thanks [@Gallevy](https://github.com/Gallevy)! - Upgrade `glob` to 15.0.20, `oxc-parser` to 0.165.1 and `js-yaml` to 5.6.2. The `glob` upgrade clears four security advisories in `glob` and its dependencies. The new parser rejects parameter decorators on TypeScript overload signatures, so a file with such code can now be reported as a parse error.
+
 ## 3.0.0-beta.5
 
 ### Minor Changes
