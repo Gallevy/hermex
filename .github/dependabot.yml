@@ -1,0 +1,42 @@
+# .github/dependabot.yml
+#
+# Opens PRs for outdated npm packages and GitHub Actions. Nothing merges by
+# itself. An upgrade that users would notice still needs a changeset, which
+# Dependabot doesn't write.
+#
+# Dependabot doesn't update pnpm itself (`packageManager` in package.json), so
+# that stays manual.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Raise the range in package.json too, not only the lockfile.
+    versioning-strategy: increase
+    cooldown:
+      default-days: 3
+    # Majors match no group, so each one gets its own PR.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Our actions are pinned to major tags such as `v7`, so these PRs appear only
+  # for new majors, one PR per action.
+  #
+  # A day after npm: output-review.yaml doesn't retry a rejected push to
+  # gh-pages, so PRs opened together can fail that check.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
