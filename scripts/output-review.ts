@@ -41,9 +41,10 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mapPool } from '../src/utils/pool.ts';
 import { usesSection, usesSummary } from './output-review-uses.ts';
 import type { TracedUse, UsesReport } from './output-review-uses.ts';
 
@@ -214,6 +215,8 @@ function baseEnv(): Record<string, string> {
     NO_COLOR: '1',
     FORCE_COLOR: '0',
     CI: '1',
+    // Most of a run is Node compiling the same modules again.
+    NODE_COMPILE_CACHE: join(REPORT_DIR, 'compile-cache'),
     TERM: 'xterm-256color',
     COLUMNS: '100',
     HERMEX_REGISTRY_CACHE_DISABLED: '1',
@@ -2765,49 +2768,45 @@ async function main(): Promise<void> {
     ? await startRegistry()
     : null;
 
-  const results: CaseResult[] = [];
-  try {
-    for (const fixture of selected) {
-      const registryUrl = fixture.registry && registry ? registry.url : null;
-      const current = await runCase(fixture, registryUrl, CLI, FIXTURES);
-      const baseline = await runBaseline(
-        fixture,
-        registryUrl,
-        reference,
-        referenceFixtures,
-      );
+  // Vitest's default: every core but one.
+  const workers = Math.max(availableParallelism() - 1, 1);
+  const results = await mapPool(selected, workers, async (fixture) => {
+    const registryUrl = fixture.registry && registry ? registry.url : null;
+    const current = await runCase(fixture, registryUrl, CLI, FIXTURES);
+    const baseline = await runBaseline(
+      fixture,
+      registryUrl,
+      reference,
+      referenceFixtures,
+    );
 
-      const result = compare(
-        fixture,
-        current.artifacts,
-        current.raw,
-        baseline.artifacts,
-      );
-      // Kept rather than discarded with the rest of the reference run: its
-      // artifacts alone cannot say whether it ran at all, and a reference
-      // that printed nothing renders as an ordinary diff unless something
-      // notices. See `hasNoBaseline`.
-      result.reference = {
-        status: baseline.status,
-        raw: baseline.raw,
-        uses: baseline.uses,
+    const result = compare(
+      fixture,
+      current.artifacts,
+      current.raw,
+      baseline.artifacts,
+    );
+    // Kept rather than discarded with the rest of the reference run: its
+    // artifacts alone cannot say whether it ran at all, and a reference
+    // that printed nothing renders as an ordinary diff unless something
+    // notices. See `hasNoBaseline`.
+    result.reference = {
+      status: baseline.status,
+      raw: baseline.raw,
+      uses: baseline.uses,
+    };
+    result.uses = current.uses;
+    if (current.status !== fixture.expectExit) {
+      result.exitMismatch = {
+        expected: fixture.expectExit,
+        actual: current.status,
       };
-      result.uses = current.uses;
-      if (current.status !== fixture.expectExit) {
-        result.exitMismatch = {
-          expected: fixture.expectExit,
-          actual: current.status,
-        };
-      }
-      results.push(result);
-
-      process.stdout.write(
-        `${isClean(result) ? '  ok  ' : ' diff '}  ${fixture.name}\n`,
-      );
     }
-  } finally {
-    registry?.close();
-  }
+    process.stdout.write(
+      `${isClean(result) ? '  ok  ' : ' diff '}  ${fixture.name}\n`,
+    );
+    return result;
+  }).finally(() => registry?.close());
 
   const breaches = checkInvariants(results, filter === null);
   mkdirSync(REPORT_DIR, { recursive: true });
