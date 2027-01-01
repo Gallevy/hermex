@@ -41,10 +41,10 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { availableParallelism, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mapPool } from '../src/utils/pool.ts';
+import { mapCpuPool } from '../src/utils/pool.ts';
 import { usesSection, usesSummary } from './output-review-uses.ts';
 import type { TracedUse, UsesReport } from './output-review-uses.ts';
 
@@ -2771,9 +2771,7 @@ async function main(): Promise<void> {
     ? await startRegistry()
     : null;
 
-  // Vitest's default: every core but one.
-  const workers = Math.max(availableParallelism() - 1, 1);
-  const results = await mapPool(selected, workers, async (fixture) => {
+  const results = await mapCpuPool(selected, async (fixture) => {
     const registryUrl = fixture.registry && registry ? registry.url : null;
     const current = await runCase(fixture, registryUrl, CLI, FIXTURES);
     const baseline = await runBaseline(

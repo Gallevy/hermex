@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { mapPool } from '../../src/utils/pool';
+import { availableParallelism } from 'node:os';
+import { describe, expect, it, vi } from 'vitest';
+import { mapCpuPool, mapPool } from '../../src/utils/pool';
 
 const tick = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+vi.mock('node:os', () => ({ availableParallelism: vi.fn() }));
 
 describe('mapPool', () => {
   it('returns results in input order, not completion order', async () => {
@@ -37,4 +40,26 @@ describe('mapPool', () => {
       }),
     ).rejects.toThrow('boom');
   });
+});
+
+describe('mapCpuPool', () => {
+  it.each([
+    { cores: 4, expected: 3 },
+    { cores: 1, expected: 1 },
+  ])(
+    'runs $expected at once on $cores core(s)',
+    async ({ cores, expected }) => {
+      vi.mocked(availableParallelism).mockReturnValue(cores);
+      let running = 0;
+      let most = 0;
+      const result = await mapCpuPool([1, 2, 3, 4, 5, 6], async (item) => {
+        most = Math.max(most, ++running);
+        await tick(1);
+        running--;
+        return item * 2;
+      });
+      expect(most).toBe(expected);
+      expect(result).toEqual([2, 4, 6, 8, 10, 12]);
+    },
+  );
 });
