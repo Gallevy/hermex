@@ -285,6 +285,20 @@ describe('comply command', () => {
     expect(result.stdout).not.toContain('Installed');
   });
 
+  it('scan prints the sections it shares with comply in the same order', () => {
+    const sections = ['🔍 Rules', '📦 Packages', '⚖️ Versus'];
+    for (const command of ['scan', 'comply']) {
+      const { stdout } = run([
+        command,
+        '--config',
+        'configs/release-age.config.ts',
+      ]);
+      const positions = sections.map((section) => stdout.indexOf(section));
+      expect(positions, command).not.toContain(-1);
+      expect(positions, command).toEqual([...positions].sort((a, b) => a - b));
+    }
+  });
+
   it('exits 1 when an error-severity rule violation is present', () => {
     const configPath = join(
       ROOT,
