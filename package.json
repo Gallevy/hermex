@@ -57,7 +57,7 @@
     "dev:scan": "pnpm run build && cd fixtures && node ../dist/cli.mjs scan"
   },
   "dependencies": {
-    "@pnpm/dependency-path": "^1001.1.10",
+    "@pnpm/deps.path": "^1101.0.11",
     "@yarnpkg/lockfile": "^1.1.0",
     "chalk": "^6.0.1",
     "cli-table3": "^0.6.5",
