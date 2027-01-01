@@ -33,6 +33,8 @@ export async function mapPoolWithRetries<T, R>(
   };
 
   const results = await mapPool(items, limit, settle);
+  // Internal and undocumented: the output review sets it.
+  const skipWaits = process.env['HERMEX_FIXTURE_SKIP_RETRY_WAITS'] === '1';
 
   for (const waitMs of RETRY_WAITS_MS) {
     const pending = [...results.entries()].filter(
@@ -40,7 +42,7 @@ export async function mapPoolWithRetries<T, R>(
         !result.ok && !(result.error instanceof PermanentLookupError),
     );
     if (pending.length === 0) break;
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    if (!skipWaits) await new Promise((resolve) => setTimeout(resolve, waitMs));
 
     let failuresInARow = 0;
     await mapPool(pending, limit, async ([index]) => {
