@@ -10,6 +10,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
 /** Runs to the end, skipping the waits. */
@@ -57,6 +58,17 @@ describe('mapPoolWithRetries (#330)', () => {
 
     expect(await pending).toEqual([{ ok: false, error: down }]);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('tries as often without waiting when the output review asks for it', async () => {
+    vi.stubEnv('HERMEX_FIXTURE_SKIP_RETRY_WAITS', '1');
+    const lookup = vi.fn().mockRejectedValue(down);
+
+    // The fake clock never moves, so any wait would hang here.
+    expect(await mapPoolWithRetries(['a'], 4, lookup)).toEqual([
+      { ok: false, error: down },
+    ]);
+    expect(lookup).toHaveBeenCalledTimes(3);
   });
 
   it('never retries a permanent failure', async () => {
