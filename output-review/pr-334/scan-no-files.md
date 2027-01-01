@@ -14,13 +14,13 @@ _unchanged_
 
 **Ran** `hermex scan --config configs/no-files.config.ts` in `fixtures/` → exit 0, as asserted
 
-**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures/cases/scan-no-files.md))
+**Config** [`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures/configs/no-files.config.ts) · **Fixture** [`fixtures`](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures) ([overview](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures/README.md)) · **Case** [`scan-no-files`](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures/cases.ts) ([dossier](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures/cases/scan-no-files.md))
 
 <sub>Reproduce locally: `pnpm run test:output -- --filter scan-no-files`</sub>
 
 ## Config
 
-[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/1b0369480086693d716b58140fb0f02ba359053a/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
+[`fixtures/configs/no-files.config.ts`](https://github.com/Gallevy/hermex/blob/ed496fd3b25aa44b0863b49c34a8572604ffc2ae/fixtures/configs/no-files.config.ts) — resolved, as the loader sees it
 
 ```json
 {
@@ -133,6 +133,19 @@ hermex v<version>
 ✔ Found pnpm lockfile (supports: v5, v6, v9) - 7 packages
 ✖ No files found matching includes: no-such-directory/**/*.{tsx,jsx,ts,js}
 
+🔍 Rules
+
+┌──────────────────┬──────────────────────────────────────────────────────┐
+│ Rule             │ Description                                          │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│ no-packages      │ 🔴 moment is forbidden — Use date-fns or dayjs       │
+│ require-packages │ 🔴 typescript not installed — TypeScript is required │
+│ require-files    │ 🔴 .nvmrc not found                                  │
+│ require-files    │ 🟡 .editorconfig not found                           │
+└──────────────────┴──────────────────────────────────────────────────────┘
+
+3 errors, 1 warning
+
 📦 Packages
 
 ┌───────────────────────────┬─────────┬──────────────┐
@@ -161,19 +174,6 @@ hermex v<version>
   es-toolkit  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 0.0% (0 files)
   No imports detected for any package in this group.
 
-
-🔍 Rules
-
-┌──────────────────┬──────────────────────────────────────────────────────┐
-│ Rule             │ Description                                          │
-├──────────────────┼──────────────────────────────────────────────────────┤
-│ no-packages      │ 🔴 moment is forbidden — Use date-fns or dayjs       │
-│ require-packages │ 🔴 typescript not installed — TypeScript is required │
-│ require-files    │ 🔴 .nvmrc not found                                  │
-│ require-files    │ 🟡 .editorconfig not found                           │
-└──────────────────┴──────────────────────────────────────────────────────┘
-
-3 errors, 1 warning
 
 ⚛️ Components
 
