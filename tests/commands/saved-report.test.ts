@@ -256,6 +256,22 @@ describe('runFromSavedReport', () => {
     });
   });
 
+  it('accepts a report with no package name, commit or hidden sections', async () => {
+    const config = parse({ output: { components: false, versus: false } });
+    const { origin, topComponents, versusResults } = await refresh(
+      savedReport(config, {
+        packageName: undefined,
+        commit: undefined,
+        components: undefined,
+        versus: undefined,
+      }),
+      config,
+    );
+    expect(origin).toEqual({ configHash: hashConfig(config) });
+    expect(topComponents).toEqual([]);
+    expect(versusResults).toEqual([]);
+  });
+
   it('asks nothing when no rule needs the registry', async () => {
     const config = parse({});
     await refresh(savedReport(config), config);
