@@ -217,6 +217,9 @@ function baseEnv(): Record<string, string> {
     TERM: 'xterm-256color',
     COLUMNS: '100',
     HERMEX_REGISTRY_CACHE_DISABLED: '1',
+    // The waits don't show in the output. `tests/npm-registry/retry.test.ts`
+    // covers them.
+    HERMEX_FIXTURE_SKIP_RETRY_WAITS: '1',
   };
 }
 
