@@ -247,37 +247,35 @@ function stripAnsi(text: string): string {
  * reporting it.
  */
 export function scrub(text: string): string {
-  return (
-    text
-      .replace(/\r\n/g, '\n')
-      // Absolute paths, in every spelling Node might print them: a POSIX
-      // path, a Windows path, and a file:// URL.
-      .split(ROOT)
-      .join('<repo>')
-      .split(ROOT.replace(/\\/g, '/'))
-      .join('<repo>')
-      .split(pathToFileURL(ROOT).href)
-      .join('<repo>')
-      // Path separators, so a baseline recorded on Windows matches one
-      // recorded on the Linux runner. Nothing else in the output contains a
-      // backslash — table borders are box-drawing characters and colour is
-      // real escape bytes, not text.
-      .replace(/\\/g, '/')
-      // The reference worktree is named after the commit it was built from,
-      // so a stack trace out of the reference CLI carries a SHA that changes
-      // every time the target branch moves. Left alone it marks `stderr.txt`
-      // as changed for a reason that is not a code change — the same class of
-      // noise as the version below.
-      .replace(/(<repo>\/\.output-review\/reference\/)[0-9a-f]{40}/g, '$1<sha>')
-      // hermex's own version, which changes on every release and would
-      // otherwise mark all 19 cases as changed. Package versions in the
-      // tables and in `packages[]` are fixture data and stay untouched; the
-      // JSON rule matches only the top-level key, at indent two.
-      .replace(/hermex v\d+\.\d+\.\d+[^\s]*/g, 'hermex v<version>')
-      .replace(/^ {2}"version": "[^"]*"/m, '  "version": "<version>"')
-      // A Node warning would otherwise carry the process id.
-      .replace(/\(node:\d+\)/g, '(node:<pid>)')
-  );
+  return text
+    .replace(/\r\n/g, '\n')
+    // Absolute paths, in every spelling Node might print them: a POSIX
+    // path, a Windows path, and a file:// URL.
+    .split(ROOT)
+    .join('<repo>')
+    .split(ROOT.replace(/\\/g, '/'))
+    .join('<repo>')
+    .split(pathToFileURL(ROOT).href)
+    .join('<repo>')
+    // Path separators, so a baseline recorded on Windows matches one
+    // recorded on the Linux runner. Nothing else in the output contains a
+    // backslash — table borders are box-drawing characters and colour is
+    // real escape bytes, not text.
+    .replace(/\\/g, '/')
+    // The reference worktree is named after the commit it was built from,
+    // so a stack trace out of the reference CLI carries a SHA that changes
+    // every time the target branch moves. Left alone it marks `stderr.txt`
+    // as changed for a reason that is not a code change — the same class of
+    // noise as the version below.
+    .replace(/(<repo>\/\.output-review\/reference\/)[0-9a-f]{40}/g, '$1<sha>')
+    // hermex's own version, which changes on every release and would
+    // otherwise mark all 19 cases as changed. Package versions in the
+    // tables and in `packages[]` are fixture data and stay untouched; the
+    // JSON rule matches only the top-level key, at indent two.
+    .replace(/hermex v\d+\.\d+\.\d+[^\s]*/g, 'hermex v<version>')
+    .replace(/^ {2}"version": "[^"]*"/m, '  "version": "<version>"')
+    // A Node warning would otherwise carry the process id.
+    .replace(/\(node:\d+\)/g, '(node:<pid>)');
 }
 
 // ── Offline registry ─────────────────────────────────────────────────────────

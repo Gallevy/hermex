@@ -1,10 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { loadAll } from 'js-yaml';
-import {
-  parse as parseDependencyPath,
-  removeSuffix,
-} from '@pnpm/dependency-path';
+import { parse as parseDependencyPath, removeSuffix } from '@pnpm/deps.path';
 import {
   createResolutionAccumulator,
   linkVersion,
@@ -29,7 +26,7 @@ function parsePackageKey(
   }
 
   // Legacy pnpm v5/v6 format ("/@babel/core/7.22.5"), which
-  // @pnpm/dependency-path's `parse` doesn't recognize.
+  // @pnpm/deps.path's `parse` doesn't recognize.
   const slashMatch = key.match(/^(.+?)\/(\d+\.\d+\.\d+.*)$/);
   if (slashMatch) return { name: slashMatch[1], version: slashMatch[2] };
 
