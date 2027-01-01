@@ -8,9 +8,10 @@
  * change shows the calendar instead. Expressed relatively, the same
  * package is overdue by the same number of days forever.
  *
- * `scripts/output-review.ts` materializes these into real registry
- * documents (`time`, `versions`, `dist-tags`) and serves them over
- * localhost, so no case touches the network.
+ * `registryDocuments` turns these into real registry documents (`time`,
+ * `versions`, `dist-tags`). `scripts/output-review.ts` serves them over
+ * localhost and the e2e tests answer `fetch` with them, so neither touches
+ * the network.
  */
 
 export interface FixtureRelease {
@@ -123,3 +124,35 @@ export const RELEASE_TIMELINES: Record<string, FixtureTimeline> = {
     },
   },
 };
+
+/**
+ * The timelines as npm registry documents, by package name. Every `daysAgo`
+ * is counted back from `now`.
+ */
+export function registryDocuments(now = Date.now()): Record<string, unknown> {
+  const isoDaysAgo = (days: number) =>
+    new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
+
+  const documents: Record<string, unknown> = {};
+  for (const [name, timeline] of Object.entries(RELEASE_TIMELINES)) {
+    const time: Record<string, string> = {};
+    const versions: Record<string, { deprecated?: string }> = {};
+    let oldest = 0;
+    for (const [version, release] of Object.entries(timeline.releases)) {
+      time[version] = isoDaysAgo(release.daysAgo);
+      versions[version] = release.deprecated
+        ? { deprecated: release.deprecated }
+        : {};
+      oldest = Math.max(oldest, release.daysAgo);
+    }
+    time['created'] = isoDaysAgo(oldest);
+    time['modified'] = isoDaysAgo(0);
+    documents[name] = {
+      name,
+      time,
+      versions,
+      'dist-tags': { latest: timeline.latest },
+    };
+  }
+  return documents;
+}

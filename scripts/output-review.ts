@@ -92,16 +92,6 @@ export interface FixtureCase {
   notes?: string;
 }
 
-interface FixtureRelease {
-  daysAgo: number;
-  deprecated?: string;
-}
-
-interface FixtureTimeline {
-  latest: string;
-  releases: Record<string, FixtureRelease>;
-}
-
 /** One captured file: `stdout.txt`, `exit-code.txt`, `summary.md`, … */
 type Artifacts = Record<string, string>;
 
@@ -297,33 +287,8 @@ export function scrub(text: string): string {
 async function startRegistry(): Promise<{ url: string; close: () => void }> {
   const module = (await import(
     pathToFileURL(join(FIXTURES, 'registry', 'timelines.ts')).href
-  )) as { RELEASE_TIMELINES: Record<string, FixtureTimeline> };
-
-  const now = Date.now();
-  const isoDaysAgo = (days: number) =>
-    new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
-
-  const documents: Record<string, unknown> = {};
-  for (const [name, timeline] of Object.entries(module.RELEASE_TIMELINES)) {
-    const time: Record<string, string> = {};
-    const versions: Record<string, { deprecated?: string }> = {};
-    let oldest = 0;
-    for (const [version, release] of Object.entries(timeline.releases)) {
-      time[version] = isoDaysAgo(release.daysAgo);
-      versions[version] = release.deprecated
-        ? { deprecated: release.deprecated }
-        : {};
-      oldest = Math.max(oldest, release.daysAgo);
-    }
-    time['created'] = isoDaysAgo(oldest);
-    time['modified'] = isoDaysAgo(0);
-    documents[name] = {
-      name,
-      time,
-      versions,
-      'dist-tags': { latest: timeline.latest },
-    };
-  }
+  )) as { registryDocuments: () => Record<string, unknown> };
+  const documents = module.registryDocuments();
 
   const server: Server = createServer((request, response) => {
     const name = decodeURIComponent((request.url ?? '/').slice(1));

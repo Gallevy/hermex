@@ -117,8 +117,9 @@ changes on its own — a diff meant to show a code change would show the
 calendar instead. Expressed relatively, the same package is overdue by the
 same number of days forever.
 
-`scripts/output-review.ts` materializes those timelines into registry
-documents and serves them on localhost; `configs/release-age.config.ts`
+`registryDocuments` in that file turns the timelines into registry documents. The
+e2e tests answer `fetch` with them. `scripts/output-review.ts` serves them on
+localhost; `configs/release-age.config.ts`
 points at the server via `HERMEX_FIXTURE_REGISTRY` and falls back to the
 real registry so it is still runnable by hand.
 

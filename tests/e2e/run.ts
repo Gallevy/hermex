@@ -1,11 +1,21 @@
 import { format } from 'node:util';
 import { CommanderError } from 'commander';
 import { vi } from 'vitest';
+import { registryDocuments } from '../../fixtures/registry/timelines.ts';
 import { createProgram } from '../../src/program';
+
+/** Answers as the npm registry would, from `fixtures/registry/`. */
+async function fakeRegistryFetch(url: string): Promise<Response> {
+  const name = decodeURIComponent(new URL(url).pathname.slice(1));
+  const document = registryDocuments()[name];
+  return Response.json(document ?? {}, { status: document ? 200 : 404 });
+}
 
 /**
  * Runs hermex inside the test process and returns what a real process would:
  * exit code, stdout and stderr, without color, as in a pipe.
+ *
+ * Registry lookups get fixture data, never the network.
  *
  * Calls share one process, so they can't overlap. To test the process itself
  * (colors, config loading, the built file), use `spawnCli` in cli.test.ts.
@@ -29,6 +39,9 @@ export async function run(args: string[], cwd: string) {
     }),
   ];
   vi.stubEnv('NO_COLOR', '1');
+  // Keeps the fixture data out of the real cache in the home directory.
+  vi.stubEnv('HERMEX_REGISTRY_CACHE_DISABLED', '1');
+  vi.stubGlobal('fetch', fakeRegistryFetch);
   const previousCwd = process.cwd();
   const previousExitCode = process.exitCode;
   process.chdir(cwd);
@@ -51,6 +64,7 @@ export async function run(args: string[], cwd: string) {
   } finally {
     for (const spy of spies) spy.mockRestore();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     process.chdir(previousCwd);
     process.exitCode = previousExitCode;
   }
